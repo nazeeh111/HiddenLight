@@ -1,0 +1,35 @@
+# Does another view resolve the ambiguity?
+
+This simulation deliberately changes a sensing action. Every option draws new wall, empty and scene exposures. No histogram from the first pose is shifted or reused as the second. This file records the design before held-out evaluation. No physical data or acquisition rate is inferred.
+
+## Task
+
+One stationary object is observed from a planar relay, or the scene is empty with either plain drift or a structured echo. Construct that echo to match the object exactly at the first view. In the primary null family the structured echo remains fixed in local sensor coordinates after a displacement. A room-fixed return is outside this family. Such a return can match the target for every action.
+
+The independent finite-patch simulator uses nine surface points, a 14 mm horizontal and 9 mm vertical return-path displacement, path-length and angle-dependent attenuation, binary visibility, an asymmetric temporal response, zone gains and delays, offset illumination and localized late interference. These are modeling choices, not specifications or measured optical parameters. Poisson observations are a tractable count proxy. Each synthetic episode varies wall distance, position, height, size, tilt, response width, return strength, ambient level, drift and clutter. The inference model uses a single symmetric template at the surveyed height.
+
+## Information and cost
+
+Each visit has 12 wall frames, 12 designated empty frames and 8 scene frames. The reference is a separate acquisition with the target removed in the simulator. The second scene assumes reproducible placement or a pre-calibrated second station. In a physical trial, calibrate the stations before the challenge and charge those references and registration time. The 25 Hz simulation clock and 2 s separation of burst starts do not estimate physical switching time.
+
+At visit A, align the return to the wall peak, remove the nuisance means and evaluate a 25 × 25 position grid. For each displacement of ±0.16 m, take the worst residual template norm across the nine strongest first-view locations after fitting a nonnegative multiple of the sensor-fixed prediction. Choose the larger of those two minima. Use no B data to make this choice. In all 199 calibration episodes the planner chose +0.16 m. A fixed offset may suffice in this geometry.
+
+At B, collect the new samples and evaluate the change against the fixed echo. Profile a nonnegative gain for each map, compare the best joint powers and bound the signed square-root contrast by the two individual supports. Controls use the same frame budget. Compare both fixed displacements, a no-motion repeat, and confirmation without the sensor-fixed competing model. This two-burst statistic is separate from the causal tracker.
+
+## Frozen decision
+
+The calibration range is 810000–810198. Use an independent block for each nuisance draw. Per method take the larger of the plain-empty and sensor-fixed scores within each block. Use a strict rank test against all 199 maxima with ties counted against emission, at level 0.01. This calibrates one predeclared decision per episode under exchangeable null blocks. It does not guarantee a conditional per-room rate, indefinite repeated testing, or protection against novel clutter.
+
+The evaluation range is 920000–920399. Count every abstention against coverage, require an estimate within 15 cm and report both empty controls. Include intermediate echo displacements at 50% and 85%, the exactly coupled room-fixed echo, and a 3.8 cm registration perturbation. All exclusions and unmatched takes must remain visible. Treat full episodes as statistical units. Test the equivalence of the no-motion paired measurements and of the world-fixed echo with the positive target.
+
+## Reproduce
+
+From the repository root with the package installed, run
+
+```sh
+python -m experiments.paired.study calibrate
+diff -u src/hiddenlight/parallax.json work/pairs/calibrated.json
+python -m experiments.paired.study test
+```
+
+The test runner checks the procedure fingerprint and consumes the released [rank calibration](../src/hiddenlight/parallax.json). Use a fresh output directory with `--out` for independent replication. NumPy builds can have small floating-point differences. Compare ranks, check raw evidence and keep the released thresholds fixed.
