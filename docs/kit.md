@@ -1,0 +1,80 @@
+# One indoor bench
+
+This is a proposed survey and independent measurement procedure. No kit or prior local acquisition was available. Coordinates, timing assumptions and tolerances are targets for commissioning.
+
+## What to bring
+
+- Use a [P-NUCLEO-53L8A1](https://www.st.com/en/evaluation-tools/p-nucleo-53l8a1.html) with F401RE and the histogram-capable [VL53L8CH](https://www.st.com/en/imaging-and-photonics-solutions/vl53l8ch.html) configuration, the data USB cable, a rigid clamp and a laptop. Verify the exact shield and firmware. A depth-only stream cannot substitute for CNH. No smartphone raw access is assumed.
+- Bring a matte wall, a freestanding opaque screen, tape, a square, surveyed fiducials, a retroreflective card on a cart and at least one lower-reflectance object.
+- Log position from a surveyed two-axis encoder or independent calibrated overhead fiducial system. Log presence from a separate gate or contact switch that detects the object rather than the carriage. Use a common pulse source recorded by the reference logger and the host. No webcam or human subject is required.
+
+Use only unmodified manufacturer optics under the vendor's operating instructions. Confirm authorization for the whole hidden area. Mark off the test space, use inert objects and keep bystanders out. Never interpret a silent sensor as permission to enter a hazardous area.
+
+## Survey
+
+Top view, in metres. The relay plane is Z = 0. The origin is the normal projection of the sensor. Positive X runs to the right. The object centre stays at sensor height (Y = 0).
+
+```text
+              relay wall
+    ─────────────┬─────────────────────────────    Z = 0
+                 │        indirect path
+                 │            ╲
+                 │     ┌       ╲                   Z = 0.54
+                 │     │        ◆  cart
+              sensor   │                           Z = 0.78
+          (0, 0.78)    │ screen
+                       │
+                    X = 0.27
+```
+
+Set a normal wall distance of 0.78 m. Extend the screen from (0.27, 0.54) to (0.27, 1.25) and beyond the height of the optics and cart. Survey the grid X = 0.42–1.02, Z = 0.48–1.08. Start with a straight traverse from (0.50, 0.87) to (0.84, 0.69), hold for at least 30 s, withdraw and repeat in reverse. Confirm that the direct segment from sensor to every test mark intersects the screen, while some wall-to-mark paths remain open. Verify by sight along a string before acquisition. Reject a run if the target or carrier peeks around an edge.
+
+Record actual survey values in a local copy of [survey.json](survey.json). The forward model assumes perpendicular mounting and approximate 45° square field of view. It projects the 4 × 4 zone centres onto the plane with column 0 at positive X. Check direction with an asymmetric visible test card. If the map is flipped, correct registration and repeat the survey. Confirm per-zone delay with two measured ranges before treating the nominal 250 ps spacing as metrology. Use 0.03747 m of one-way range per nominal round-trip bin. Never infer bin timing from the rate of arriving serial lines.
+
+## Commission and record
+
+1. Use the pinned [upstream setup](https://github.com/sidsoma/consumer-nlos/blob/15314de422a765a2d1b72ea7037dfafb2f908d7c/README.md). Preserve current firmware and settings first. The project does not flash hardware. Use an isolated USB setup with only the intended ST board enabled.
+2. Install the optional driver and inspect candidates.
+
+```sh
+python -m pip install '.[sensor]'
+hiddenlight devices
+```
+
+3. Replace DEVICE with the confirmed serial device. A successful probe requires a configuration acknowledgement, at least four complete frames, 16 unique ordered rows, 48 nonflat bins per row shape and data changing between frames. Check the observed and requested rate separately. Inspect the wall trace before saving a new calibration.
+
+```sh
+hiddenlight probe --port DEVICE --profile docs/survey.json
+hiddenlight serve --port DEVICE --session room01 --profile docs/survey.json
+```
+
+4. Use **Guided capture**, or use the CLI below. Leave the wall visible, remove the target for the independent empty reference, then start the synchronized reference log and acquire the scene. With 50 frames per reference, the second snapshot below starts at slot 50. Follow the exact filenames printed on your machine.
+
+```sh
+hiddenlight calibrate --port DEVICE --session room01 --profile docs/survey.json --slots 50
+hiddenlight capture --port DEVICE --session room01 --previous captures/room01-00050-empty.hlz --slots 1500 --live
+hiddenlight inspect captures/room01-00100-track.hlz
+hiddenlight export captures/room01-00100-track.hlz room01-local.zip
+```
+
+The firmware protocol sends 13 little-endian 16-bit settings at 2,250,000 baud. Each D marker precedes 16 rows of zone index, ambient, distance in mm and signed CNH × 1000. These are normalized bins, not individual photons. The firmware does not echo every setting or include an exposure timestamp, sequence number or saturation flag. Validate the response, shift of the wall peak between windows and consistency of physical distances. Real optical saturation needs independent diagnostics. The numerical ceiling check is insufficient on its own. A USB identifier only identifies a possible host board.
+
+The acquisition request uses 25 Hz, 48 bins, a wall window starting at 1, a scene and reference window starting at 12 and continuous mode. The 10 ms integration field is a request, not a measured exposure. The demo deliberately uses a different start bin from the upstream live demo to keep the direct peak visible as a motion check. Reacquire both references after a changed profile or rig. Monotonic times are local to one host boot. On interruption inspect the last snapshot before retrying. Output files are exclusive. Start a new session for an incomplete or uncertain calibration.
+
+## Independent labels
+
+Survey at least nine points using a ruler or second independent check. Fit the transform into the wall frame on a subset, report residuals on the remainder and preserve the survey separately. Log a shared pulse before, during and after the scene. Record USB delay and its variability with a known switched return. Do not estimate time alignment by maximizing agreement with predictions.
+
+Provide a private CSV with header `time_ns,present,x_m,z_m,sigma_m`. Use the reference clock, measured values in metres, and the independently assessed position uncertainty. Write `1` and coordinates for confirmed presence, `0` with all three numerical fields empty for confirmed absence, or `?` with blank fields for unresolved states. Log near or above the frame rate. The JSON sync sidecar needs the exact `session` and `profile` from inspect, distinct `position_source` and `presence_source` descriptions, `independent` set to true and `anchors` containing at least three increasing pairs of reference and host monotonic nanoseconds bracketing the scene. This attestation cannot prove independence.
+
+```sh
+hiddenlight assess captures/room01-00100-track.hlz reference.csv sync.json --tolerance-ms 12
+```
+
+The join fits an affine clock map and rejects excessive drift or residuals. It pairs nearby samples without reuse, reports unmatched slots as unknown and counts abstention as a miss for confirmed positives. Inspect timing bias and the unknown fraction alongside coverage. This single-session check does not qualify the instrument.
+
+## Collection plan
+
+Randomize empty and occupied takes under a lamp ramp, a step, a moving reflector and local multipath. Include motion, a prolonged hold, exit, return, a deliberate remount, clipped or obstructed returns and a controlled transport interruption. Record signal loss without treating a missing frame as absence. Log both operator time and sample time. Capture separate empty references for each acquisition and any remount. Hold out complete rooms, objects and visits, freeze thresholds on pilot data only, then score unopened sessions. For a sensing change, acquire the proposed settings and a paired control in randomized order. A crop, warp or scaled histogram cannot stand in for a new exposure.
+
+Keep raw recordings, sidecars and personal or identifying details out of Git. Publish only authorized de-identified material with a license and a complete provenance statement.

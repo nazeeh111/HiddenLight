@@ -1,0 +1,284 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const all=q=>[...document.querySelectorAll(q)];
+const token=document.querySelector('meta[name="instrument"]').content;
+const offlineData=$("embedded")?JSON.parse($("embedded").textContent):null;
+const names={tracking:"Tracking",lost:"Lost track",absent:"Absent",insufficient:"Insufficient evidence",calibrating:"Calibrating",recorded:"Recorded estimate"};
+const reasons={wall:"Wall reference",empty:"Empty reference",weak:"Weak return",unwitnessed:"No observed entry",column:"Localized return",quiet:"Quiet scene",diffuse:"Several plausible positions",gap:"Frame gap",movement:"Mount moved",recalibrate:"Calibration required",saturation:"Clipped return",supported:"Return supported",flat:"Flat histogram",timeout:"Timeout",corrupt:"Invalid frame"};
+const sourceNames={simulation:"Simulation",device:"Device recording","serial-fixture":"Serial fixture","upstream-processed":"Published replay"};
+const markers={
+ stop:[[0,"Wall"],[24,"Empty reference"],[60,"Entry"],[94,"Stop"],[122,"Background step"],[212,"Exit"],[241,"Return"]],
+ empty:[[0,"Wall"],[24,"Empty reference"],[48,"Empty scene"],[122,"Background step"],[185,"Second change"]],
+ faults:[[60,"Entry"],[108,"Dropped frames"],[138,"Saturation"],[180,"Mount shift"],[225,"New calibration"],[289,"Return"]],
+ ambiguous:[[24,"Empty reference"],[60,"Static onset"],[122,"Background step"]]
+};
+let statusData,data,key="",index=0,zone=6,hover=null,signal="delta",view="replay",playing=false,serial=0,off=null;
+let start,startingFrame,urls=[];
+function alertMessage(message=""){$("error").textContent=message;$("error").hidden=!message;}
+async function request(url,body=null){
+  const options=body===null?{}:{method:"POST",headers:{"X-HiddenLight":token},body:body instanceof File?body:JSON.stringify(body)};
+  const response=await fetch(url,options);
+  const item=await response.json();
+  if(!response.ok)throw new Error(item.error||"Local request failed.");
+  return item;
+}
+const guard=fn=>async(...args)=>{alertMessage();try{await fn(...args);}catch(error){alertMessage(error.message);}};
+const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
+function setView(next){
+  pause();view=next;alertMessage();
+  all("[data-page]").forEach(p=>p.hidden=p.id!==view);
+  all("[data-view]").forEach(b=>{
+    if(b.dataset.view===view){b.setAttribute("aria-current","page");$("title").textContent=b.title;}
+    else b.removeAttribute("aria-current");
+  });
+  document.title="HiddenLight · "+$("title").textContent;
+  render();
+}
+function setNames(){
+  $("recording").replaceChildren(...Object.entries(statusData.names).map(([k,v])=>new Option(v,k)));
+  $("recording").value=key;
+}
+function displayNumber(id,val,unit=""){
+  const node=$(id);
+  node.textContent=val===null?"—":val.toFixed(unit?2:1);
+  if(unit && val!==null)node.append(make("small"," "+unit));
+}
+function render(){
+  if(!data)return;
+  if(view==="offline"){offlinePlot(off);return;}
+  if(view!=="replay")return;
+  const f=data.frames[index], indexed=data.clock==="index-only";
+  $("state").textContent=names[f.state];
+  $("reason").textContent=reasons[f.reason]||"";
+  $("action").textContent=f.action;
+  displayNumber("x",f.x_m,"m");displayNumber("z",f.z_m,"m");
+  displayNumber("radius",f.radius_m,"m");displayNumber("score",f.score);
+  $("frame").value=index;$("seek").value=index;
+  $("clock").textContent=indexed?"Index only":f.time_s.toFixed(2)+" s";
+  $("cal-note").textContent=indexed?"Published plane":f.calibration?"Calibration "+f.epoch:"Reference pending";
+  $("prev").disabled=index===0;$("next").disabled=index===data.frames.length-1;
+  const hasRef=Boolean(data.backgrounds[f.calibration]);
+  all("[data-signal]").forEach(button=>{
+    button.disabled=button.dataset.signal==="delta"&&!hasRef;
+    button.setAttribute("aria-pressed",String(button.dataset.signal===(hasRef?signal:"raw")));
+    if(button.dataset.signal==="raw")button.textContent=indexed?"Processed":"Raw";
+  });
+  mapPlot(data,index,zone,$("ray").checked);
+  const values=histogramPlots(data,f,zone,signal,hover);
+  $("bin").textContent=values.value;
+  $("unit").textContent=values.caption;
+  $("gate").textContent=f.hist?"Color max "+values.limit:"Gap";
+  stripPlot(data,index);
+}
+function seek(n){index=Math.max(0,Math.min(data.frames.length-1,Math.round(n)||0));render();}
+function pause(){
+  playing=false;
+  $("play").setAttribute("aria-label","Play");$("play").lastElementChild.textContent="Play";
+  $("play").querySelector("path").setAttribute("d","m7 4 13 8-13 8Z");
+}
+function tick(now){
+  if(!playing)return;
+  const elapsed=(now-start)/1000*Number($("rate").value);
+  let n=startingFrame;
+  if(data.clock==="index-only")n+=Math.floor(elapsed*14);
+  else{
+    const t=data.frames[n].time_s+elapsed;
+    while(n+1<data.frames.length&&data.frames[n+1].time_s<=t)n++;
+  }
+  if(n!==index)seek(n);
+  if(index===data.frames.length-1)pause();
+  else requestAnimationFrame(tick);
+}
+function play(){
+  if(!data)return;
+  if(playing)return pause();
+  if(index===data.frames.length-1)seek(0);
+  playing=true;start=performance.now();startingFrame=index;
+  $("play").setAttribute("aria-label","Pause");$("play").lastElementChild.textContent="Pause";
+  $("play").querySelector("path").setAttribute("d","M6 5h4v14H6zm8 0h4v14h-4Z");
+  requestAnimationFrame(tick);
+}
+function details(){
+  const m=data.settings,g=data.geometry,published=data.clock==="index-only";
+  const rows=[
+    ["Source",sourceNames[data.source]],["Session",data.session],["Clock",data.clock],
+    ["Histogram",m.zones+" zones × "+m.bins+" bins"],["Bin width",m.bin_ps*(m.subsample||1)+" ps"],
+    ["Wall distance",g.wall_m.toFixed(3)+" m"],["Screen corner",g.screen_x+" m, "+g.screen_z+" m"],
+    ["Method",data.method],["Min. column support",data.policy.support??"—"],["Evidence policy",data.policy.id||"Upstream estimates"],
+    ["Wall slots",data.references.wall],["Empty slots",data.references.empty]
+  ];
+  if(!published)rows.push(["Sensor",m.sensor],["Firmware",m.firmware],
+    ["Requested rate",m.hz+" Hz"],["Integration setting",m.integration_ms+" ms"],
+    ["First bin","Wall "+m.wall_start+", scene "+m.start],["Acquisition profile",data.profile]);
+  else rows.push(["Input digest",data.policy.inputs_sha256]);
+  $("scopeNote").textContent=data.origin+(published?" · Acquisition times and independent labels are unavailable. Replay uses 14 frames per second for display only.":"");
+  $("facts").replaceChildren();
+  for(const [label,value] of rows){const row=make("div","");row.append(make("dt",label),make("dd",value));$("facts").append(row);}
+  $("history").replaceChildren();
+  if(!data.history.length)$("history").append(make("p",published?"Calibration unavailable for these processed inputs.":"No completed calibration in this recording."));
+  data.history.forEach((c,i)=>{
+    const a=make("article","");
+    a.append(make("h3","Fit "+(i+1)+" · "+c.id),make("p",c.wall_slots.length+" wall and "+c.empty_slots.length+" empty frames · "+c.seconds.toFixed(2)+" s sampled · "+c.elapsed_s.toFixed(2)+" s elapsed"),
+      make("p","Survey RMS difference "+c.rms_mm.toFixed(1)+" mm · wall peaks "+Math.min(...c.wall_bins).toFixed(1)+" to "+Math.max(...c.wall_bins).toFixed(1)+" bins"));
+    const b=make("button","View reference");b.className="outline";b.onclick=()=>{setView("replay");seek(c.empty_slots[0]);};
+    a.append(b);$("history").append(a);
+  });
+}
+function showOffline(result){
+  off=result;offlinePlot(result);
+  $("offResult").textContent=result?(result.estimate_m?
+    "Candidate at X "+result.estimate_m[0].toFixed(2)+" m, Z "+result.estimate_m[1].toFixed(2)+" m":"No peak above the offline threshold")+
+    " · score "+result.peak_score.toFixed(1)+" · "+result.used+" usable frames · "+result.skipped+" skipped":"Select a scene interval outside calibration.";
+}
+async function openRecording(next){
+  const revision=++serial;pause();alertMessage();
+  $("recording").disabled=true;$("play").disabled=true;$("export").disabled=true;
+  $("meta").textContent="Reading frames…";
+  try{
+    const item=offlineData?offlineData.runs[next].run:await request("/api/run?key="+encodeURIComponent(next));
+    if(revision!==serial)return;
+    data=item;key=next;
+  }finally{
+    if(revision===serial){
+      $("recording").disabled=false;$("play").disabled=!data;$("export").disabled=!data;
+      $("recording").value=key;
+      $("meta").textContent=data?data.settings.zones+" zones · "+data.settings.bins+" bins · "+(data.clock==="index-only"?"Frame order only":data.settings.hz+" Hz requested"):"Recording unavailable";
+    }
+  }
+  const last=data.frames.length-1;
+  $("origin").textContent=sourceNames[data.source];$("origin").dataset.source=data.source;
+  $("length").textContent="/ "+last;
+  $("frame").max=$("seek").max=$("first").max=$("last").max=last;
+  $("legend").replaceChildren();
+  for(const state of ["calibrating","tracking","absent","lost","insufficient","recorded"]){
+    if(!data.counts[state])continue;
+    const el=make("span",""),swatch=make("i","");swatch.className=state;
+    el.append(swatch,document.createTextNode(names[state]+" · "+data.counts[state]));$("legend").append(el);
+  }
+  $("events").replaceChildren();
+  for(const [slot,label] of markers[key]||[[0,"First frame"],[Math.round(last/2),"Midpoint"],[last,"Last frame"]]){
+    const b=make("button",label);b.onclick=()=>{pause();seek(slot);};$("events").append(b);
+  }
+  $("footMode").textContent=data.clock==="index-only"?"Recorded estimates · no independent truth · 14 fps display only":
+    (offlineData?"Standalone replay":"Local workspace")+" · "+data.method+" · spread describes the model, not a guarantee";
+  details();
+  const offlineBlocked=data.clock==="index-only"||!data.history.length;
+  const begin=data.frames.findIndex(f=>f.phase==="track");
+  $("first").value=markers[key]?124:Math.max(0,begin);
+  $("last").value=markers[key]?172:Math.min(last,Math.max(0,begin)+49);
+  $("interval").hidden=offlineBlocked||!!offlineData;
+  $("offlineHint").textContent=offlineBlocked?"A full raw recording with valid calibration is required.":offlineData?
+    "Standalone example · frames 124–172. Use the local server to change the interval.":"X runs across the wall. Z increases down the image. Both axes are in metres.";
+  showOffline(offlineData?.runs[key].offline||null);
+  if(offlineBlocked)$("offResult").textContent="No calibrated interval available.";
+  zone=6;$("zone").value=zone;hover=null;signal="delta";
+  index=markers[key]? (key==="faults"?138:150):Math.max(0,Math.round(last/2));
+  render();
+}
+function mode(){
+  const live=statusData.mode==="device",cfg=statusData.profile;
+  $("mode").textContent=live?"Device capture":"Rehearse a capture";
+  $("modeText").textContent=live?"Only the board selected when starting the server is enabled. Each step saves a new local snapshot.":"No device enabled. These steps use the saved simulation and never write to a sensor.";
+  $("rig").textContent=live?"VL53L8CH · "+cfg.settings.hz+" Hz requested · "+cfg.geometry.wall_m+" m surveyed standoff":"For live capture, identify the board with hiddenlight devices and start hiddenlight serve --port DEVICE.";
+  $("slots-label").hidden=!live;
+  document.querySelector("[data-stage=track]").textContent=live?"Start capture":"Replay simulated capture";
+  if(!live)document.querySelector("[data-stage=wall]").textContent="Inspect simulated wall";
+  jobState(statusData.job);
+}
+function jobState(job){
+  const live=statusData.mode==="device";
+  all("[data-stage]").forEach(b=>{
+    b.disabled=job.busy|| (b.dataset.stage==="empty"&&job.stage!=="wall") ||
+      (b.dataset.stage==="track"&&job.stage!=="empty"&&!(live&&job.stage==="track"));
+  });
+  $("review").hidden=job.busy||!job.source||job.stage!=="track";
+  $("job").textContent=job.error|| (job.busy?"Acquiring "+job.stage+" · "+job.done+" slots"+(job.last?" · "+names[job.last.state]:""):
+    job.stage?job.stage[0].toUpperCase()+job.stage.slice(1)+" complete · "+job.done+" slots"+(live?" · "+job.name:" · simulation"):"Ready for the wall reference.");
+}
+async function captureStage(stage){
+  const slots=stage==="track"?Number($("slots").value):50;
+  jobState({stage,busy:true,done:0});
+  try{
+    if(offlineData){
+      const source=offlineData.runs.stop.run;
+      const frames=source.frames.filter(f=>f.phase===stage);
+      if(!frames.length||frames.some(f=>!f.hist)||stage==="empty"&&!source.history.length)throw new Error("Reference unavailable.");
+      statusData.job={stage,busy:false,done:frames.length,source:"stop"};
+    }else{
+      statusData=await request("/api/capture",{stage,slots});
+      while(statusData.job.busy){
+        jobState(statusData.job);
+        await new Promise(resolve=>setTimeout(resolve,400));
+        statusData=await request("/api/status");
+      }
+      setNames();
+    }
+  }finally{jobState(statusData.job);}
+}
+function exportDialog(){
+  for(const url of urls)URL.revokeObjectURL(url);
+  urls=[];
+  for(const ext of ["zip","csv","hlz"]){
+    const a=$(ext);
+    a.hidden=ext==="hlz"&&data.clock==="index-only";
+    if(a.hidden)continue;
+    a.download=key+"."+ext;
+    if(offlineData){
+      const bytes=Uint8Array.from(atob(offlineData.runs[key].downloads[ext]),c=>c.charCodeAt(0));
+      a.href=URL.createObjectURL(new Blob([bytes]));urls.push(a.href);
+    }else a.href="/api/export?key="+encodeURIComponent(key)+"&format="+ext;
+  }
+  $("zipNote").textContent=data.clock==="index-only"?"Processed histograms and recorded estimates only.":"The bundle includes histograms, settings, calibration history and frame decisions.";
+  $("downloads").showModal();
+}
+async function init(){
+  $("open").hidden=!!offlineData;
+  for(let i=0;i<16;i++)$("zone").add(new Option("Zone "+i,i));
+  statusData=offlineData?{mode:"rehearsal",names:offlineData.names,initial:"stop",job:{busy:false}}:await request("/api/status");
+  setNames();mode();
+  all("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+  all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
+  $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
+  $("recording").onchange=guard(()=>openRecording($("recording").value));
+  $("open").onclick=()=>$("input").click();
+  $("input").onchange=guard(async()=>{
+    const file=$("input").files[0];if(!file)return;
+    $("input").value="";pause();
+    const r=await request("/api/open",file);
+    statusData=await request("/api/status");setNames();await openRecording(r.key);setView("replay");
+  });
+  $("export").onclick=exportDialog;$("close").onclick=()=>$("downloads").close();
+  $("zone").onchange=()=>{zone=Number($("zone").value);render();};
+  $("ray").onchange=render;
+  all("[data-signal]").forEach(b=>b.onclick=()=>{signal=b.dataset.signal;render();});
+  $("play").onclick=play;
+  $("prev").onclick=()=>{pause();seek(index-1);};$("next").onclick=()=>{pause();seek(index+1);};
+  $("seek").oninput=()=>{pause();seek(Number($("seek").value));};
+  $("frame").onchange=()=>{pause();seek(Number($("frame").value));};
+  $("rate").onchange=()=>{if(playing){start=performance.now();startingFrame=index;}};
+  $("heat").onclick=e=>{zone=Math.min(15,Math.max(0,Math.floor((e.offsetY-3)*16/($("heat").clientHeight-6))));$("zone").value=zone;render();};
+  for(const id of ["trace","heat"]){
+    $(id).onpointermove=e=>{
+      if(!data)return;
+      hover=Math.min(data.settings.bins-1,Math.max(0,Math.floor((e.offsetX-39)*data.settings.bins/($(id).clientWidth-44))));render();
+    };
+    $(id).onpointerleave=()=>{hover=null;render();};
+  }
+  $("interval").onsubmit=guard(async e=>{
+    e.preventDefault();const revision=serial;
+    $("rebuild").disabled=true;showOffline(null);$("offResult").textContent="Combining samples…";
+    try{
+      const result=await request("/api/offline?key="+encodeURIComponent(key),{first:Number($("first").value),last:Number($("last").value)});
+      if(revision===serial)showOffline(result);
+    }catch(error){showOffline(null);throw error;}
+    finally{$("rebuild").disabled=false;}
+  });
+  document.addEventListener("keydown",e=>{
+    if(!data||view!=="replay"||$("downloads").open||e.target.matches("button,input,select,a"))return;
+    if(e.key===" "){e.preventDefault();play();}
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();pause();seek(index+(e.key==="ArrowLeft"?-1:1));}
+  });
+  window.addEventListener("resize",render);
+  await openRecording(statusData.initial);await document.fonts.ready;render();
+}
+guard(init)();

@@ -1,0 +1,416 @@
+{
+  "code": "9be9a2faae4c22144a50025b6a49cc77de535a7ca369e9a8678fdfff2e1f50f1",
+  "pilot_scores": {
+    "consensus": {
+      "0.0": {
+        "coverage": 0.7885572139303483,
+        "empty": 2830,
+        "false": 27,
+        "false_fraction": 0.009540636042402828,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10211783873192624,
+        "present": 2010,
+        "retention": 0.9317307692307693,
+        "tracks": 1742
+      },
+      "1.0": {
+        "coverage": 0.7880597014925373,
+        "empty": 2830,
+        "false": 7,
+        "false_fraction": 0.0024734982332155478,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10090655202126372,
+        "present": 2010,
+        "retention": 0.9317307692307693,
+        "tracks": 1718
+      },
+      "1.5": {
+        "coverage": 0.7850746268656716,
+        "empty": 2830,
+        "false": 3,
+        "false_fraction": 0.0010600706713780918,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10080242066850151,
+        "present": 2010,
+        "retention": 0.9278846153846154,
+        "tracks": 1707
+      },
+      "2.0": {
+        "coverage": 0.7771144278606965,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10041634806372061,
+        "present": 2010,
+        "retention": 0.9153846153846154,
+        "tracks": 1684
+      },
+      "2.5": {
+        "coverage": 0.7631840796019901,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10015558316370071,
+        "present": 2010,
+        "retention": 0.8980769230769231,
+        "tracks": 1654
+      },
+      "3.0": {
+        "coverage": 0.7407960199004975,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09811157457592289,
+        "present": 2010,
+        "retention": 0.8740384615384615,
+        "tracks": 1599
+      },
+      "3.5": {
+        "coverage": 0.6945273631840796,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09461735929793542,
+        "present": 2010,
+        "retention": 0.8192307692307692,
+        "tracks": 1490
+      },
+      "4.0": {
+        "coverage": 0.6283582089552239,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.08969133330645727,
+        "present": 2010,
+        "retention": 0.739423076923077,
+        "tracks": 1341
+      },
+      "4.5": {
+        "coverage": 0.5621890547263682,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.08124890177020445,
+        "present": 2010,
+        "retention": 0.6557692307692308,
+        "tracks": 1180
+      },
+      "5.0": {
+        "coverage": 0.5104477611940299,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07039672431676265,
+        "present": 2010,
+        "retention": 0.5942307692307692,
+        "tracks": 1057
+      },
+      "5.5": {
+        "coverage": 0.46567164179104475,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06223784500518954,
+        "present": 2010,
+        "retention": 0.5509615384615385,
+        "tracks": 951
+      },
+      "6.0": {
+        "coverage": 0.43333333333333335,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.05785504246857808,
+        "present": 2010,
+        "retention": 0.5221153846153846,
+        "tracks": 879
+      }
+    },
+    "grid-check": {
+      "0.0": {
+        "coverage": 0.9194029850746268,
+        "empty": 2830,
+        "false": 250,
+        "false_fraction": 0.08833922261484099,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.10245739446146389,
+        "present": 2010,
+        "retention": 0.9317307692307693,
+        "tracks": 2243
+      },
+      "1.0": {
+        "coverage": 0.918407960199005,
+        "empty": 2830,
+        "false": 96,
+        "false_fraction": 0.03392226148409894,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.1015246665029979,
+        "present": 2010,
+        "retention": 0.9317307692307693,
+        "tracks": 2084
+      },
+      "1.5": {
+        "coverage": 0.9149253731343283,
+        "empty": 2830,
+        "false": 53,
+        "false_fraction": 0.01872791519434629,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.10057597731491406,
+        "present": 2010,
+        "retention": 0.9278846153846154,
+        "tracks": 2031
+      },
+      "2.0": {
+        "coverage": 0.9054726368159204,
+        "empty": 2830,
+        "false": 30,
+        "false_fraction": 0.01060070671378092,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.10012748834462691,
+        "present": 2010,
+        "retention": 0.9153846153846154,
+        "tracks": 1985
+      },
+      "2.5": {
+        "coverage": 0.8855721393034826,
+        "empty": 2830,
+        "false": 22,
+        "false_fraction": 0.0077738515901060075,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09933090123046485,
+        "present": 2010,
+        "retention": 0.8980769230769231,
+        "tracks": 1932
+      },
+      "3.0": {
+        "coverage": 0.8597014925373134,
+        "empty": 2830,
+        "false": 5,
+        "false_fraction": 0.0017667844522968198,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.097461916161486,
+        "present": 2010,
+        "retention": 0.8740384615384615,
+        "tracks": 1853
+      },
+      "3.5": {
+        "coverage": 0.8084577114427861,
+        "empty": 2830,
+        "false": 2,
+        "false_fraction": 0.0007067137809187279,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09293126365651393,
+        "present": 2010,
+        "retention": 0.8192307692307692,
+        "tracks": 1729
+      },
+      "4.0": {
+        "coverage": 0.7298507462686568,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.08859434987104128,
+        "present": 2010,
+        "retention": 0.739423076923077,
+        "tracks": 1550
+      },
+      "4.5": {
+        "coverage": 0.6532338308457711,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.0793732567570746,
+        "present": 2010,
+        "retention": 0.6557692307692308,
+        "tracks": 1365
+      },
+      "5.0": {
+        "coverage": 0.5900497512437811,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06898119146451502,
+        "present": 2010,
+        "retention": 0.5942307692307692,
+        "tracks": 1217
+      },
+      "5.5": {
+        "coverage": 0.5338308457711443,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06358379277151814,
+        "present": 2010,
+        "retention": 0.5509615384615385,
+        "tracks": 1088
+      },
+      "6.0": {
+        "coverage": 0.49203980099502487,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.05961711017741835,
+        "present": 2010,
+        "retention": 0.5221153846153846,
+        "tracks": 997
+      }
+    },
+    "particle-check": {
+      "0.0": {
+        "coverage": 0.9587064676616915,
+        "empty": 2830,
+        "false": 250,
+        "false_fraction": 0.08833922261484099,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.08041777107079698,
+        "present": 2010,
+        "retention": 1.0,
+        "tracks": 2239
+      },
+      "1.0": {
+        "coverage": 0.9577114427860697,
+        "empty": 2830,
+        "false": 97,
+        "false_fraction": 0.0342756183745583,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.07961532041955997,
+        "present": 2010,
+        "retention": 0.9990384615384615,
+        "tracks": 2081
+      },
+      "1.5": {
+        "coverage": 0.954726368159204,
+        "empty": 2830,
+        "false": 50,
+        "false_fraction": 0.0176678445229682,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.07933438197017852,
+        "present": 2010,
+        "retention": 0.9971153846153846,
+        "tracks": 2024
+      },
+      "2.0": {
+        "coverage": 0.945273631840796,
+        "empty": 2830,
+        "false": 31,
+        "false_fraction": 0.010954063604240283,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.07795473488770817,
+        "present": 2010,
+        "retention": 0.9855769230769231,
+        "tracks": 1984
+      },
+      "2.5": {
+        "coverage": 0.9258706467661691,
+        "empty": 2830,
+        "false": 18,
+        "false_fraction": 0.0063604240282685515,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07677226323591795,
+        "present": 2010,
+        "retention": 0.9692307692307692,
+        "tracks": 1928
+      },
+      "3.0": {
+        "coverage": 0.8960199004975125,
+        "empty": 2830,
+        "false": 5,
+        "false_fraction": 0.0017667844522968198,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07479232801402512,
+        "present": 2010,
+        "retention": 0.9403846153846154,
+        "tracks": 1853
+      },
+      "3.5": {
+        "coverage": 0.8462686567164179,
+        "empty": 2830,
+        "false": 1,
+        "false_fraction": 0.00035335689045936394,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.0729930571487793,
+        "present": 2010,
+        "retention": 0.8836538461538461,
+        "tracks": 1743
+      },
+      "4.0": {
+        "coverage": 0.763681592039801,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06938013556321226,
+        "present": 2010,
+        "retention": 0.7961538461538461,
+        "tracks": 1567
+      },
+      "4.5": {
+        "coverage": 0.6781094527363184,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06369675381715545,
+        "present": 2010,
+        "retention": 0.7019230769230769,
+        "tracks": 1377
+      },
+      "5.0": {
+        "coverage": 0.6079601990049751,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.05941401959158575,
+        "present": 2010,
+        "retention": 0.6288461538461538,
+        "tracks": 1229
+      },
+      "5.5": {
+        "coverage": 0.545771144278607,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.05675148099902538,
+        "present": 2010,
+        "retention": 0.575,
+        "tracks": 1100
+      },
+      "6.0": {
+        "coverage": 0.49950248756218907,
+        "empty": 2830,
+        "false": 0,
+        "false_fraction": 0.0,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.0533946081695639,
+        "present": 2010,
+        "retention": 0.5365384615384615,
+        "tracks": 1005
+      }
+    }
+  },
+  "proposal_threshold": 0.5,
+  "protocol": "c3edea8864923b19711a4f210cd2910d99dcf6ecb7a7b29f3bb24f1b0e51a23f",
+  "rule": "Prefer zero pilot false positions for the instrument. Enforce the 1% budget for matched baselines.",
+  "stage": "frozen",
+  "support": {
+    "consensus": 2.0,
+    "grid-check": 2.5,
+    "particle-check": 2.5
+  }
+}

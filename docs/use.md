@@ -1,0 +1,52 @@
+# Working with a recording
+
+## Replay and export
+
+```sh
+hiddenlight inspect stop
+hiddenlight replay stop --frames
+hiddenlight replay faults --method particle
+hiddenlight simulate stop captures-new.hlz --drift sweep --seed 812
+hiddenlight export captures-new.hlz scene.zip
+hiddenlight export empty decisions.csv
+hiddenlight reconstruct stop 124 172 --out image.json
+hiddenlight serve --file captures-new.hlz
+```
+
+All output paths must be new. The CLI accepts a recording path or one of the four built-in examples. Use arrow keys to step, space to play, or choose a frame by number. The timeline counts every slot including references, losses and gaps. The replay starts paused at an informative frame. Its full-history strip is a navigation aid, unavailable to the online filter.
+
+A ZIP includes the recording, CSV and JSON Lines decisions, per-fit background, noise, delay origins and survey diagnostics, plus a manifest with SHA-256 checks. To replay an export, reopen the enclosed `recording.hlz`. CSV and JSON Lines alone contain no samples. All tracks and raw slots join on zero-based `seq` and `t_ns`. The interval for offline backprojection is inclusive. Its 25 × 25 map estimates one stationary position across the full interval and can have a strong peak even when the causal tracker abstains. It is excluded from causal metrics.
+
+## Streaming Python
+
+```python
+from hiddenlight import Tracker, demo
+
+rec = demo("faults")
+tracker = Tracker(rec.settings, rec.geometry)
+for frame in rec.frames:
+    result = tracker.update(frame)
+    if result.state != "tracking":
+        assert result.x_m is None
+    print(result.seq, result.state, result.action)
+print([fit.summary() for fit in tracker.history])
+```
+
+`Tracker.update` consumes one frame. Whole-recording helpers call it in order. To use an explicit empty reference fit, call `finish_calibration()` after the last empty frame. A new wall segment starts a new epoch. A configuration is immutable for one recording. Use `rec.require(settings, geometry)` or `hiddenlight replay file.hlz --require-profile survey.json` to refuse a mismatch. Replay can change the estimator. A new rate, timing window, integration setting, optics or sensor position requires matching samples or another acquisition.
+
+## File contract
+
+`hiddenlight/1` is gzip wrapping canonical UTF-8 JSON Lines followed by the 64-character SHA-256 of the line bytes, including their final newline. Serialization sorts keys, uses compact separators and disallows non-finite numbers. The digest detects corruption, not authenticity. The header names the source, clock, session, acquisition settings, geometry, profile and slot count. Each line holds a phase (`wall`, `empty`, `track`), sequence, timestamp, issue code and, for received samples, a 16 × 48 signed integer histogram plus 16 ranges in mm and ambient values. A missing slot has an explicit issue and no histogram. Raw streams are bounded to 10,000 slots and 80 MiB decompressed. Keep device IDs and personal details out of session names.
+
+The simulated clock and monotonic host receive clock have different meanings. A host timestamp is neither UTC nor a device timestamp. Host timing gaps are inferred. Serial timing cannot prove how many sensor cycles were missed. A checksum cannot prove that a recording came from real hardware.
+
+## Published replay
+
+```sh
+git clone https://github.com/sidsoma/consumer-nlos.git ../consumer-nlos
+git -C ../consumer-nlos checkout --detach 15314de422a765a2d1b72ea7037dfafb2f908d7c
+hiddenlight published ../consumer-nlos --export published-local.zip
+hiddenlight serve --published ../consumer-nlos
+```
+
+Choose **Published tracking**. The importer checks the content digest of the 475 original files. It reads the published 16 × 128 cropped histograms, per-frame relay samples and recorded particle clouds. It plots the particle mean and empirical 90% spread. The published inputs lack a recoverable raw window, original calibration history, independent presence labels and per-frame timestamps. Display playback uses the upstream visualization rate, 14 fps. The ZIP uses index order and null timestamps. This path is separate from running the upstream algorithm again. Do not publish local exports without rights to the original data.

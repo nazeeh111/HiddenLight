@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="instrument" content="LOCAL_TOKEN">
+<title>HiddenLight · Replay</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<nav aria-label="Instrument">
+ <img src="mark.svg" alt="" width="33" height="33" class="logo">
+ <button title="Replay" aria-label="Replay" aria-current="page" data-view="replay"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg><span>Replay</span></button>
+ <button title="Guided capture" aria-label="Guided capture" data-view="capture"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4"/></svg><span>Capture</span></button>
+ <button title="Offline reconstruction" aria-label="Offline reconstruction" data-view="offline"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg><span>Offline</span></button>
+ <button title="Acquisition details" aria-label="Acquisition details" data-view="details"><svg viewBox="0 0 24 24"><path d="M4 6h6m5 0h5M4 12h11m5 0h0M4 18h1m5 0h10"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="7.5" cy="18" r="2.5"/></svg><span>Details</span></button>
+</nav>
+<main>
+ <header>
+  <div class="brand"><img alt="" src="mark.svg" width="27" height="27"><strong>HiddenLight</strong><span class="slash">/</span><h1 id="title">Replay</h1></div>
+  <div class="tools">
+   <input hidden id="input" type="file" accept=".hlz">
+   <button id="open" class="outline"><svg viewBox="0 0 24 24"><path d="M2 6h8l2 3h10l-3 10H3Zm1 13L2 5h7l2 2h9v2"/></svg>Open<span class="wide"> recording</span></button>
+   <button id="export" class="outline" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export</button>
+  </div>
+ </header>
+ <div class="scope">
+  <div class="select-row"><select id="recording" aria-label="Recording"><option>Opening recording…</option></select>
+  <span id="origin">Local workspace</span></div>
+  <div class="metadata" id="meta">Reading frames…</div>
+ </div>
+ <div role="alert" id="error" hidden></div>
+ <section id="replay" data-page>
+  <div class="readout">
+   <div class="decision"><div class="state-line"><b id="state">Loading</b><span id="reason"></span></div>
+   <div id="action">Checking calibration and frame order…</div></div>
+   <dl><div><dt>Position X</dt><dd id="x">—</dd></div><div><dt>Depth Z</dt><dd id="z">—</dd></div>
+   <div><dt>90% spread</dt><dd id="radius">—</dd></div><div><dt>Peak score</dt><dd id="score">—</dd></div></dl>
+  </div>
+  <div class="pair">
+   <section class="panel geometry">
+    <div class="panel-head"><h2>Relay geometry</h2><label class="toggle"><input type="checkbox" id="ray" checked> Light path</label></div>
+    <canvas id="map" role="img" aria-label="Top view of the relay wall, sensor, screen and any supported position"></canvas>
+    <div class="pair-foot"><span id="view-note">Top view · metres</span><span id="cal-note">—</span></div>
+   </section>
+   <section class="panel timing">
+    <div class="panel-head"><h2>Timing histogram</h2><div class="tabs"><button data-signal="raw" aria-pressed="false">Raw</button><button data-signal="delta" aria-pressed="true">Residual</button></div></div>
+    <canvas id="heat" role="img" aria-label="Timing by zone. Select a row to inspect that zone below."></canvas>
+    <div class="trace-head"><select id="zone" aria-label="Histogram zone"></select><span id="bin">—</span></div>
+    <canvas id="trace" role="img" aria-label="Signed values over the selected zone's timing bins"></canvas>
+    <div class="pair-foot"><span id="unit">—</span><span id="gate">—</span></div>
+   </section>
+  </div>
+  <section class="panel playback">
+   <div class="transport">
+    <button id="play" aria-label="Play" class="primary" disabled><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></svg><span>Play</span></button>
+    <button id="prev" title="Previous frame" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button>
+    <button id="next" title="Next frame" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
+    <span id="clock"></span>
+    <div class="spacer"></div>
+    <label class="frame">Frame <input id="frame" aria-label="Frame number" type="number" min="0" value="0"><span id="length"></span></label>
+    <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+   </div>
+   <div class="scrub"><canvas id="strip" role="img" aria-label="Decision timeline"></canvas><input type="range" id="seek" min="0" max="0" value="0" aria-label="Seek frame"></div>
+   <div id="legend" class="legend"></div>
+  </section>
+  <section class="event-line"><h2>Jump to</h2><div id="events"></div></section>
+ </section>
+ <section id="capture" data-page hidden>
+  <div class="guide"><div><h2 id="mode">Rehearse a capture</h2><p id="modeText"></p><p id="rig"></p><p id="instructions">Use an opaque screen, a flat wall and a test object on a measured rail. Always log position and presence independently.</p></div>
+   <div class="panel steps">
+    <article><h3>1 &nbsp; Align the wall</h3><p>Fill all 16 zones with the relay wall. Check the surveyed distance and secure the mount.</p><button data-stage="wall" class="outline">Check wall</button></article>
+    <article><h3>2 &nbsp; Measure an empty scene</h3><p>Remove the object. Confirm absence independently and leave the sensor untouched.</p><button data-stage="empty" class="outline" disabled>Fit reference</button></article>
+    <article><h3>3 &nbsp; Record the scene</h3><p>Start the reference log, mark sync pulses and move the object before the stationary interval.</p><label id="slots-label">Slots <input id="slots" type="number" min="1" max="3000" value="250"></label><button data-stage="track" class="primary" disabled>Capture</button></article>
+    <div role="status" id="job">Ready for the wall reference.</div><button id="review" class="outline" hidden>Review recording</button>
+   </div>
+  </div>
+ </section>
+ <section id="offline" data-page hidden>
+  <div class="guide"><div><h2>Stationary reconstruction</h2><p>Combine a fixed interval, including future frames. Use only a period when the object could have stayed still.</p>
+    <p>A delayed peak can also come from clutter. This offline image never changes the online track.</p>
+    <form id="interval"><label>First frame <input type="number" id="first" min="0" required></label><label>Last frame <input type="number" id="last" min="1" required></label>
+    <button class="primary" id="rebuild">Reconstruct</button></form><p id="offlineHint"></p></div>
+    <div class="panel off-panel"><h3>Evidence by position</h3><canvas id="image" aria-label="Offline reconstruction on a 25 by 25 position grid"></canvas><p id="offResult" role="status">Select a scene interval outside calibration.</p></div>
+  </div>
+ </section>
+ <section id="details" data-page hidden>
+  <div class="guide"><div><h2>Acquisition</h2><p>Settings travel with the histograms. Changes to the sensor, exposure, timing window or geometry require a matching recording or a new acquisition.</p><p id="scopeNote"></p></div><dl id="facts" class="panel fact-list"></dl></div>
+  <div class="guide"><div><h2>Calibration history</h2><p>Each fit uses only the wall and empty slots that precede it. A moved mount invalidates the current fit.</p></div><div id="history" class="panel steps"></div></div>
+ </section>
+ <footer><span id="footMode">Local processing</span><span>HiddenLight &nbsp; 0.1.0</span></footer>
+</main>
+<dialog id="downloads"><div class="panel-head"><h2>Export recording</h2><button id="close" aria-label="Close export">×</button></div><p>Save locally. Inspect recordings before sharing.</p>
+<a id="zip">Synchronized bundle <span>ZIP ↓</span></a><a id="csv">Frame decisions <span>CSV ↓</span></a><a id="hlz">Replay file <span>HLZ ↓</span></a><p id="zipNote"></p></dialog>
+<!--DATA-->
+<script src="plots.js"></script>
+<script src="app.js"></script>
+</body></html>

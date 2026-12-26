@@ -1,0 +1,257 @@
+"""Small loopback-only instrument. No remote assets or network telemetry."""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+import secrets
+import threading
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from .analysis import analyze, published
+from .offline import reconstruct
+from .recording import MAX_BYTES, canonical, demo, load, loads
+
+WEB = Path(__file__).with_name("web")
+DEMOS = {
+    "stop": "Stop and return",
+    "empty": "Empty scene",
+    "faults": "Dropouts and remount",
+    "ambiguous": "Static onset",
+}
+
+
+def payload(run):
+    result = run.manifest()
+    rows = []
+    for f, row in zip(run.recording.frames, run.rows(), strict=True):
+        # JS numbers cannot represent arbitrary absolute nanoseconds. Supply a
+        # separate elapsed clock and preserve absolute time as a decimal string.
+        if not run.indexed:
+            row["time_s"] = (f.t_ns - run.recording.frames[0].t_ns) / 1e9
+            row["t_ns"] = str(f.t_ns)
+        raw = f.payload()
+        for k in ("hist", "ambient", "distance_mm", "spots_m"):
+            row[k] = raw.get(k)
+        rows.append(row)
+    result["frames"] = rows
+    result["backgrounds"] = {c.id: c.background.tolist() for c in run.history}
+    return result
+
+
+class Workspace:
+    def __init__(self, instrument=None, file=None, upstream=None):
+        self.instrument = instrument
+        self.token = secrets.token_urlsafe(32)
+        self.names = DEMOS.copy()
+        self.runs = {}
+        self.initial = "stop"
+        self.lock = threading.Lock()
+        self.jobs = threading.Lock()
+        self.capture = {"busy": False, "done": 0, "stage": None}
+        if file:
+            self.put("local", "Local recording", analyze(load(file)))
+            self.initial = "local"
+        if upstream:
+            self.put("published", "Published tracking", published(upstream))
+
+    def put(self, key, name, run):
+        with self.lock:
+            self.runs[key] = run
+            self.names[key] = name
+
+    def get(self, key):
+        with self.lock:
+            if key not in self.names:
+                raise ValueError("unknown recording")
+            if key not in self.runs:
+                self.runs[key] = analyze(demo(key))
+            return self.runs[key]
+
+    def status(self):
+        with self.lock:
+            return dict(
+                names=self.names.copy(),
+                initial=self.initial,
+                mode="device" if self.instrument else "rehearsal",
+                job=self.capture.copy(),
+                profile=None
+                if not self.instrument
+                else dict(
+                    geometry=asdict(self.instrument.geometry),
+                    settings=asdict(self.instrument.settings),
+                ),
+            )
+
+    def start(self, stage, slots):
+        if (
+            stage not in ("wall", "empty", "track")
+            or type(slots) is not int
+            or not 1 <= slots <= 3000
+        ):
+            raise ValueError("invalid capture stage or length")
+        if not self.jobs.acquire(blocking=False):
+            raise ValueError("a stage is already active")
+        if not self.instrument:
+            prev = self.capture.get("stage")
+            if (stage == "empty" and prev != "wall") or (stage == "track" and prev != "empty"):
+                self.jobs.release()
+                raise ValueError("rehearse wall and empty calibration first")
+        self.capture = dict(busy=True, stage=stage, done=0)
+
+        def perform():
+            def step(f, o):
+                with self.lock:
+                    self.capture.update(done=self.capture["done"] + 1, last=o.row())
+
+            try:
+                if self.instrument:
+                    path, run = self.instrument.take(stage, slots, step)
+                    label = path.name
+                    key = "capture"
+                else:
+                    rec = demo("stop")
+                    end = {"wall": 24, "empty": 48, "track": len(rec.frames)}[stage]
+                    run = analyze(rec.prefix(end))
+                    key, label = "practice", "Simulated rehearsal"
+                    self.capture["done"] = sum(f.phase == stage for f in run.recording.frames)
+                self.put(key, label, run)
+                with self.lock:
+                    self.capture.update(busy=False, source=key, name=label)
+            except Exception as exc:
+                with self.lock:
+                    self.capture.update(busy=False, error=str(exc), stage=None)
+            finally:
+                self.jobs.release()
+
+        threading.Thread(target=perform, daemon=False).start()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def _send(self, data, mime="application/json", code=200, filename=None):
+        body = data if isinstance(data, bytes) else canonical(data)
+        self.send_response(code)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        )
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _request(self, write=False):
+        host = f"127.0.0.1:{self.server.server_port}"
+        if (
+            self.headers.get("Host") != host
+            or self.headers.get("Origin", "http://" + host) != "http://" + host
+        ):
+            return self._send({"error": "open the printed loopback URL"}, code=403)
+        ws = self.server.workspace
+        url = urlsplit(self.path)
+        path = url.path
+        q = parse_qs(url.query)
+        key = q.get("key", ["stop"])[0]
+        if write:
+            if self.headers.get("X-HiddenLight") != ws.token:
+                return self._send({"error": "refresh the instrument"}, code=403)
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= (MAX_BYTES if path == "/api/open" else 4096):
+                raise ValueError("empty or oversized request")
+            body = self.rfile.read(length)
+            if path == "/api/open":
+                rec = loads(body)
+                run = analyze(rec)
+                ws.put("local", "Local recording", run)
+                return self._send(dict(key="local"))
+            args = json.loads(body)
+            if path == "/api/capture":
+                ws.start(args["stage"], args["slots"])
+                return self._send(ws.status(), code=202)
+            if path == "/api/offline":
+                result = reconstruct(ws.get(key).recording, args["first"], args["last"])
+                return self._send(
+                    dict(
+                        **result.summary(), image=result.image.tolist(), grid_m=result.grid.tolist()
+                    )
+                )
+        elif path in ("/", "/index.html"):
+            doc = (WEB / "index.html").read_text().replace("LOCAL_TOKEN", ws.token)
+            return self._send(doc.encode(), "text/html; charset=utf-8")
+        elif path in (
+            "/app.js",
+            "/plots.js",
+            "/app.css",
+            "/mark.svg",
+            "/PublicSans-Regular.woff2",
+            "/PublicSans-SemiBold.woff2",
+            "/PublicSans-Bold.woff2",
+        ):
+            asset = WEB / path[1:]
+            return self._send(
+                asset.read_bytes(),
+                mimetypes.guess_type(asset.name)[0] or "application/octet-stream",
+            )
+        elif path == "/api/status":
+            return self._send(ws.status())
+        elif path == "/api/run":
+            return self._send(payload(ws.get(key)))
+        elif path == "/api/export":
+            run = ws.get(key)
+            fmt = q.get("format", ["zip"])[0]
+            if fmt == "csv":
+                return self._send(run.csv().encode(), "text/csv", filename=f"{key}-tracks.csv")
+            if fmt == "zip":
+                return self._send(run.bundle(), "application/zip", filename=f"{key}.zip")
+            if fmt == "hlz" and not run.indexed:
+                return self._send(
+                    run.recording.dumps(), "application/octet-stream", filename=f"{key}.hlz"
+                )
+            raise ValueError("unsupported export format")
+        self._send({"error": "unknown route"}, code=404)
+
+    def _safe(self, write):
+        try:
+            self._request(write)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except (
+            ValueError,
+            KeyError,
+            IndexError,
+            TypeError,
+            RuntimeError,
+            OverflowError,
+            RecursionError,
+        ) as exc:
+            self._send({"error": str(exc)[:240]}, code=400)
+
+    def do_GET(self):
+        self._safe(False)
+
+    def do_POST(self):
+        self._safe(True)
+
+
+def server(port=8765, instrument=None, file=None, upstream=None):
+    ws = Workspace(instrument, file, upstream)
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    srv.workspace = ws
+    return srv
+
+
+def serve(port, instrument=None, file=None, upstream=None):
+    with server(port, instrument, file, upstream) as srv:
+        print(f"HiddenLight   http://127.0.0.1:{srv.server_port}/", flush=True)
+        srv.serve_forever()

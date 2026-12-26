@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hiddenlight"
+version = "0.1.0"
+description = "A local workbench for around-corner time-of-flight histograms"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3"]
+
+[project.optional-dependencies]
+sensor = ["pyserial>=3.5,<4"]
+test = ["pytest>=8,<10", "pyserial>=3.5,<4"]
+upstream = ["torch>=2.6", "scipy>=1.12", "tqdm", "pyyaml", "opencv-python-headless", "matplotlib", "pyserial>=3.5,<4"]
+
+[project.scripts]
+hiddenlight = "hiddenlight.cli:main"
+
+[project.urls]
+Repository = "https://github.com/nazeeh111/HiddenLight"
+
+[tool.setuptools.package-data]
+hiddenlight = ["web/*", "examples/*", "thresholds.json", "consensus.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+# Frozen dataclass defaults below are immutable.
+[tool.ruff.lint.per-file-ignores]
+"src/hiddenlight/{sensor,tracker}.py" = ["B008"]

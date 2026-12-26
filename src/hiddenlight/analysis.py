@@ -1,0 +1,212 @@
+"""Synchronize each decision to the source frame. Truth is joined only after inference."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import zipfile
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+from .consensus import Tracker
+from .recording import Frame, Geometry, Recording, Settings, canonical
+from .tracker import Observation
+
+PUBLISHED_DATA = "67543269cd0c92ea7e8d4cf85dbbdc874e9a1ef66230259ec8f9ccb685a3c098"
+PUBLISHED_COMMIT = "15314de422a765a2d1b72ea7037dfafb2f908d7c"
+
+
+@dataclass(frozen=True)
+class Run:
+    recording: Recording
+    observations: tuple[Observation, ...]
+    history: tuple
+    method: str
+    policy: dict
+
+    def __post_init__(self):
+        if any(
+            (f.seq, f.t_ns) != (o.seq, o.t_ns)
+            for f, o in zip(self.recording.frames, self.observations, strict=True)
+        ):
+            raise ValueError("track and histogram timestamps differ")
+
+    @property
+    def indexed(self):
+        return self.recording.clock == "index-only"
+
+    def manifest(self):
+        rec = self.recording
+        header = rec.header()
+        if self.indexed:
+            header.update(
+                profile=None,
+                settings=dict(
+                    zones=16, bins=128, bin_ps=250, unit="processed", hz=None, start=None
+                ),
+                geometry=dict(wall_m=0.82, screen_x=-0.30, screen_z=0.65),
+            )
+        states = Counter(o.state for o in self.observations)
+        return dict(
+            **header,
+            method=self.method,
+            policy=self.policy,
+            counts=dict(states),
+            history=[c.summary() for c in self.history],
+            references=dict(
+                wall=sum(f.phase == "wall" for f in rec.frames),
+                empty=sum(f.phase == "empty" for f in rec.frames),
+            ),
+        )
+
+    def rows(self):
+        for f, o in zip(self.recording.frames, self.observations, strict=True):
+            row = o.row()
+            if self.indexed:
+                row["t_ns"] = None
+            yield dict(**row, phase=f.phase, issue=f.issue)
+
+    def csv(self):
+        buf = io.StringIO(newline="")
+        rows = list(self.rows())
+        writer = csv.DictWriter(buf, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+        return buf.getvalue()
+
+    def bundle(self):
+        """Portable export. Raw/reference samples and derived tracks stay aligned by seq."""
+        manifest = self.manifest()
+        files = {
+            "tracks.csv": self.csv().encode(),
+            "tracks.jsonl": b"".join(canonical(row) + b"\n" for row in self.rows()),
+        }
+        if self.indexed:
+            # No invented acquisition times, reference or raw settings.
+            files["processed.jsonl"] = b"".join(
+                canonical(dict(seq=f.seq, hist=f.hist.tolist(), spots_m=f.spots_m.tolist())) + b"\n"
+                for f in self.recording.frames
+            )
+        else:
+            files["recording.hlz"] = self.recording.dumps()
+            for cal in self.history:
+                files[f"calibration/{cal.id}.json"] = canonical(
+                    dict(
+                        **cal.summary(),
+                        background=cal.background.tolist(),
+                        noise=cal.noise.tolist(),
+                    )
+                )
+        manifest["sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
+        files["manifest.json"] = canonical(manifest)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as z:
+            for k, data in files.items():
+                z.writestr(zipfile.ZipInfo(k), data, compress_type=zipfile.ZIP_DEFLATED)
+        return buf.getvalue()
+
+    def export(self, path):
+        path = Path(path)
+        if path.suffix not in (".csv", ".zip", ".jsonl"):
+            raise ValueError("export to .zip for full data, .csv or .jsonl for decisions")
+        if path.suffix == ".csv":
+            data = self.csv().encode()
+        elif path.suffix == ".zip":
+            data = self.bundle()
+        else:
+            data = b"".join(canonical(row) + b"\n" for row in self.rows())
+        with path.open("xb") as dest:
+            dest.write(data)
+        return path
+
+
+def analyze(
+    recording: Recording,
+    *,
+    method="consensus",
+    threshold=None,
+    seed=42,
+    settings=None,
+    geometry=None,
+):
+    recording.require(settings or recording.settings, geometry)
+    tracker = Tracker(
+        recording.settings, recording.geometry, method=method, threshold=threshold, seed=seed
+    )
+    decisions = tuple(tracker.update(f) for f in recording.frames)
+    if recording.frames[-1].phase == "empty":
+        tracker.finish_calibration()
+    return Run(
+        recording,
+        decisions,
+        tuple(tracker.history),
+        method,
+        dict(
+            id=tracker.policy_id,
+            seed=seed,
+            threshold=tracker.threshold,
+            support=tracker.support,
+            mode="causal",
+            version="0.1.0",
+        ),
+    )
+
+
+def published(root):
+    """Read the authors' fixed *processed* series and their recorded particle means.
+
+    This is replay only. No estimation, inference on new settings or scoring.
+    """
+    folder = Path(root) / "paper" / "captured_data" / "st_spad_person_tracking"
+    files = sorted(folder.glob("volume_*.npz"))
+    if len(files) != 475 or sum(p.stat().st_size for p in files) > 32 * 1024**2:
+        raise ValueError("need the full pinned upstream tracking directory")
+    data = [p.read_bytes() for p in files]
+    if hashlib.sha256(b"".join(data)).hexdigest() != PUBLISHED_DATA:
+        raise ValueError("unexpected processed inputs, use the pinned consumer-nlos revision")
+    frames, obs = [], []
+    for i, payload in enumerate(data):
+        with np.load(io.BytesIO(payload), allow_pickle=False) as item:
+            h, spots, samples = item["hists"], item["pt_cloud"], item["particles"][:, [0, 2]]
+        mean = samples.astype(float).mean(axis=0)
+        radius = float(np.quantile(np.linalg.norm(samples - mean, axis=1), 0.9))
+        # A sequence index is the only clock available. Never export it as real time.
+        frames.append(Frame(i, i, "track", h, spots_m=spots))
+        obs.append(
+            Observation(
+                i,
+                i,
+                0,
+                None,
+                "recorded",
+                "published estimate",
+                "Processed replay only. Presence and error are unknown.",
+                float(mean[0]),
+                float(mean[1]),
+                radius,
+            )
+        )
+    rec = Recording(
+        "published-object-tracking",
+        "upstream-processed",
+        Settings(sensor="ST upstream", firmware="unknown", bins=128, unit="processed"),
+        Geometry(wall_m=0.82),
+        tuple(frames),
+        "index-only",
+        PUBLISHED_COMMIT,
+    )
+    return Run(
+        rec,
+        tuple(obs),
+        (),
+        "recorded particles",
+        dict(
+            mode="published replay",
+            inputs_sha256=PUBLISHED_DATA,
+            scope="no independent truth or acquisition timestamps",
+        ),
+    )

@@ -1,0 +1,114 @@
+{
+  "python": "3.12.13",
+  "results": {
+    "cam_localization": {
+      "checked_video_frames": 358,
+      "data_tree": "ef280b204da04220d89c75d518821a932965db8d",
+      "first_mean_m": [
+        0.019363,
+        0.12787,
+        0.498734
+      ],
+      "independent_truth": false,
+      "input_files": 358,
+      "last_mean_m": [
+        0.897635,
+        0.05453,
+        0.466356
+      ],
+      "mode": "processed replay",
+      "original_decoded_frames": 0,
+      "particles": {
+        "dtype": "float32",
+        "sha256": "cf1468312feab22a8bd8cdfcda5a9aaee7ed0611d46624482b93fe88ace27560",
+        "shape": [
+          358,
+          1000,
+          3
+        ]
+      },
+      "preview": "independent MJPEG fallback",
+      "scores": {
+        "dtype": "float32",
+        "sha256": "2402169dfe40d891c4fedade2d79a0f55bfd36ad37f7d8885e6c0b23858a415e",
+        "shape": [
+          358,
+          1000
+        ]
+      },
+      "sensor": "ST"
+    },
+    "reconstruction": {
+      "data_tree": "a1a00f1eba1d27cad45932e56187d9438a7c9c31",
+      "ignored": "iter_0.npy",
+      "independent_truth": false,
+      "input_files": 37,
+      "mode": "offline",
+      "peak_index": [
+        13,
+        26,
+        13
+      ],
+      "sensor": "AMS",
+      "used": 36,
+      "volume": {
+        "dtype": "float64",
+        "sha256": "bbc2e7eb96ccf410231b6daa690a6d53bfb0c090306670bed7c9fcacb4988671",
+        "shape": [
+          40,
+          40,
+          20
+        ]
+      }
+    },
+    "tracking": {
+      "checked_video_frames": 475,
+      "data_tree": "1dd15eb55bee9277d91e6eb270639881176a3999",
+      "first_mean_m": [
+        -0.870398,
+        0.180565,
+        0.907026
+      ],
+      "independent_truth": false,
+      "input_files": 475,
+      "last_mean_m": [
+        -1.580917,
+        0.009372,
+        1.117213
+      ],
+      "mode": "processed replay",
+      "original_decoded_frames": 0,
+      "particles": {
+        "dtype": "float32",
+        "sha256": "9c7bf7b630e5105bd3cba895b9d0e436e8a876c9b8a3fb87f9fd601ebf658746",
+        "shape": [
+          475,
+          1000,
+          3
+        ]
+      },
+      "preview": "independent MJPEG fallback",
+      "scores": {
+        "dtype": "float32",
+        "sha256": "48fdf4b7a57b91001c71ab5825eac05f9e25fcb8b516e5a8e7fbaf9f6d6fcb31",
+        "shape": [
+          475,
+          1000
+        ]
+      },
+      "sensor": "ST"
+    }
+  },
+  "seed": 42,
+  "threads": 1,
+  "upstream": "15314de422a765a2d1b72ea7037dfafb2f908d7c",
+  "versions": {
+    "cv2": "5.1.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "tqdm": "4.70.1",
+    "yaml": "6.0.4"
+  }
+}

@@ -1,0 +1,124 @@
+import io
+import struct
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from hiddenlight import Settings, demo, load, sensor
+from hiddenlight.guided import Instrument
+
+
+def wire(f):
+    rows = [b"D\n"]
+    for i in range(16):
+        values = [i, f.ambient[i], f.distance_mm[i], *f.hist[i]]
+        rows.append((" ".join(map(str, values)) + "\n").encode())
+    return b"".join(rows)
+
+
+class Port(io.BytesIO):
+    def __init__(self, frames, ack=True):
+        super().__init__(
+            (b"Applying sensor configuration...\n" + sensor.ACK + b"\n" if ack else b"")
+            + b"".join(wire(f) for f in frames)
+        )
+        self.sent = []
+
+    def write(self, b):
+        self.sent.append(b)
+        return len(b)
+
+    def reset_input_buffer(self):
+        pass
+
+
+def test_packet_and_signed_bins():
+    cfg = Settings()
+    assert struct.unpack("<13H", sensor.packet(cfg, "track")) == (
+        16,
+        1,
+        25,
+        10,
+        12,
+        48,
+        1,
+        0,
+        0,
+        1,
+        1,
+        4,
+        4,
+    )
+    assert struct.unpack("<13H", sensor.packet(cfg, "wall"))[4] == 1
+    with pytest.raises(ValueError):
+        sensor.packet(replace(cfg, hz=30), "wall")
+    f = demo().frames[0]
+    h = f.hist.copy()
+    h[0, 2] = -913
+    port = Port([replace(f, hist=h)])
+    (got,) = sensor.acquire(port, "wall", 1)
+    assert port.sent == [sensor.packet(cfg, "wall")]
+    assert np.array_equal(got.hist, h) and got.hist[0, 2] == -913
+
+
+def test_parser_never_splices():
+    f = demo().frames[0]
+    rows = wire(f).splitlines(keepends=True)
+    for broken in [
+        rows[:4],
+        rows[:2] + rows[1:2],
+        rows[:3] + [b"2 4 7 2\n"],
+        rows[:1] + [b"X not numeric\n"],
+        rows[:1] + [b"0 3\xff\n"],
+    ]:
+        port = io.BytesIO(b"".join(broken + rows))
+        assert sensor.read_wire(port) is None
+        assert np.array_equal(sensor.read_wire(port)[0], f.hist)
+    with pytest.raises(TimeoutError):
+        sensor.read_wire(io.BytesIO(), 0.001)
+
+
+def test_ack_and_device_selection(monkeypatch):
+    monkeypatch.setattr(sensor, "ports", lambda: [])
+    with pytest.raises(ValueError):
+        sensor.probe("/dev/wrong")
+    with pytest.raises(RuntimeError):
+        sensor.configure(io_port(), Settings(), "wall")
+
+
+def io_port():
+    port = Port([])
+    port.readline = io.BytesIO(b"ERROR at set_resolution\n").readline
+    return port
+
+
+def test_guided_device_transport_simulation(tmp_path, monkeypatch):
+    """In-memory stream only. Never claim this as a physical verification."""
+    import serial
+
+    rec = demo()
+    data = iter([rec.frames[:24], rec.frames[24:48], rec.frames[48:90]])
+    monkeypatch.setattr(sensor, "ports", lambda: ["test-board"])
+    monkeypatch.setattr(serial, "Serial", lambda *a, **kw: Port(next(data)))
+
+    class Clock:
+        tick = 0
+
+        @classmethod
+        def monotonic_ns(cls):
+            cls.tick += 40_000_000
+            return cls.tick
+
+    monkeypatch.setattr(sensor.time, "monotonic_ns", Clock.monotonic_ns)
+    inst = Instrument("test-board", "fixture", tmp_path, geometry=rec.geometry)
+    seen = []
+    for phase, n in (("wall", 24), ("empty", 24), ("track", 42)):
+        path, run = inst.take(phase, n, lambda f, o: seen.append((f.seq, o.seq)))
+        assert len(load(path).frames) == len(seen)
+    assert len(run.history) == 1
+    assert seen == [(i, i) for i in range(90)]
+    assert run.observations[-1].state == "tracking"
+    assert np.array_equal(run.recording.frames[-1].hist, rec.frames[89].hist)
+    with pytest.raises(FileExistsError):
+        Instrument("test-board", "fixture", tmp_path, geometry=rec.geometry).take("wall", 24)
