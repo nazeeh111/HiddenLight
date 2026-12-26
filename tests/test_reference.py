@@ -36,6 +36,11 @@ def test_sync_join_and_unknowns(tmp_path):
     refs = read_csv(path)
     score = evaluate_reference(run, refs, sync)
     assert score["unknown"] == 2 and score["present"] == 40 and score["empty"] == 10
+    assert score["sensitivity"]["unknown_emissions"] == 0
+    assert score["sensitivity"]["coverage_over_unknown_labels"] == [
+        score["localized"] / 42,
+        score["localized"] / 40,
+    ]
     assert score["matched"] == 51 and score["sync_residual_ns"] < 1
     assert score["abstentions"] > 0 and score["false_tracks"] == 0
     for bad in [
@@ -95,3 +100,44 @@ def test_virtual_bench_bound_to_source_bytes():
             evaluate_reference(run, refs, {**sync, "content_sha256": "0" * 64})
         with pytest.raises(ValueError, match="physical"):
             evaluate_reference(run, refs, {**sync, "source": "device"})
+
+
+def test_missing_label_bounds_exhaustive():
+    from itertools import product
+
+    from hiddenlight.reference import _sensitivity
+
+    for n in range(5):
+        for emits in product((False, True), repeat=n):
+            rows = [dict(emitted=e, known=False) for e in emits]
+            for p, h, e, f in [(0, 0, 0, 0), (1, 0, 2, 1), (3, 1, 0, 0), (2, 2, 3, 0)]:
+                coverage, errors = [], []
+                for completion in product(("empty", "miss", "hit"), repeat=n):
+                    if any(a == "hit" and not b for a, b in zip(completion, emits, strict=True)):
+                        continue
+                    negatives = completion.count("empty")
+                    positives = n - negatives
+                    if p + positives:
+                        coverage.append((h + completion.count("hit")) / (p + positives))
+                    if e + negatives:
+                        fp = sum(a == "empty" and b for a, b in zip(completion, emits, strict=True))
+                        errors.append((f + fp) / (e + negatives))
+                stats = _sensitivity(rows, h, p, e, f)
+                for key, values in [
+                    ("coverage_over_unknown_labels", coverage),
+                    ("false_fraction_over_unknown_labels", errors),
+                ]:
+                    assert stats[key] == ([min(values), max(values)] if values else None)
+
+
+def test_survey_perturbation_keeps_abstentions_in_denominator():
+    from hiddenlight.reference import _sensitivity
+
+    rows = [
+        dict(known=True, emitted=True, error_m=e, sigma_m=0.02) for e in (0.05, 0.14, 0.16, 0.18)
+    ]
+    rows.append(dict(known=True, emitted=False))
+    result = _sensitivity(rows, 2, 5, 0, 0)
+    assert result["coverage_over_unknown_labels"] == [0.4, 0.4]
+    assert result["known_coverage_one_sigma_disk"] == [0.2, 0.6]
+    assert result["false_fraction_over_unknown_labels"] is None

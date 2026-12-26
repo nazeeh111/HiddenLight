@@ -123,6 +123,10 @@ class Workspace:
             if (stage == "empty" and prev != "wall") or (stage == "track" and prev != "empty"):
                 self.jobs.release()
                 raise ValueError("rehearse wall and empty calibration first")
+        # Preserve the last verified stage when an attempt fails before it
+        # writes any data. Never retry a command or advance a stage implicitly.
+        checkpoint = self.capture.copy()
+        before = self.instrument.previous if self.instrument else None
         self.capture = dict(busy=True, stage=stage, done=0)
 
         def perform():
@@ -146,7 +150,15 @@ class Workspace:
                     self.capture.update(busy=False, source=key, name=label)
             except Exception as exc:
                 with self.lock:
-                    self.capture.update(busy=False, error=str(exc), stage=None)
+                    unchanged = self.instrument and self.instrument.previous is before
+                    if (
+                        unchanged
+                        and not self.capture["done"]
+                        and not isinstance(exc, FileExistsError)
+                    ):
+                        self.capture = dict(checkpoint, busy=False, error=str(exc))
+                    else:
+                        self.capture.update(busy=False, error=str(exc), stage=None)
             finally:
                 self.jobs.release()
 

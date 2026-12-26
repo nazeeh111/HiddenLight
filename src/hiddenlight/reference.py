@@ -28,6 +28,8 @@ def read_csv(path):
             raise ValueError("expected time_ns,present,x_m,z_m,sigma_m")
         refs = []
         for row in reader:
+            if None in row or any(x is None for x in row.values()):
+                raise ValueError("reference row must contain exactly five columns")
             if row["present"] not in ("0", "1", "?"):
                 raise ValueError("presence is 0, 1 or ?")
             t = int(row["time_ns"])
@@ -104,6 +106,39 @@ def _ordered_join(times, stamps, tolerance):
     return out
 
 
+def _sensitivity(rows, hits, present, empty, false):
+    """Marginal bounds over unknown labels, conditional on a nonzero denominator.
+
+    Unknown emissions can be true hits, misses or empty errors. Unknown
+    abstentions can be empty successes or positive misses. Optimize each
+    endpoint separately. A single completion need not attain both metrics.
+    """
+    u = sum(not r["known"] for r in rows)
+    k = sum(not r["known"] and r["emitted"] for r in rows)
+    coverage = None
+    if present + u:
+        coverage = [hits / (present + u), (hits + k) / (present + k) if present + k else 0.0]
+    error = None
+    if empty + u:
+        low = false / (empty + u - k) if empty + u - k else 1.0
+        high = (false + k) / (empty + k) if empty + k else 0.0
+        error = [low, high]
+    # A one-sigma disk is a perturbation scale, not a confidence region.
+    scale = None
+    if present:
+        observed = [(r["error_m"], r["sigma_m"]) for r in rows if "error_m" in r]
+        scale = [
+            sum(e + s <= 0.15 for e, s in observed) / present,
+            sum(e - s <= 0.15 for e, s in observed) / present,
+        ]
+    return dict(
+        unknown_emissions=k,
+        coverage_over_unknown_labels=coverage,
+        false_fraction_over_unknown_labels=error,
+        known_coverage_one_sigma_disk=scale,
+    )
+
+
 def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
     """Join independent samples in acquisition order. Abstentions remain in coverage."""
     rec = run.recording
@@ -140,7 +175,8 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
     rows = []
     errors, empty, false, present = [], 0, 0, 0
     for f, idx in zip(frames, indices, strict=True):
-        row = dict(seq=f.seq, matched=False, known=False)
+        o = run.observations[f.seq]
+        row = dict(seq=f.seq, matched=False, known=False, emitted=o.state == "tracking")
         if idx is not None:
             r = refs[idx]
             row.update(
@@ -153,7 +189,6 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
                 dt_ns=int(stamp[idx]) - f.t_ns,
                 sigma_m=r.sigma_m,
             )
-            o = run.observations[f.seq]
             if r.present is True:
                 present += 1
                 if o.state == "tracking":
@@ -164,6 +199,7 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
                 empty += 1
                 false += o.state == "tracking"
         rows.append(row)
+    hits = sum(e <= 0.15 for e in errors)
     return dict(
         scope="simulation with virtual reference instruments"
         if virtual
@@ -181,7 +217,9 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
         empty=empty,
         false_tracks=false,
         false_fraction=false / empty if empty else None,
-        localization_coverage=sum(e <= 0.15 for e in errors) / present if present else None,
+        localized=hits,
+        localization_coverage=hits / present if present else None,
+        sensitivity=_sensitivity(rows, hits, present, empty, false),
         p90_error_m=float(np.quantile(errors, 0.9)) if errors else None,
         abstentions=present - len(errors),
         rows=rows,

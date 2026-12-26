@@ -13,7 +13,23 @@
   "empty": 41,
   "false_tracks": 0,
   "false_fraction": 0.0,
+  "localized": 154,
   "localization_coverage": 0.8020833333333334,
+  "sensitivity": {
+    "unknown_emissions": 7,
+    "coverage_over_unknown_labels": [
+      0.7661691542288557,
+      0.8090452261306532
+    ],
+    "false_fraction_over_unknown_labels": [
+      0.0,
+      0.14583333333333334
+    ],
+    "known_coverage_one_sigma_disk": [
+      0.8020833333333334,
+      0.8020833333333334
+    ]
+  },
   "p90_error_m": 0.05797114004399067,
   "abstentions": 38
 }

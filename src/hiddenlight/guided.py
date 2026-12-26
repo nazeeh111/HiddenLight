@@ -6,10 +6,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .analysis import Run
-from .calibration import quality
 from .consensus import Tracker
 from .recording import Geometry, Recording, Settings, load
-from .sensor import capture
+from .sensor import capture, check_previous, incomplete_stage
 
 GUIDE = {
     "wall": "Fill the field of view with the flat wall. Measure the mount distance.",
@@ -34,16 +33,7 @@ class Instrument:
             raise ValueError("use a short pseudonymous device session name")
         self.directory = Path(self.directory)
         if self.previous:
-            self.previous.require(self.settings, self.geometry)
-            if self.previous.origin.startswith("Incomplete"):
-                raise ValueError("Inspect the incomplete file and start a new session")
-            if self.previous.frames[-1].phase == "wall":
-                last = [f for f in reversed(self.previous.frames)]
-                end = next((i for i, f in enumerate(last) if f.phase != "wall"), len(last))
-                if end < 8 or any(quality(f, self.settings) for f in last[:end]):
-                    raise ValueError("Bad wall reference. Start a new session")
-            if self.previous.source != "device" or self.previous.session != self.session:
-                raise ValueError("use the original device session")
+            check_previous(self.previous, self.session, self.settings, self.geometry)
 
     def take(self, phase, slots, callback=None):
         """Capture once and verify the new snapshot before updating in-memory state."""
@@ -111,12 +101,7 @@ class Instrument:
             raise RuntimeError(
                 f"Interrupted. Verified {len(received)} new slots in {partial.name}. Inspect before starting a new session."
             ) from exc
-        incomplete = (
-            len(rec.frames) != done + slots
-            or not any(f.hist is not None for f in rec.frames[done:])
-            or (phase != "track" and any(quality(f, self.settings) for f in rec.frames[done:]))
-        )
-        if incomplete:
+        if incomplete_stage(rec.frames[done:], phase, slots, self.settings):
             persist(replace(rec, origin=f"Incomplete {phase} acquisition"), partial)
             raise RuntimeError(
                 f"Incomplete stage saved to {partial.name}. Check the board and use a new session."

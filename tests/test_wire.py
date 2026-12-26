@@ -183,3 +183,20 @@ def test_duplicate_wall_stages_are_separate():
     )
     with pytest.raises(ValueError, match="wall retake"):
         sensor.capture("test-board", "wall", 24, "fixture", Settings(), rec.geometry, prior)
+
+
+def test_partial_low_level_take_is_not_resumable(monkeypatch):
+    import serial
+
+    rec = demo()
+    monkeypatch.setattr(sensor, "ports", lambda: ["test-board"])
+    monkeypatch.setattr(serial, "Serial", lambda *a, **kw: Port([]))
+    monkeypatch.setattr(sensor, "acquire", lambda *a, **kw: rec.frames[:8])
+    prior = sensor.capture("test-board", "wall", 12, "fixture", Settings(), rec.geometry)
+    assert prior.origin.startswith("Incomplete")
+    monkeypatch.setattr(sensor, "ports", lambda: pytest.fail("attempted to access USB"))
+    with pytest.raises(ValueError, match="incomplete"):
+        sensor.capture("test-board", "empty", 12, "fixture", Settings(), rec.geometry, prior)
+    too_short = replace(prior, origin="transport fixture", frames=prior.frames[:6])
+    with pytest.raises(ValueError, match="Bad wall"):
+        sensor.capture("test-board", "empty", 12, "fixture", Settings(), rec.geometry, too_short)

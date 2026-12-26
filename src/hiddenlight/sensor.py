@@ -12,6 +12,7 @@ from dataclasses import replace
 
 import numpy as np
 
+from .calibration import MIN_REFERENCE, quality
 from .recording import MAX_FRAMES, Frame, Geometry, Recording, Settings
 
 ACK = b"Sensor configuration applied and ranging started."
@@ -147,6 +148,31 @@ def acquire(conn, phase, count, settings=Settings(), after=None, on_frame=None):
     return tuple(frames)
 
 
+def incomplete_stage(frames, phase, count, settings):
+    return (
+        len(frames) != count
+        or not any(f.hist is not None for f in frames)
+        or (phase != "track" and any(quality(f, settings) for f in frames))
+    )
+
+
+def check_previous(previous, session, settings, geometry):
+    """Validate the last completed reference before opening a port."""
+    previous.require(settings, geometry)
+    if previous.origin.startswith("Incomplete"):
+        raise ValueError("Inspect the incomplete file and start a new session")
+    if previous.source != "device" or previous.session != session:
+        raise ValueError("use the original device session")
+    phase = previous.frames[-1].phase
+    if phase in ("wall", "empty"):
+        end = next(
+            (i for i, f in enumerate(reversed(previous.frames)) if f.phase != phase),
+            len(previous.frames),
+        )
+        if end < MIN_REFERENCE or any(quality(f, settings) for f in previous.frames[-end:]):
+            raise ValueError(f"Bad {phase} reference. Start a new session")
+
+
 def capture(
     port,
     phase,
@@ -159,9 +185,7 @@ def capture(
 ):
     """One stage, new immutable snapshot. The caller must explicitly select a board."""
     if previous is not None:
-        previous.require(settings, geometry)
-        if previous.source != "device" or previous.session != session:
-            raise ValueError("start a new device session")
+        check_previous(previous, session, settings, geometry)
     old = previous.frames if previous else ()
     last = old[-1] if old else None
     if phase == "wall" and last and last.phase == "wall":
@@ -188,7 +212,11 @@ def capture(
         geometry,
         old + frames,
         "host-monotonic",
-        "VL53L8CH UART; settings requested, not echoed",
+        (
+            f"Incomplete {phase} acquisition"
+            if incomplete_stage(frames, phase, count, settings)
+            else "VL53L8CH UART, settings requested without device readback"
+        ),
     )
 
 

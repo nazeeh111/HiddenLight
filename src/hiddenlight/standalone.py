@@ -65,6 +65,8 @@ def html(data):
         )
     texts = [(WEB / k).read_text() for k in ("OFL.txt", "PublicSans-LICENSE.md")]
     license_data = canonical(texts).decode().replace("<", "\\u003c")
+    software = (WEB / "MIT.txt").read_text()
+    template = template.replace("<!doctype html>", "<!doctype html>\n<!--\n" + software + "-->")
     return template.replace(
         "</body>",
         f'<script type="application/json" id="font-licenses">{license_data}</script></body>',

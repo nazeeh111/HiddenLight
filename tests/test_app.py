@@ -145,3 +145,65 @@ def test_resume_enables_next_stage(tmp_path):
     assert status["job"]["stage"] == "empty"
     assert status["job"]["source"] == status["initial"]
     assert len(ws.get(status["initial"]).history) == 1
+
+
+def test_first_response_failure_preserves_verified_stage(monkeypatch, tmp_path):
+    from dataclasses import replace
+
+    from hiddenlight import Instrument, Settings
+
+    prior = replace(
+        demo().prefix(24),
+        source="device",
+        clock="host-monotonic",
+        settings=Settings(),
+        session="fixture",
+        origin="transport fixture",
+    )
+    inst = Instrument("fixture", "fixture", tmp_path, geometry=prior.geometry, previous=prior)
+    ws = Workspace(inst)
+    checked = ws.status()["job"]
+    calls = []
+
+    def fail(stage, slots, callback):
+        calls.append((stage, slots))
+        raise TimeoutError("No response to configuration")
+
+    monkeypatch.setattr(inst, "take", fail)
+    ws.start("empty", 24)
+    assert ws.jobs.acquire(timeout=30)
+    ws.jobs.release()
+    job = ws.status()["job"]
+    assert not job["busy"] and "No response" in job["error"]
+    assert job["stage"] == checked["stage"] == "wall"
+    assert job["done"] == checked["done"] == 24 and job["source"] == checked["source"]
+    assert calls == [("empty", 24)] and inst.previous is prior
+
+
+def test_interrupted_stage_does_not_restore_retry_controls(monkeypatch, tmp_path):
+    from dataclasses import replace
+
+    from hiddenlight import Instrument, Settings
+
+    rec = demo()
+    prior = replace(
+        rec.prefix(24),
+        source="device",
+        clock="host-monotonic",
+        settings=Settings(),
+        session="fixture",
+        origin="transport fixture",
+    )
+    inst = Instrument("fixture", "fixture", tmp_path, geometry=prior.geometry, previous=prior)
+    ws = Workspace(inst)
+
+    def interrupt(stage, slots, callback):
+        callback(rec.frames[24], ws.get(ws.initial).observations[-1])
+        raise RuntimeError("Inspect partial acquisition")
+
+    monkeypatch.setattr(inst, "take", interrupt)
+    ws.start("empty", 24)
+    assert ws.jobs.acquire(timeout=30)
+    ws.jobs.release()
+    job = ws.status()["job"]
+    assert job["stage"] is None and job["done"] == 1 and "partial" in job["error"]

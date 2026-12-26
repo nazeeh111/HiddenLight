@@ -101,3 +101,14 @@ The upstream live configuration starts the tracking window at bin 30. The exampl
 | 30 | 16 | 0 | 0 | 0 |
 
 The late window missed the required direct peak for this simulated geometry. That row has no usable calibration. Keep the reference cost visible. Each row spends 384 wall slots and 384 empty slots, or 30.72 seconds in total on the simulated clock. The original upstream algorithm can use a separate wall calibration. These numbers do not score its hardware. Confirm both peaks on the actual kit and recollect for every window change.
+
+## Missing labels and reference uncertainty
+
+The `assess` command reports known labels and the number of missing or ambiguous labels separately. Its `sensitivity` fields describe what those unknown labels could change.
+
+- `unknown_emissions` counts positions reported on slots without a known label.
+- `coverage_over_unknown_labels` gives the lowest and highest possible localization coverage when each unknown can be absent or present at an unspecified position. The lower endpoint treats every unknown as a positive miss. The upper endpoint treats only unknowns with an emitted position as positive hits.
+- `false_fraction_over_unknown_labels` assigns unknowns with no position to the empty class for the lower endpoint and those with positions to the empty class for the upper endpoint.
+- `known_coverage_one_sigma_disk` perturbs each known target location inside a disk of radius `sigma_m`. A hit survives throughout the disk if error plus radius is at most 15 cm. A hit somewhere inside it requires error minus radius at most 15 cm. This is a sensitivity check. It has no specified statistical coverage.
+
+The bounds are marginal and may require different completions of the missing observations. Each conditions on the relevant denominator being nonzero. A null value means no such denominator is possible. A missing reference cannot establish a correct detection or an empty-room error on its own.
