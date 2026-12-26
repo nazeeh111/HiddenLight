@@ -38,3 +38,19 @@ python -m experiments.fast.episodes audit
 The first command cross-checks the local compiler and writes a local equivalence receipt before running any new episodes. Use a fresh directory for each toolchain. It never replaces the published receipt. The second command checks the published arithmetic.
 
 The trace stores paired state runs followed by a sparse table of emitted coordinates. Each run contains the ordinary state index, the stricter state index and the number of consecutive slots. Coordinates use zero-based scene indices. If the stricter rule emits, its coordinates are identical to the corresponding proposal. The true position is stored once for the hold and explicitly for entry. Unknown or invalid input aborts this special-purpose experiment. The instrument's general error handling is separate.
+
+
+## Whole-take result
+
+The [native trace summary](../results/episodes.json) covers 300 wholly empty recordings. The ordinary motion and column rule emitted at least once in 283, with 6,586 positions in 463,800 slots. Sequential confirmation emitted in none. Across this fixed simulation distribution, the one-sided upper endpoint for the sequential rule is 0.994% per 61.84-second empty take. The experiment cannot estimate the risk after an exit because no target departs in this design.
+
+| Readout | Strength | Held hits / 45,000 | Uninterrupted / 30 | Joint successes / 30 | Median longest interruption |
+|---|---:|---:|---:|---:|---:|
+| Motion and columns | 65% | 27,517 | 0 | 0 | 5.84 s |
+| Sequential | 65% | 25,632 | 0 | 3 | 6.24 s |
+| Motion and columns | 100% | 40,069 | 2 | 1 | 0.22 s |
+| Sequential | 100% | 39,384 | 2 | 18 | 0.30 s |
+
+The joint criterion allows interruptions while requiring at least 90% of the hold within 15 cm and an entirely clear matched empty take. Two strong-signal holds satisfied the stricter uninterrupted requirement under sequential confirmation. A clear empty control says little about weak reflectors. See [the exact decision runs](../results/episodes.jsonl.gz).
+
+During development an aggregation check found that a room-only key would overwrite one strength with the other. Before computing the study summary we stopped the partial run, kept both strengths under separate keys and checked the per-condition totals. The [corrected procedure](https://github.com/nazeeh111/HiddenLight/commit/4c289ab) retained the fixed methods, blocks and endpoints. We ran the complete schedule under that version.
