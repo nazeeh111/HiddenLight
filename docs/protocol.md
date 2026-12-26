@@ -2,7 +2,7 @@
 
 ## Evidence boundary
 
-The first study uses count simulations, separate from the upstream replay and a future physical bench. No local legacy fixture with this project name or compatible raw recording was available. Four versioned recordings are included. The generator constructs the position and presence labels before drawing observations. No labels, event names, object identifiers or future samples enter the tracker. The unit tests change future frames and check the prefix.
+The first study uses count simulations, separate from the upstream replay and a future physical bench. No local legacy fixture with this project name or compatible raw recording was available. The four original demonstrations are outside evaluation. Two further examples are exact copies of a selected test pair from session 2011 with a localized change, released for diagnosis after scoring. The generator constructs the position and presence labels before drawing observations. No labels, event names, object identifiers or future samples enter the tracker. The unit tests change future frames and check the prefix.
 
 ## One-view pilot and evaluation
 
@@ -24,7 +24,7 @@ python -m experiments.consensus test
 
 Compare the two rebuilt files with [the fixed gates](../src/hiddenlight/thresholds.json) and [the column tests](../src/hiddenlight/consensus.json). The test path reads the shipped decisions. It checks the digest of the design and code and never optimizes on the test outputs. Pilot selection excludes measured run time, which depends on contention. Record it independently. Run a single method with `--only guarded` if desired. Existing trial files are checked before reuse. Select a new `--out` directory for a fresh timing run. The upstream comparison loads a large precomputed table and can take much longer than the local methods.
 
-The fixed [trial list](../experiments/design.py) uses two pilot and eight disjoint test room–object–session blocks, each with five programmed background changes and matched stop/empty takes. Pilot identifiers do not recur in testing. The test blocks share four room and four object parameters in a balanced incomplete crossing. These are synthetic groups, not independent physical rooms. Each take has 24 wall and 24 independently designated empty samples before 242 scene slots at 25 Hz. The stationary interval is scene slots 46–149, or 4.16 s. Entry starts at 12, exit at 164 and return at 193. Only the simulator knows that schedule.
+The fixed [trial list](../experiments/design.py) uses two pilot and eight disjoint test room–object–session blocks, each with five programmed background changes and matched stop/empty takes. Pilot identifiers do not recur in testing. The test blocks share four room and four object parameters in a balanced incomplete crossing. These are synthetic groups, not independent physical rooms. The 12 pre-entry scene samples and the references are shared within each pair. These repeated opportunities are charged to both takes. They do not give independent evidence. Each take has 24 wall and 24 independently designated empty samples before 242 scene slots at 25 Hz. The primary stationary interval is the first stop, scene slots 46–149, or 4.16 s. A secondary [return-hold check](../results/secondary.json) separately counts slots 219–241. For the instrument these yield 873/920 within 15 cm and two entirely missed return holds. Together the two holds have 5,017/5,080 hits. Entry starts at 12, exit at 164 and return at 193. Only the simulator knows that schedule.
 
 All position searches use at most 625 spatial candidates per frame, identical samples and a shared 40 ms deadline. Calibration and preprocessing are reported separately where they occur before scoring. Pilot selection maximizes within-15 cm coverage subject to at most 1% of known-empty slots receiving a position and a 90th percentile emitted-position error of at most 15 cm. Infeasible pilots fall back to the least false output and are flagged. The default instrument additionally prefers zero observed pilot false positions. Threshold grids and all pilot scores are published. Neither a pilot zero nor a quiet frame proves physical absence.
 
@@ -40,7 +40,11 @@ The benchmark counts every known positive, including absence decisions, losses, 
 | `nominal`, `fixed`, `nominal-fixed` | Matched 2 × 2 ablation with guarded. Per-zone versus one rounded delay crossed with projected versus fixed background. The same reference budget and guarded threshold apply. |
 | `consensus`, `grid-check`, `particle-check` | Verify a proposed position after every single-column deletion. Reproject after deletion. Each uses its pilot support threshold. |
 
+The crossed calibration and background rows share a weight threshold of 0.9999. Changing the delay origin can change the late gate and the pose diagnostic. The column-confirmed policies use 0.5. Their contrast with the unconfirmed filters changes multiple choices.
+
 The temporal CNN comparison uses the [DENALI architecture](https://github.com/NikhilBehari/denali/blob/098416a8a237afe07496bfbd41bb3f6c7ef4039c/benchmark/main_table/models.py) as a design reference. It uses 16 direct-aligned late-bin channels plus a delay coordinate, a new presence head and a three-frame trailing average. It learns only on pilot session 1001 and selects its emission threshold on 1002. No original weights, restricted data or test labels are required for training. Training and its additional supervision are outside online inference and must be reported. This is not a reproduction of the original 3 × 3 benchmark.
+
+The CNN timer includes feature computation, network inference and smoothing. It excludes the final coordinate conversion, decision threshold and spread assignment. The upstream rejection row inherits the upstream times, excluding the spread cutoff. Both already missed the 40 ms p95 criterion. These are optimistic timing boundaries. We preserve the [two upstream process excerpts](../results/initialization.json) separately. The first process checked 64 takes. The resumed process validated those same files before loading the upstream model for the remaining 16. The full timing comparison is limited by host scheduling.
 
 ## Upstream replay
 
@@ -125,6 +129,10 @@ python -m experiments.fast.report --trials work/fast --out work/recomputed
 ```
 
 By default the comparison reads the original Python traces under `results/`. To use your own complete checked grid runs, append `--references work/trials`. Rerun with a fresh output folder and record the compiler, CPU, concurrent load and wall time. Running `python -m experiments.fast.report` checks the stored cross-implementation comparison without compiling anything.
+
+## Retrospective check after exit
+
+The 19 false positions of the motion and column rule in the main study all occurred after exit. Apply the frozen predictive readout to the same 80 takes. This is a diagnostic after seeing the outcomes. It supplies no fresh trials or post-exit probability bound. The [commands](reproduction.md#recompute-the-comparisons) compare every frame to a proposal from the same input. The [event log](../results/withdrawal.json) reports elapsed slots since exit and distance from the last true position. Count 29 post-exit slots per positive take. Include the short gap before the return. Keep the separate 24-block predictive experiment as an independent test of its own design.
 
 ## Position transfer with a matched trajectory
 

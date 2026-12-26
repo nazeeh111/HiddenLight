@@ -1,0 +1,353 @@
+{
+  "matching_pre_entry_slots_per_method": 480,
+  "primary": {
+    "cnn": {
+      "both": {
+        "hits": 4930,
+        "holds": 80,
+        "missed_entirely": 0,
+        "slots": 5080,
+        "unbroken": 32
+      },
+      "restop": {
+        "hits": 849,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 920,
+        "unbroken": 19
+      },
+      "stationary": {
+        "hits": 4081,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 13
+      }
+    },
+    "consensus": {
+      "both": {
+        "hits": 5017,
+        "holds": 80,
+        "missed_entirely": 2,
+        "slots": 5080,
+        "unbroken": 74
+      },
+      "restop": {
+        "hits": 873,
+        "holds": 40,
+        "missed_entirely": 2,
+        "slots": 920,
+        "unbroken": 37
+      },
+      "stationary": {
+        "hits": 4144,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 37
+      }
+    },
+    "ema": {
+      "both": {
+        "hits": 515,
+        "holds": 80,
+        "missed_entirely": 31,
+        "slots": 5080,
+        "unbroken": 0
+      },
+      "restop": {
+        "hits": 227,
+        "holds": 40,
+        "missed_entirely": 8,
+        "slots": 920,
+        "unbroken": 0
+      },
+      "stationary": {
+        "hits": 288,
+        "holds": 40,
+        "missed_entirely": 23,
+        "slots": 4160,
+        "unbroken": 0
+      }
+    },
+    "fixed": {
+      "both": {
+        "hits": 2561,
+        "holds": 80,
+        "missed_entirely": 30,
+        "slots": 5080,
+        "unbroken": 24
+      },
+      "restop": {
+        "hits": 422,
+        "holds": 40,
+        "missed_entirely": 18,
+        "slots": 920,
+        "unbroken": 13
+      },
+      "stationary": {
+        "hits": 2139,
+        "holds": 40,
+        "missed_entirely": 12,
+        "slots": 4160,
+        "unbroken": 11
+      }
+    },
+    "gated-ema": {
+      "both": {
+        "hits": 2593,
+        "holds": 80,
+        "missed_entirely": 26,
+        "slots": 5080,
+        "unbroken": 22
+      },
+      "restop": {
+        "hits": 470,
+        "holds": 40,
+        "missed_entirely": 14,
+        "slots": 920,
+        "unbroken": 12
+      },
+      "stationary": {
+        "hits": 2123,
+        "holds": 40,
+        "missed_entirely": 12,
+        "slots": 4160,
+        "unbroken": 10
+      }
+    },
+    "grid": {
+      "both": {
+        "hits": 5017,
+        "holds": 80,
+        "missed_entirely": 2,
+        "slots": 5080,
+        "unbroken": 74
+      },
+      "restop": {
+        "hits": 873,
+        "holds": 40,
+        "missed_entirely": 2,
+        "slots": 920,
+        "unbroken": 37
+      },
+      "stationary": {
+        "hits": 4144,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 37
+      }
+    },
+    "grid-check": {
+      "both": {
+        "hits": 4996,
+        "holds": 80,
+        "missed_entirely": 2,
+        "slots": 5080,
+        "unbroken": 63
+      },
+      "restop": {
+        "hits": 865,
+        "holds": 40,
+        "missed_entirely": 2,
+        "slots": 920,
+        "unbroken": 32
+      },
+      "stationary": {
+        "hits": 4131,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 31
+      }
+    },
+    "guarded": {
+      "both": {
+        "hits": 5017,
+        "holds": 80,
+        "missed_entirely": 2,
+        "slots": 5080,
+        "unbroken": 74
+      },
+      "restop": {
+        "hits": 873,
+        "holds": 40,
+        "missed_entirely": 2,
+        "slots": 920,
+        "unbroken": 37
+      },
+      "stationary": {
+        "hits": 4144,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 37
+      }
+    },
+    "nominal": {
+      "both": {
+        "hits": 4528,
+        "holds": 80,
+        "missed_entirely": 4,
+        "slots": 5080,
+        "unbroken": 55
+      },
+      "restop": {
+        "hits": 784,
+        "holds": 40,
+        "missed_entirely": 4,
+        "slots": 920,
+        "unbroken": 29
+      },
+      "stationary": {
+        "hits": 3744,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 26
+      }
+    },
+    "nominal-fixed": {
+      "both": {
+        "hits": 2202,
+        "holds": 80,
+        "missed_entirely": 31,
+        "slots": 5080,
+        "unbroken": 18
+      },
+      "restop": {
+        "hits": 332,
+        "holds": 40,
+        "missed_entirely": 19,
+        "slots": 920,
+        "unbroken": 11
+      },
+      "stationary": {
+        "hits": 1870,
+        "holds": 40,
+        "missed_entirely": 12,
+        "slots": 4160,
+        "unbroken": 7
+      }
+    },
+    "particle": {
+      "both": {
+        "hits": 5008,
+        "holds": 80,
+        "missed_entirely": 3,
+        "slots": 5080,
+        "unbroken": 74
+      },
+      "restop": {
+        "hits": 850,
+        "holds": 40,
+        "missed_entirely": 3,
+        "slots": 920,
+        "unbroken": 36
+      },
+      "stationary": {
+        "hits": 4158,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 38
+      }
+    },
+    "particle-check": {
+      "both": {
+        "hits": 4988,
+        "holds": 80,
+        "missed_entirely": 3,
+        "slots": 5080,
+        "unbroken": 64
+      },
+      "restop": {
+        "hits": 843,
+        "holds": 40,
+        "missed_entirely": 3,
+        "slots": 920,
+        "unbroken": 31
+      },
+      "stationary": {
+        "hits": 4145,
+        "holds": 40,
+        "missed_entirely": 0,
+        "slots": 4160,
+        "unbroken": 33
+      }
+    },
+    "upstream": {
+      "both": {
+        "hits": 2325,
+        "holds": 80,
+        "missed_entirely": 36,
+        "slots": 5080,
+        "unbroken": 15
+      },
+      "restop": {
+        "hits": 209,
+        "holds": 40,
+        "missed_entirely": 26,
+        "slots": 920,
+        "unbroken": 6
+      },
+      "stationary": {
+        "hits": 2116,
+        "holds": 40,
+        "missed_entirely": 10,
+        "slots": 4160,
+        "unbroken": 9
+      }
+    }
+  },
+  "scope": "secondary analysis of first and return holds on the same simulations",
+  "sequential_short": {
+    "consensus": {
+      "both": {
+        "hits": 3039,
+        "holds": 48,
+        "missed_entirely": 0,
+        "slots": 3048,
+        "unbroken": 42
+      },
+      "restop": {
+        "hits": 550,
+        "holds": 24,
+        "missed_entirely": 0,
+        "slots": 552,
+        "unbroken": 22
+      },
+      "stationary": {
+        "hits": 2489,
+        "holds": 24,
+        "missed_entirely": 0,
+        "slots": 2496,
+        "unbroken": 20
+      }
+    },
+    "predictive": {
+      "both": {
+        "hits": 3039,
+        "holds": 48,
+        "missed_entirely": 0,
+        "slots": 3048,
+        "unbroken": 42
+      },
+      "restop": {
+        "hits": 550,
+        "holds": 24,
+        "missed_entirely": 0,
+        "slots": 552,
+        "unbroken": 22
+      },
+      "stationary": {
+        "hits": 2489,
+        "holds": 24,
+        "missed_entirely": 0,
+        "slots": 2496,
+        "unbroken": 20
+      }
+    }
+  }
+}
