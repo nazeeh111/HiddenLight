@@ -125,3 +125,18 @@ python -m experiments.fast.report --trials work/fast --out work/recomputed
 ```
 
 By default the comparison reads the original Python traces under `results/`. To use your own complete checked grid runs, append `--references work/trials`. Rerun with a fresh output folder and record the compiler, CPU, concurrent load and wall time. Running `python -m experiments.fast.report` checks the stored cross-implementation comparison without compiling anything.
+
+## Position transfer with a matched trajectory
+
+The first set of stops varies by less than 4 cm from a common centre, inside the localization tolerance. Good coverage there may reflect a learned location prior. This motivated a separate falsification test with no adjustment of scores, weights, thresholds or sensor settings. The selected estimators are the motion and column readout, the checked grid and particle filters, and the adapted learned model. This follow-up tests spatial transfer only.
+
+The [trajectory study](../experiments/routes.py) uses 20 additional independent room, object and session parameters 151–170. For each, draw a new reference and three matched takes with the same reference exposures and background program. One is empty. The other two have identical presence, timing and signal parameters. They follow the same arc, rotated rigidly around the wall origin for the second take. The representation of the old trajectory is restored before any inference. Smoke tests on 139–140 are outside this evaluation.
+
+Use the five original backgrounds twice per direction. Start entry on slots 12–25 and traverse 10.25° with a cubic ease curve in 18–24 slots. Hold 120 slots, reverse the traversal and leave. The first stop lies within 6 mm of (0.84, 0.69) m. For the other, rotate by +14° to +22.5° or −12.5° to −11.5°. The radial distance from the wall origin stays identical at every paired slot. The distance from individual wall spots and the set of visible paths can change. We verify the full trajectory relation, visibility and that the shifted stop falls outside 15 cm of the old centre. Every histogram is redrawn. The control is never scored twice.
+
+Compare localized slots of 2,400 in each stop condition, positions still emitted near the original centre, pure empty take errors, pooled error and timing under the original limits. Charge 24 wall and 24 empty references to each of 60 takes. Bootstrap the paired retention change by sampling the 20 whole blocks 10,000 times with seed 9137. A fixed location at the old centre can pass every original stationary slot and none of the rotated ones. It is an illustration of the spatial prior and has no valid presence test.
+
+```sh
+python -m experiments.routes
+python -m experiments.route_report --trials work/routes --out work/recomputed
+```
