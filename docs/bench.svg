@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="796" viewBox="0 0 1200 796" role="img" aria-labelledby="title desc">
+<title id="title">Proposed indoor bench in metres, viewed from above</title>
+<desc id="desc">A sensor at X 0 and Z 0.78 illuminates the wall at Z 0. A screen at X 0.27 starts at Z 0.54. The direct path to the stopped object is blocked. An indirect path through the wall remains open. An encoder supplies position and a separate switch supplies presence.</desc>
+<defs>
+ <pattern id="grid" width="125" height="125" x="110" y="92" patternUnits="userSpaceOnUse">
+  <path d="M125 0H0V125" fill="none" stroke="#d6dfe5" stroke-width="1.5"/>
+ </pattern>
+ <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+  <rect width="7" height="7" fill="#20394d"/><path d="M0 0V7" stroke="#8698a4" stroke-width="3"/>
+ </pattern>
+
+</defs>
+<rect width="1200" height="796" fill="#f8fafc" rx="8"/>
+<text x="42" y="47" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#152e41">Indoor survey</text>
+<text x="782" y="46" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#50687c">TOP VIEW  /  METRES</text>
+<path d="M817 26V770" stroke="#d0dbe3" stroke-width="1.5"/>
+<!-- The origin is (235,92). Each metre spans 500 drawing units. -->
+<rect x="60" y="92" width="725" height="650" fill="url(#grid)"/>
+<rect x="445" y="332" width="300" height="300" fill="#d6ebe8" stroke="#89b3ae" stroke-dasharray="5 4"/>
+<path d="M235 482 116.7 92H353.3Z" fill="#dfeaf5" stroke="#87a7c0"/>
+<path d="M235 92V482" stroke="#829fb5" stroke-dasharray="6 5"/>
+<path d="M60 92H785" stroke="#20394d" stroke-width="6"/>
+<g fill="#005b92"><circle cx="116.7" cy="92" r="5"/><circle cx="196.6" cy="92" r="6"/><circle cx="273.4" cy="92" r="5"/><circle cx="353.3" cy="92" r="5"/></g>
+<text x="658" y="123" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">Relay wall</text>
+<g text-anchor="end"><text x="50" y="100" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0</text><text x="50" y="222" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0.25</text><text x="50" y="347" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0.50</text><text x="50" y="472" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0.75</text><text x="50" y="597" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">1.00</text><text x="50" y="722" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">1.25</text></g>
+<g text-anchor="middle"><text x="110" y="763" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">-0.25</text><text x="235" y="763" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0</text><text x="360" y="763" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0.25</text><text x="485" y="763" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0.50</text><text x="610" y="763" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">0.75</text><text x="735" y="763" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#506475">1.00</text></g>
+<text x="36" y="129" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">Z</text><text x="777" y="764" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">X</text>
+<path d="M235 482 196.6 92 655 437" stroke="#005b92" stroke-width="3.5" fill="none"/>
+<path d="M235 482 370 467.54" stroke="#bd4e32" stroke-width="3" stroke-dasharray="7 5"/>
+<rect x="362.5" y="362" width="15" height="355" fill="url(#hatch)"/>
+<path d="M362 362H354V328" stroke="#243c50" stroke-width="1.5" fill="none"/>
+<g text-anchor="start"><text x="354" y="290" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">Screen</text><text x="354" y="314" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">0.27, 0.54</text></g>
+<path d="M362 460L378 476M378 460L362 476" stroke="#b44127" stroke-width="4"/>
+<rect x="219" y="472" width="32" height="20" rx="3" fill="#20394d"/>
+<path d="M226 471V465H244V471" stroke="#20394d" stroke-width="3" fill="#20394d"/>
+<text x="235" y="521" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">Sensor</text><text x="235" y="545" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">0, 0.78</text>
+<path d="M485 527 632 449" stroke="#067b6b" stroke-width="3.5"/><path d="M642 444L624 445L631 458Z" fill="#067b6b"/>
+<circle cx="485" cy="527" r="7" stroke="#067b6b" stroke-width="3" fill="#fff"/>
+<text x="468" y="560" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#00695e">Entry</text>
+<text x="468" y="584" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">0.50, 0.87</text>
+<circle cx="655" cy="437" r="10" fill="#067b6b" stroke="white" stroke-width="3"/>
+<text x="642" y="478" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#00695e">Stop</text><text x="642" y="501" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">0.84, 0.69</text>
+<text x="468" y="614" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#50687c">SEARCH AREA</text>
+<text x="474" y="210" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#005b92">Indirect path</text>
+<path d="M467 216H408L380 230" fill="none" stroke="#005b92" stroke-width="1.5"/>
+
+<text x="855" y="48" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#50687c">COMMISSIONING</text>
+<text x="855" y="101" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#152e41">Check the paths</text>
+<path d="M855 145H919" stroke="#005b92" stroke-width="3.5"/><text x="935" y="151" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#005b92">Via the wall</text>
+<text x="855" y="187" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">Check which wall patches can</text>
+<text x="855" y="210" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">see the target past the edge.</text>
+<path d="M855 254H919" stroke="#bd4e32" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="935" y="260" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#a13d25">Direct path</text>
+<text x="855" y="296" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">Block the entire line of sight.</text>
+<text x="855" y="319" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">Test the cart and its supports.</text>
+<path d="M855 355H1160M855 587H1160" stroke="#d0dbe3" stroke-width="1.5"/>
+<text x="855" y="402" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#152e41">Log independently</text>
+<text x="855" y="444" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">Position</text><text x="855" y="470" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">Survey the encoder against X, Z.</text>
+<text x="855" y="517" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#152e41">Presence</text><text x="855" y="543" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">Use a separate object switch.</text>
+<text x="855" y="634" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#152e41">Align the clocks</text>
+<path d="M855 677H891V651H906V677H974V651H989V677H1057V651H1072V677H1146" fill="none" stroke="#067b6b" stroke-width="2.6"/>
+<text x="855" y="713" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">Record at least three pulses</text>
+<text x="855" y="736" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#405871">spanning the entire take.</text>
+</svg>

@@ -1,0 +1,71 @@
+{
+  "assumed_screen_end_m": 1.25,
+  "finite_patch": {
+    "-0.16": {
+      "direct_clear": 0,
+      "max_unreachable_wall_spots": 0,
+      "min_direct_margin_m": 0.099694,
+      "no_relay": 0,
+      "points": 1200,
+      "relay_max": 16,
+      "relay_min": 4
+    },
+    "0.0": {
+      "direct_clear": 0,
+      "max_unreachable_wall_spots": 0,
+      "min_direct_margin_m": 0.121343,
+      "no_relay": 0,
+      "points": 1200,
+      "relay_max": 16,
+      "relay_min": 8
+    },
+    "0.16": {
+      "direct_clear": 0,
+      "max_unreachable_wall_spots": 0,
+      "min_direct_margin_m": 0.160671,
+      "no_relay": 0,
+      "points": 1200,
+      "relay_max": 16,
+      "relay_min": 12
+    }
+  },
+  "one_view_targets": {
+    "direct_clear": 0,
+    "max_unreachable_wall_spots": 0,
+    "min_direct_margin_m": 0.177473,
+    "no_relay": 0,
+    "points": 8040,
+    "relay_max": 16,
+    "relay_min": 8
+  },
+  "partial_echo_study_targets": {
+    "0.0": {
+      "direct_clear": 0,
+      "max_unreachable_wall_spots": 0,
+      "min_direct_margin_m": 0.106236,
+      "no_relay": 0,
+      "points": 4800,
+      "relay_max": 16,
+      "relay_min": 8
+    },
+    "0.16": {
+      "direct_clear": 0,
+      "max_unreachable_wall_spots": 0,
+      "min_direct_margin_m": 0.14456,
+      "no_relay": 0,
+      "points": 4800,
+      "relay_max": 16,
+      "relay_min": 12
+    }
+  },
+  "proposed_grid": {
+    "direct_clear": 0,
+    "min_direct_margin_m": 0.047143,
+    "no_relay": 0,
+    "points": 625,
+    "relay_max": 16,
+    "relay_min": 4,
+    "unreachable_wall_spots": 0
+  },
+  "scope": "nominal top-view geometry, no physical survey"
+}

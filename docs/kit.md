@@ -14,18 +14,9 @@ Use only unmodified manufacturer optics under the vendor's operating instruction
 
 Top view, in metres. The relay plane is Z = 0. The origin is the normal projection of the sensor. Positive X runs to the right. The object centre stays at sensor height (Y = 0).
 
-```text
-              relay wall
-    ─────────────┬─────────────────────────────    Z = 0
-                 │        indirect path
-                 │            ╲
-                 │     ┌       ╲                   Z = 0.54
-                 │     │        ◆  cart
-              sensor   │                           Z = 0.78
-          (0, 0.78)    │ screen
-                       │
-                    X = 0.27
-```
+![Proposed indoor survey with the indirect relay path, blocked direct ray, entry and stop coordinates and independent reference channels](bench.svg)
+
+The [straight-ray check](../results/sightlines.json) finds the direct segment blocked at every grid centre with at least four nominal relay spots visible. The smallest margin along the screen is only 47 mm. Verify the full object and its supports. A large object, finite beam footprint or a survey error can invalidate that clearance. Run `python -m experiments.sightlines` to repeat the geometric calculation, including all programmed positive one-view samples and the two-visit patch locations. This calculation assumes the screen covers the full relevant height.
 
 Set a normal wall distance of 0.78 m. Extend the screen from (0.27, 0.54) to (0.27, 1.25) and beyond the height of the optics and cart. Survey the grid X = 0.42–1.02, Z = 0.48–1.08. Start with a straight traverse from (0.50, 0.87) to (0.84, 0.69), hold for at least 30 s, withdraw and repeat in reverse. Confirm that the direct segment from sensor to every test mark intersects the screen, while some wall-to-mark paths remain open. Verify by sight along a string before acquisition. Reject a run if the target or carrier peeks around an edge.
 
