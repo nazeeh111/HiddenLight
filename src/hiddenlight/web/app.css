@@ -252,3 +252,7 @@ dialog #close{font-size:22px}
 #minute .panel #pairExplanation{color:var(--ink)}
 #minute .panel-head{flex-wrap:wrap;gap:6px}
 @media(max-width:640px){#minute .panel{padding:12px}#minute input[type=range]{width:116px}.minute-controls{gap:5px 14px}}
+
+#queueNote{color:var(--blue);margin:7px 0 0;font-size:13px}
+#queueLabel{margin-left:auto;color:var(--ink)}
+@media(max-width:840px){.study-controls{flex-wrap:wrap}#queueLabel{margin-left:0}}

@@ -280,6 +280,9 @@ def test_study_tables_are_read_only_and_never_score_an_upload():
     assert short["rows"][0]["empty"] == 11320
     assert long["rows"][1]["false"] == 0 and long["rows"][1]["empty"] == 38664
     assert all(not r["failed"] for r in fast["rows"])
+    assert all(r["queue"]["failed"] == ["latency"] for r in fast["rows"])
+    assert [r["queue"]["timely"] for r in fast["rows"]] == [5824, 6495]
+    assert models["rows"][-1]["queue"]["timely"] == 3555
     assert {r["stationary"] for g in (panels, models) for r in g["rows"]} == {7296}
     assert client(ws, "/api/open", demo().prefix(53).dumps())[0] == 200
     assert client(ws, "/api/studies")[1] == before

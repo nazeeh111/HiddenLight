@@ -81,6 +81,8 @@ Use `hiddenlight replay stop --method predictive --frames` or `analyze(rec, meth
 
 Choose **Results**, then a study. Switch between percentages and counts to see the denominators. For example, the short-stop view reports frames before entry, after exit and throughout empty controls in the false-position denominator. The long-hold comparison uses a different schedule. The finite-panel and two-path tables share a test set and report separate timing runs. Two further pairs of conditions test displaced interference and empty-reference renewal in fresh blocks. The latency column gives host wall time at the 95th percentile. A pass for a pooled run cannot establish a live rate.
 
+For the timed compiled and optical studies, turn on **Include 25 Hz backlog**. The service clock starts when an individual update begins. The queue model also adds any time spent waiting for earlier frames, resetting at each new take. Its 95th percentile delay, on-time coverage and pass indicators update together. Settings, spatial decisions, errors and false reports stay fixed. This replay of service intervals omits USB and display time. In **Compiled timing**, compare 6,522 and 7,364 on-time hits before accounting for the queue with 5,824 and 6,495 after it.
+
 Choose **Inspect a false position** from the short-stop study to reopen the selected test example at slot 218. An uploaded file cannot affect the study results. To export the actual measurements and decisions, switch back to Replay.
 
 ## Inspect a decision

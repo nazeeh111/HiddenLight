@@ -157,9 +157,11 @@
   </div>
   <div class="study-controls">
     <select id="study" aria-label="Choose simulation study"></select>
+    <label class="toggle" id="queueLabel" hidden><input id="backlog" type="checkbox"> Include 25 Hz backlog</label>
     <div class="tabs"><button id="rates" aria-pressed="true">Percentages</button><button id="counts" aria-pressed="false">Counts</button></div>
   </div>
   <p id="studyScope"></p>
+  <p id="queueNote" hidden></p>
   <section id="minute" hidden>
     <div class="minute-controls">
       <label>Target strength <select id="strength"><option value="hold-100">100%</option><option value="hold-65">65%</option></select></label>
@@ -201,7 +203,7 @@
   <div class="study-note">
    <div><p id="studyFinding"></p><button id="studyJump" class="outline">Inspect a false position</button></div>
    <div><h3>Reading the comparison</h3>
-    <p>Localized means within 15 cm. On time requires completion within 40 ms from the start of each update. A queue of earlier frames can add further delays. Stationary counts only stopped frames. False counts positions when the object was absent.</p>
+    <p>Localized means within 15 cm. On time means within 40 ms of starting the update. With backlog enabled, timing also includes the wait for earlier frames on one worker. Stationary counts only stopped frames. False counts positions when the object was absent.</p>
     <p>A readout passes the pooled limits when at most 1% of empty frames have a position, the 90th percentile of error on emitted positives is at most 15 cm, and the 95th percentile of processing time is at most 40 ms.</p>
     <p>Processing times come from a shared computer. Compare times within a study only. These experiments cannot certify performance on a device.</p>
    </div>

@@ -92,7 +92,18 @@ def group(title, scope, description, observations, methods):
     return dict(title=title, scope=scope, description=description, rows=values)
 
 
-def evidence(*, complete=True):
+def add_queue(section, clocks):
+    """A second timing definition on the same decisions and errors."""
+    for m, q in zip(section["rows"], clocks, strict=True):
+        if not 0 <= q["fifo_timely"] <= m["timely"] or q["fifo_p95_ms"] + 1e-7 < m["p95_ms"]:
+            raise ValueError("queue cannot shorten service time")
+        missed = [reason for reason in m["failed"] if reason != "latency"]
+        if q["fifo_p95_ms"] > 40:
+            missed.append("latency")
+        m["queue"] = dict(timely=q["fifo_timely"], p95_ms=q["fifo_p95_ms"], failed=missed)
+
+
+def evidence():
     files = {}
 
     def read(key):
@@ -141,66 +152,72 @@ def evidence(*, complete=True):
         ["consensus", "grid-check"],
     )
     groups = [first, long, clock]
-    if complete:
-        surface = read("transport")
-        paths = read("families")
-        interference = read("generalization")["profiles"]
-        renewal = read("refresh")["profiles"]["all"]
-        four = {
-            f"{case}-{method}": interference[case][method]
-            for case in ("original", "displaced")
-            for method in ("fixed", "expanded")
-        }
-        groups.extend(
-            [
-                group(
-                    "Finite panels",
-                    "144 takes · 24 blocks · directional and diffuse surfaces",
-                    "This second renderer integrates many possible light paths. The two synthetic detectors draw separate samples. Error is measured against the panel centre.",
-                    surface["profiles"]["all"],
-                    ["consensus", "predictive", "diagonal", "mixed"],
-                ),
-                group(
-                    "Two path models",
-                    "Same 144 finite-panel takes · separate timing run",
-                    "Split filters keep two possible return paths per position. Trained variants remove five patterns learned from eight pilot empty takes. Each cell uses the same confirmation rule.",
-                    paths["profiles"]["all"],
-                    ["common-average", "common-split", "trained-average", "trained-split"],
-                ),
-                group(
-                    "Moved interference",
-                    "96 matched pairs · 16 blocks · shared prefixes",
-                    "The interfering source moves one column and 2.75 bins in the displaced condition. Expanded filters remove translated pilot patterns. Stationary totals include 24 frames before the change and 52 after.",
-                    four,
-                    list(four),
-                ),
-                group(
-                    "New empty reference",
-                    "96 matched pairs · 16 new blocks · one cleared room per calibration",
-                    "Both filters see the same wall and scene. Only their earlier empty frames differ. A new reference measures the persistent interference after the room is cleared. This starts a new session.",
-                    renewal,
-                    ["stale", "renewed"],
-                ),
-            ]
-        )
-        archive = ROOT / "results/episodes.jsonl.gz"
-        files[archive.name] = hashlib.sha256(archive.read_bytes()).hexdigest()
-        groups.append(hold_view.build(unpack(archive), read("episodes")))
+    surface = read("transport")
+    paths = read("families")
+    interference = read("generalization")["profiles"]
+    renewal = read("refresh")["profiles"]["all"]
+    four = {
+        f"{case}-{method}": interference[case][method]
+        for case in ("original", "displaced")
+        for method in ("fixed", "expanded")
+    }
+    groups.extend(
+        [
+            group(
+                "Finite panels",
+                "144 takes · 24 blocks · directional and diffuse surfaces",
+                "This second renderer integrates many possible light paths. The two synthetic detectors draw separate samples. Error is measured against the panel centre.",
+                surface["profiles"]["all"],
+                ["consensus", "predictive", "diagonal", "mixed"],
+            ),
+            group(
+                "Two path models",
+                "Same 144 finite-panel takes · separate timing run",
+                "Split filters keep two possible return paths per position. Trained variants remove five patterns learned from eight pilot empty takes. Each cell uses the same confirmation rule.",
+                paths["profiles"]["all"],
+                ["common-average", "common-split", "trained-average", "trained-split"],
+            ),
+            group(
+                "Moved interference",
+                "96 matched pairs · 16 blocks · shared prefixes",
+                "The interfering source moves one column and 2.75 bins in the displaced condition. Expanded filters remove translated pilot patterns. Stationary totals include 24 frames before the change and 52 after.",
+                four,
+                list(four),
+            ),
+            group(
+                "New empty reference",
+                "96 matched pairs · 16 new blocks · one cleared room per calibration",
+                "Both filters see the same wall and scene. Only their earlier empty frames differ. A new reference measures the persistent interference after the room is cleared. This starts a new session.",
+                renewal,
+                ["stale", "renewed"],
+            ),
+        ]
+    )
+    archive = ROOT / "results/episodes.jsonl.gz"
+    files[archive.name] = hashlib.sha256(archive.read_bytes()).hexdigest()
+    groups.append(hold_view.build(unpack(archive), read("episodes")))
+    extra = read("operating")["studies"]
+
+    def attach(j, study, keys):
+        if [LABELS[k] for k in keys] != [v["name"] for v in groups[j]["rows"]]:
+            raise ValueError("queue row order differs")
+        add_queue(groups[j], [extra[study][k] for k in keys])
+
+    add_queue(clock, [fast["methods"][k]["queue_model"] for k in ("consensus", "grid-check")])
+    attach(3, "transport", ["consensus", "predictive", "diagonal", "mixed"])
+    attach(4, "families", ["common-average", "common-split", "trained-average", "trained-split"])
+    add_queue(
+        groups[5], [extra["generalization-" + key.split("-")[0]][key.split("-")[1]] for key in four]
+    )
+    attach(6, "refresh", ["stale", "renewed"])
     return dict(source="simulation", studies=groups, reports=files)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, default=OUT)
-    p.add_argument(
-        "--primary-only",
-        action="store_true",
-        help="development preview without the optical studies",
-    )
     a = p.parse_args()
-    if a.primary_only and a.out.resolve() == OUT:
-        raise ValueError("use a separate preview location")
-    data = canonical(evidence(complete=not a.primary_only)) + b"\n"
+    data = canonical(evidence()) + b"\n"
     if not a.out.exists():
         with a.out.open("xb") as stream:
             stream.write(data)

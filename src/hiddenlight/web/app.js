@@ -181,12 +181,18 @@ function showStudy(){
   $("studyScope").textContent=item.scope;
   $("minute").hidden=!item.pairs;
   $("studyTable").hidden=!!item.pairs;
+  const available=!!item.rows?.every(row=>row.queue);
+  const queued=available&&$("backlog").checked;
+  $("queueLabel").hidden=!available;
+  $("queueNote").hidden=!queued;
+  $("queueNote").textContent=queued?"Queue model · Each worker finishes its previous frame before starting the next. Delays restart at zero for each take.":"";
   if(item.pairs){showMinute(item);return;}
   $("studyFinding").textContent=item.description;
   $("studyJump").hidden=Number($("study").value)!==0;
   const body=$("studyRows");
   body.replaceChildren();
-  for(const m of item.rows){
+  for(const source of item.rows){
+    const m=queued?{...source,...source.queue}:source;
     const tr=make("tr",""),head=make("th",m.name);
     head.setAttribute("scope","row");tr.append(head);
     for(const [k,n] of [["hits","present"],["timely","present"],["retained","stationary"],["false","empty"]]){
@@ -556,7 +562,7 @@ async function init(){
   all("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
   all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
   $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
-  $("study").onchange=showStudy;
+  $("study").onchange=$("backlog").onchange=showStudy;
   $("strength").onchange=$("room").onchange=showStudy;
   $("second").oninput=$("goal").oninput=showStudy;
   $("restoreGoal").onclick=()=>{$("goal").value="90";showStudy();};
