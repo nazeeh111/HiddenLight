@@ -1,0 +1,3704 @@
+{
+  "backgrounds": {
+    "local": {
+      "cnn": {
+        "coverage": 0.9639303482587065,
+        "cpu_p95_ms": 2.29345,
+        "empty": 2264,
+        "false": 12,
+        "false_fraction": 0.00530035335689046,
+        "localizations": 1550,
+        "median_error_m": 0.057492057518669475,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.1165482257338846,
+        "p95_ms": 355.66153735,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1208,
+        "timely_coverage": 0.7512437810945274,
+        "tracks": 1601,
+        "within_radius": 0.8848332284455632
+      },
+      "consensus": {
+        "coverage": 0.8488805970149254,
+        "cpu_p95_ms": 1.8278999999999996,
+        "empty": 2264,
+        "false": 18,
+        "false_fraction": 0.007950530035335688,
+        "localizations": 1365,
+        "median_error_m": 0.030316560716786737,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.08870169690920565,
+        "p95_ms": 321.99213719999983,
+        "present": 1608,
+        "retained": 818,
+        "retention": 0.9831730769230769,
+        "stationary": 832,
+        "timely": 1029,
+        "timely_coverage": 0.6399253731343284,
+        "tracks": 1488,
+        "within_radius": 0.8503401360544217
+      },
+      "ema": {
+        "coverage": 0.31654228855721395,
+        "cpu_p95_ms": 1.2894499999999998,
+        "empty": 2264,
+        "false": 114,
+        "false_fraction": 0.05035335689045936,
+        "localizations": 509,
+        "median_error_m": 0.05387162531659424,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.4454848851258336,
+        "p95_ms": 120.99302254999989,
+        "present": 1608,
+        "retained": 8,
+        "retention": 0.009615384615384616,
+        "stationary": 832,
+        "timely": 419,
+        "timely_coverage": 0.2605721393034826,
+        "tracks": 738,
+        "within_radius": 0.6618589743589743
+      },
+      "fixed": {
+        "coverage": 0.5839552238805971,
+        "cpu_p95_ms": 1.37045,
+        "empty": 2264,
+        "false": 171,
+        "false_fraction": 0.07553003533568904,
+        "localizations": 939,
+        "median_error_m": 0.04366668144203731,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.30489221920290416,
+        "p95_ms": 126.60503734999959,
+        "present": 1608,
+        "retained": 657,
+        "retention": 0.7896634615384616,
+        "stationary": 832,
+        "timely": 815,
+        "timely_coverage": 0.5068407960199005,
+        "tracks": 1383,
+        "within_radius": 0.6691419141914191
+      },
+      "gated-ema": {
+        "coverage": 0.6710199004975125,
+        "cpu_p95_ms": 1.3632499999999992,
+        "empty": 2264,
+        "false": 1574,
+        "false_fraction": 0.6952296819787986,
+        "localizations": 1079,
+        "median_error_m": 0.039227335044599965,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.2594999214348255,
+        "p95_ms": 125.45573344999993,
+        "present": 1608,
+        "retained": 641,
+        "retention": 0.7704326923076923,
+        "stationary": 832,
+        "timely": 949,
+        "timely_coverage": 0.5901741293532339,
+        "tracks": 2900,
+        "within_radius": 0.691553544494721
+      },
+      "grid": {
+        "coverage": 0.914179104477612,
+        "cpu_p95_ms": 1.34045,
+        "empty": 2264,
+        "false": 1190,
+        "false_fraction": 0.5256183745583038,
+        "localizations": 1470,
+        "median_error_m": 0.029451052031160958,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.08728805733243941,
+        "p95_ms": 119.77894344999989,
+        "present": 1608,
+        "retained": 818,
+        "retention": 0.9831730769230769,
+        "stationary": 832,
+        "timely": 1268,
+        "timely_coverage": 0.7885572139303483,
+        "tracks": 2772,
+        "within_radius": 0.8426042983565107
+      },
+      "grid-check": {
+        "coverage": 0.9104477611940298,
+        "cpu_p95_ms": 2.0415999999999985,
+        "empty": 2264,
+        "false": 34,
+        "false_fraction": 0.015017667844522967,
+        "localizations": 1464,
+        "median_error_m": 0.029338860610329087,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.08533742503274583,
+        "p95_ms": 331.06382255,
+        "present": 1608,
+        "retained": 817,
+        "retention": 0.9819711538461539,
+        "stationary": 832,
+        "timely": 1060,
+        "timely_coverage": 0.6592039800995025,
+        "tracks": 1602,
+        "within_radius": 0.8469387755102041
+      },
+      "guarded": {
+        "coverage": 0.8501243781094527,
+        "cpu_p95_ms": 1.3414499999999998,
+        "empty": 2264,
+        "false": 173,
+        "false_fraction": 0.07641342756183746,
+        "localizations": 1367,
+        "median_error_m": 0.03042452250997547,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.09350133224002301,
+        "p95_ms": 126.96345189999998,
+        "present": 1608,
+        "retained": 818,
+        "retention": 0.9831730769230769,
+        "stationary": 832,
+        "timely": 1214,
+        "timely_coverage": 0.7549751243781094,
+        "tracks": 1652,
+        "within_radius": 0.8465179175118324
+      },
+      "nominal": {
+        "coverage": 0.4987562189054726,
+        "cpu_p95_ms": 1.425,
+        "empty": 2264,
+        "false": 199,
+        "false_fraction": 0.08789752650176678,
+        "localizations": 802,
+        "median_error_m": 0.11229784871479055,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.46954356622692744,
+        "p95_ms": 131.2410414499999,
+        "present": 1608,
+        "retained": 431,
+        "retention": 0.5180288461538461,
+        "stationary": 832,
+        "timely": 644,
+        "timely_coverage": 0.40049751243781095,
+        "tracks": 1676,
+        "within_radius": 0.36425186188219366
+      },
+      "nominal-fixed": {
+        "coverage": 0.43345771144278605,
+        "cpu_p95_ms": 1.3794499999999998,
+        "empty": 2264,
+        "false": 173,
+        "false_fraction": 0.07641342756183746,
+        "localizations": 697,
+        "median_error_m": 0.10789189749493606,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.45318075108093286,
+        "p95_ms": 135.27238315,
+        "present": 1608,
+        "retained": 442,
+        "retention": 0.53125,
+        "stationary": 832,
+        "timely": 590,
+        "timely_coverage": 0.36691542288557216,
+        "tracks": 1377,
+        "within_radius": 0.38870431893687707
+      },
+      "particle": {
+        "coverage": 0.8625621890547264,
+        "cpu_p95_ms": 1.559,
+        "empty": 2264,
+        "false": 1191,
+        "false_fraction": 0.526060070671378,
+        "localizations": 1387,
+        "median_error_m": 0.03149932422973545,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.1901370480932362,
+        "p95_ms": 136.68572674999996,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1216,
+        "timely_coverage": 0.7562189054726368,
+        "tracks": 2776,
+        "within_radius": 0.820820189274448
+      },
+      "particle-check": {
+        "coverage": 0.8594527363184079,
+        "cpu_p95_ms": 2.216,
+        "empty": 2264,
+        "false": 33,
+        "false_fraction": 0.014575971731448763,
+        "localizations": 1382,
+        "median_error_m": 0.03105799507711345,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.18341432683356554,
+        "p95_ms": 383.12435624999966,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1002,
+        "timely_coverage": 0.6231343283582089,
+        "tracks": 1594,
+        "within_radius": 0.8308776425368354
+      },
+      "upstream": {
+        "coverage": 0.6268656716417911,
+        "cpu_p95_ms": 33.27635,
+        "empty": 2264,
+        "false": 2264,
+        "false_fraction": 1.0,
+        "localizations": 1008,
+        "median_error_m": 0.1017654487836662,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.68086237817648,
+        "p95_ms": 2703.1515141,
+        "present": 1608,
+        "retained": 799,
+        "retention": 0.9603365384615384,
+        "stationary": 832,
+        "timely": 19,
+        "timely_coverage": 0.01181592039800995,
+        "tracks": 3872,
+        "within_radius": 0.8053482587064676
+      },
+      "upstream-reject": {
+        "coverage": 0.0,
+        "cpu_p95_ms": 33.27635,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 0,
+        "median_error_m": null,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": null,
+        "p95_ms": 2703.1515141,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 0,
+        "timely_coverage": 0.0,
+        "tracks": 0,
+        "within_radius": null
+      }
+    },
+    "quiet": {
+      "cnn": {
+        "coverage": 0.9458955223880597,
+        "cpu_p95_ms": 2.2034499999999997,
+        "empty": 2264,
+        "false": 7,
+        "false_fraction": 0.0030918727915194345,
+        "localizations": 1521,
+        "median_error_m": 0.07168235057139243,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.1289346207764229,
+        "p95_ms": 309.5302438999999,
+        "present": 1608,
+        "retained": 808,
+        "retention": 0.9711538461538461,
+        "stationary": 832,
+        "timely": 1179,
+        "timely_coverage": 0.7332089552238806,
+        "tracks": 1588,
+        "within_radius": 0.8197343453510436
+      },
+      "consensus": {
+        "coverage": 0.8426616915422885,
+        "cpu_p95_ms": 1.7241499999999987,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1355,
+        "median_error_m": 0.029562667924427907,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06655523162511849,
+        "p95_ms": 280.9478338499998,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1018,
+        "timely_coverage": 0.6330845771144279,
+        "tracks": 1367,
+        "within_radius": 0.8895391367959035
+      },
+      "ema": {
+        "coverage": 0.31716417910447764,
+        "cpu_p95_ms": 1.1563499999999993,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 510,
+        "median_error_m": 0.04790038300089389,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09604876922133442,
+        "p95_ms": 99.68286874999987,
+        "present": 1608,
+        "retained": 8,
+        "retention": 0.009615384615384616,
+        "stationary": 832,
+        "timely": 459,
+        "timely_coverage": 0.28544776119402987,
+        "tracks": 510,
+        "within_radius": 0.7725490196078432
+      },
+      "fixed": {
+        "coverage": 0.8451492537313433,
+        "cpu_p95_ms": 1.1514499999999999,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1359,
+        "median_error_m": 0.029235607291451998,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07295997971415562,
+        "p95_ms": 91.03597239999979,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1196,
+        "timely_coverage": 0.7437810945273632,
+        "tracks": 1371,
+        "within_radius": 0.8796498905908097
+      },
+      "gated-ema": {
+        "coverage": 0.9950248756218906,
+        "cpu_p95_ms": 1.18545,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1600,
+        "median_error_m": 0.02722209110005605,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07434168787649655,
+        "p95_ms": 89.69430869999992,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1424,
+        "timely_coverage": 0.8855721393034826,
+        "tracks": 1600,
+        "within_radius": 0.87875
+      },
+      "grid": {
+        "coverage": 0.9856965174129353,
+        "cpu_p95_ms": 1.1754499999999999,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1585,
+        "median_error_m": 0.03000258501679473,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06911406587977129,
+        "p95_ms": 106.10328765,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1416,
+        "timely_coverage": 0.8805970149253731,
+        "tracks": 1599,
+        "within_radius": 0.8749218261413383
+      },
+      "grid-check": {
+        "coverage": 0.9807213930348259,
+        "cpu_p95_ms": 1.6944499999999998,
+        "empty": 2264,
+        "false": 19,
+        "false_fraction": 0.008392226148409895,
+        "localizations": 1577,
+        "median_error_m": 0.029963379216136486,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06920720462856453,
+        "p95_ms": 295.4007545,
+        "present": 1608,
+        "retained": 829,
+        "retention": 0.9963942307692307,
+        "stationary": 832,
+        "timely": 1215,
+        "timely_coverage": 0.7555970149253731,
+        "tracks": 1610,
+        "within_radius": 0.8742928975487115
+      },
+      "guarded": {
+        "coverage": 0.849502487562189,
+        "cpu_p95_ms": 1.2024499999999998,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1366,
+        "median_error_m": 0.02970905731273628,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.0673887216374265,
+        "p95_ms": 102.5715231,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1210,
+        "timely_coverage": 0.7524875621890548,
+        "tracks": 1378,
+        "within_radius": 0.886066763425254
+      },
+      "nominal": {
+        "coverage": 0.8513681592039801,
+        "cpu_p95_ms": 1.242,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1369,
+        "median_error_m": 0.04791957491432914,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09047646809457557,
+        "p95_ms": 106.72172309999998,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1170,
+        "timely_coverage": 0.7276119402985075,
+        "tracks": 1369,
+        "within_radius": 0.7618699780861943
+      },
+      "nominal-fixed": {
+        "coverage": 0.8519900497512438,
+        "cpu_p95_ms": 1.219,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1370,
+        "median_error_m": 0.048730401384758246,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09314989721662108,
+        "p95_ms": 109.48091524999994,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1190,
+        "timely_coverage": 0.7400497512437811,
+        "tracks": 1376,
+        "within_radius": 0.7332848837209303
+      },
+      "particle": {
+        "coverage": 0.9844527363184079,
+        "cpu_p95_ms": 1.4404499999999998,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1583,
+        "median_error_m": 0.029713792922555153,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06912276467139133,
+        "p95_ms": 128.34078954999995,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1355,
+        "timely_coverage": 0.8426616915422885,
+        "tracks": 1596,
+        "within_radius": 0.9254385964912281
+      },
+      "particle-check": {
+        "coverage": 0.9788557213930348,
+        "cpu_p95_ms": 1.981,
+        "empty": 2264,
+        "false": 10,
+        "false_fraction": 0.00441696113074205,
+        "localizations": 1574,
+        "median_error_m": 0.029745415914557417,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06926864116170063,
+        "p95_ms": 327.80728735,
+        "present": 1608,
+        "retained": 829,
+        "retention": 0.9963942307692307,
+        "stationary": 832,
+        "timely": 1168,
+        "timely_coverage": 0.7263681592039801,
+        "tracks": 1597,
+        "within_radius": 0.9250157529930687
+      },
+      "upstream": {
+        "coverage": 0.8022388059701493,
+        "cpu_p95_ms": 32.98425,
+        "empty": 2264,
+        "false": 2264,
+        "false_fraction": 1.0,
+        "localizations": 1290,
+        "median_error_m": 0.062233954123774984,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.43204811506712815,
+        "p95_ms": 2741.879410899998,
+        "present": 1608,
+        "retained": 822,
+        "retention": 0.9879807692307693,
+        "stationary": 832,
+        "timely": 20,
+        "timely_coverage": 0.012437810945273632,
+        "tracks": 3872,
+        "within_radius": 0.8799751243781094
+      },
+      "upstream-reject": {
+        "coverage": 0.0,
+        "cpu_p95_ms": 32.98425,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 0,
+        "median_error_m": null,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": null,
+        "p95_ms": 2741.879410899998,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 0,
+        "timely_coverage": 0.0,
+        "tracks": 0,
+        "within_radius": null
+      }
+    },
+    "ramp": {
+      "cnn": {
+        "coverage": 0.9384328358208955,
+        "cpu_p95_ms": 2.2779,
+        "empty": 2264,
+        "false": 5,
+        "false_fraction": 0.002208480565371025,
+        "localizations": 1509,
+        "median_error_m": 0.06947625255186118,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.12375881333276108,
+        "p95_ms": 338.1140374999999,
+        "present": 1608,
+        "retained": 816,
+        "retention": 0.9807692307692307,
+        "stationary": 832,
+        "timely": 1102,
+        "timely_coverage": 0.6853233830845771,
+        "tracks": 1578,
+        "within_radius": 0.8512396694214877
+      },
+      "consensus": {
+        "coverage": 0.8470149253731343,
+        "cpu_p95_ms": 1.68945,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1362,
+        "median_error_m": 0.03211486521005499,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07013271279645045,
+        "p95_ms": 282.235083,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1004,
+        "timely_coverage": 0.6243781094527363,
+        "tracks": 1363,
+        "within_radius": 0.8708730741012473
+      },
+      "ema": {
+        "coverage": 0.5105721393034826,
+        "cpu_p95_ms": 1.2008999999999996,
+        "empty": 2264,
+        "false": 466,
+        "false_fraction": 0.2058303886925795,
+        "localizations": 821,
+        "median_error_m": 0.07491700527410308,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.25087475309175794,
+        "p95_ms": 107.36332279999995,
+        "present": 1608,
+        "retained": 268,
+        "retention": 0.32211538461538464,
+        "stationary": 832,
+        "timely": 707,
+        "timely_coverage": 0.43967661691542287,
+        "tracks": 1505,
+        "within_radius": 0.5832531280076997
+      },
+      "fixed": {
+        "coverage": 0.004353233830845771,
+        "cpu_p95_ms": 1.2064499999999998,
+        "empty": 2264,
+        "false": 363,
+        "false_fraction": 0.1603356890459364,
+        "localizations": 7,
+        "median_error_m": 0.24508939254412873,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.2722799974976126,
+        "p95_ms": 104.5544894,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 7,
+        "timely_coverage": 0.004353233830845771,
+        "tracks": 494,
+        "within_radius": 0.0
+      },
+      "gated-ema": {
+        "coverage": 0.12126865671641791,
+        "cpu_p95_ms": 1.1743499999999993,
+        "empty": 2264,
+        "false": 547,
+        "false_fraction": 0.2416077738515901,
+        "localizations": 195,
+        "median_error_m": 0.13232629777709232,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.27192602627145657,
+        "p95_ms": 94.06699404999998,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 172,
+        "timely_coverage": 0.10696517412935323,
+        "tracks": 913,
+        "within_radius": 0.41530054644808745
+      },
+      "grid": {
+        "coverage": 0.9875621890547264,
+        "cpu_p95_ms": 1.2424499999999998,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1588,
+        "median_error_m": 0.03208577652225915,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07612381396417331,
+        "p95_ms": 110.42643369999999,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1379,
+        "timely_coverage": 0.8575870646766169,
+        "tracks": 1590,
+        "within_radius": 0.8553459119496856
+      },
+      "grid-check": {
+        "coverage": 0.9807213930348259,
+        "cpu_p95_ms": 1.7168999999999996,
+        "empty": 2264,
+        "false": 15,
+        "false_fraction": 0.0066254416961130744,
+        "localizations": 1577,
+        "median_error_m": 0.032071261637952424,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07594985576756233,
+        "p95_ms": 288.68499825,
+        "present": 1608,
+        "retained": 828,
+        "retention": 0.9951923076923077,
+        "stationary": 832,
+        "timely": 1206,
+        "timely_coverage": 0.75,
+        "tracks": 1594,
+        "within_radius": 0.8556048131728943
+      },
+      "guarded": {
+        "coverage": 0.8488805970149254,
+        "cpu_p95_ms": 1.2758999999999996,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1365,
+        "median_error_m": 0.03217487728348854,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07050000032718867,
+        "p95_ms": 125.16658719999997,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1202,
+        "timely_coverage": 0.7475124378109452,
+        "tracks": 1366,
+        "within_radius": 0.8689604685212299
+      },
+      "nominal": {
+        "coverage": 0.8296019900497512,
+        "cpu_p95_ms": 1.33845,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1334,
+        "median_error_m": 0.05556413705392185,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10614068891154038,
+        "p95_ms": 116.41880274999991,
+        "present": 1608,
+        "retained": 828,
+        "retention": 0.9951923076923077,
+        "stationary": 832,
+        "timely": 1152,
+        "timely_coverage": 0.7164179104477612,
+        "tracks": 1352,
+        "within_radius": 0.6242603550295858
+      },
+      "nominal-fixed": {
+        "coverage": 0.01616915422885572,
+        "cpu_p95_ms": 1.2974499999999998,
+        "empty": 2264,
+        "false": 351,
+        "false_fraction": 0.15503533568904593,
+        "localizations": 26,
+        "median_error_m": 0.23034596776960153,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.2751698074376862,
+        "p95_ms": 121.4585999999997,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 25,
+        "timely_coverage": 0.01554726368159204,
+        "tracks": 501,
+        "within_radius": 0.02666666666666667
+      },
+      "particle": {
+        "coverage": 0.9881840796019901,
+        "cpu_p95_ms": 1.486,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1589,
+        "median_error_m": 0.03150711037099402,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07536570628196884,
+        "p95_ms": 132.17762284999986,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1363,
+        "timely_coverage": 0.847636815920398,
+        "tracks": 1591,
+        "within_radius": 0.9094908862350722
+      },
+      "particle-check": {
+        "coverage": 0.9813432835820896,
+        "cpu_p95_ms": 1.9444499999999998,
+        "empty": 2264,
+        "false": 15,
+        "false_fraction": 0.0066254416961130744,
+        "localizations": 1578,
+        "median_error_m": 0.03139926458868552,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07533348263769775,
+        "p95_ms": 322.86162149999996,
+        "present": 1608,
+        "retained": 827,
+        "retention": 0.9939903846153846,
+        "stationary": 832,
+        "timely": 1166,
+        "timely_coverage": 0.7251243781094527,
+        "tracks": 1595,
+        "within_radius": 0.9094936708860759
+      },
+      "upstream": {
+        "coverage": 0.1921641791044776,
+        "cpu_p95_ms": 34.226949999999995,
+        "empty": 2264,
+        "false": 2264,
+        "false_fraction": 1.0,
+        "localizations": 309,
+        "median_error_m": 0.73460280702696,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.9237275403266295,
+        "p95_ms": 2993.9532876499998,
+        "present": 1608,
+        "retained": 216,
+        "retention": 0.25961538461538464,
+        "stationary": 832,
+        "timely": 6,
+        "timely_coverage": 0.0037313432835820895,
+        "tracks": 3872,
+        "within_radius": 0.373134328358209
+      },
+      "upstream-reject": {
+        "coverage": 0.0,
+        "cpu_p95_ms": 34.226949999999995,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 0,
+        "median_error_m": null,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": null,
+        "p95_ms": 2993.9532876499998,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 0,
+        "timely_coverage": 0.0,
+        "tracks": 0,
+        "within_radius": null
+      }
+    },
+    "step": {
+      "cnn": {
+        "coverage": 0.9446517412935324,
+        "cpu_p95_ms": 2.1838999999999995,
+        "empty": 2264,
+        "false": 8,
+        "false_fraction": 0.0035335689045936395,
+        "localizations": 1519,
+        "median_error_m": 0.07322685613573925,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.12676911913477995,
+        "p95_ms": 338.3467209499999,
+        "present": 1608,
+        "retained": 814,
+        "retention": 0.9783653846153846,
+        "stationary": 832,
+        "timely": 1138,
+        "timely_coverage": 0.7077114427860697,
+        "tracks": 1592,
+        "within_radius": 0.8181818181818182
+      },
+      "consensus": {
+        "coverage": 0.8650497512437811,
+        "cpu_p95_ms": 1.6958999999999997,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1391,
+        "median_error_m": 0.031186716932854627,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06829585664042873,
+        "p95_ms": 298.11165419999986,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1029,
+        "timely_coverage": 0.6399253731343284,
+        "tracks": 1391,
+        "within_radius": 0.888569374550683
+      },
+      "ema": {
+        "coverage": 0.2667910447761194,
+        "cpu_p95_ms": 1.2504499999999998,
+        "empty": 2264,
+        "false": 176,
+        "false_fraction": 0.07773851590106007,
+        "localizations": 429,
+        "median_error_m": 0.058864083603720585,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.43937946853076837,
+        "p95_ms": 98.57145174999995,
+        "present": 1608,
+        "retained": 4,
+        "retention": 0.004807692307692308,
+        "stationary": 832,
+        "timely": 367,
+        "timely_coverage": 0.22823383084577115,
+        "tracks": 782,
+        "within_radius": 0.5594059405940595
+      },
+      "fixed": {
+        "coverage": 0.3681592039800995,
+        "cpu_p95_ms": 1.2347999999999995,
+        "empty": 2264,
+        "false": 52,
+        "false_fraction": 0.022968197879858657,
+        "localizations": 592,
+        "median_error_m": 0.03255000656954829,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.4343141851910263,
+        "p95_ms": 94.58677279999996,
+        "present": 1608,
+        "retained": 412,
+        "retention": 0.4951923076923077,
+        "stationary": 832,
+        "timely": 508,
+        "timely_coverage": 0.31592039800995025,
+        "tracks": 714,
+        "within_radius": 0.7386706948640483
+      },
+      "gated-ema": {
+        "coverage": 0.4763681592039801,
+        "cpu_p95_ms": 1.2584499999999998,
+        "empty": 2264,
+        "false": 960,
+        "false_fraction": 0.42402826855123676,
+        "localizations": 766,
+        "median_error_m": 0.04167685549855622,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.46040143870178835,
+        "p95_ms": 94.4833828499999,
+        "present": 1608,
+        "retained": 412,
+        "retention": 0.4951923076923077,
+        "stationary": 832,
+        "timely": 660,
+        "timely_coverage": 0.41044776119402987,
+        "tracks": 1918,
+        "within_radius": 0.673277661795407
+      },
+      "grid": {
+        "coverage": 0.9894278606965174,
+        "cpu_p95_ms": 1.2844499999999999,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1591,
+        "median_error_m": 0.031172721555724564,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06931856682067623,
+        "p95_ms": 103.70165654999998,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1380,
+        "timely_coverage": 0.8582089552238806,
+        "tracks": 1592,
+        "within_radius": 0.8888190954773869
+      },
+      "grid-check": {
+        "coverage": 0.9813432835820896,
+        "cpu_p95_ms": 1.7033499999999995,
+        "empty": 2264,
+        "false": 24,
+        "false_fraction": 0.01060070671378092,
+        "localizations": 1578,
+        "median_error_m": 0.031069813388721855,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.06914323706665981,
+        "p95_ms": 383.1877751499995,
+        "present": 1608,
+        "retained": 825,
+        "retention": 0.9915865384615384,
+        "stationary": 832,
+        "timely": 1211,
+        "timely_coverage": 0.7531094527363185,
+        "tracks": 1603,
+        "within_radius": 0.8891703609879671
+      },
+      "guarded": {
+        "coverage": 0.8631840796019901,
+        "cpu_p95_ms": 1.3068999999999997,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1388,
+        "median_error_m": 0.031186143335798798,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06774307804011191,
+        "p95_ms": 114.3779171499999,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1155,
+        "timely_coverage": 0.7182835820895522,
+        "tracks": 1388,
+        "within_radius": 0.8904899135446686
+      },
+      "nominal": {
+        "coverage": 0.8289800995024875,
+        "cpu_p95_ms": 1.3456999999999988,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1333,
+        "median_error_m": 0.05098912532863688,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.10426506213230101,
+        "p95_ms": 117.98757094999975,
+        "present": 1608,
+        "retained": 829,
+        "retention": 0.9963942307692307,
+        "stationary": 832,
+        "timely": 1136,
+        "timely_coverage": 0.7064676616915423,
+        "tracks": 1340,
+        "within_radius": 0.691044776119403
+      },
+      "nominal-fixed": {
+        "coverage": 0.35074626865671643,
+        "cpu_p95_ms": 1.2918999999999996,
+        "empty": 2264,
+        "false": 105,
+        "false_fraction": 0.04637809187279152,
+        "localizations": 564,
+        "median_error_m": 0.06733327864414447,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.4776188985290133,
+        "p95_ms": 113.6049146999999,
+        "present": 1608,
+        "retained": 413,
+        "retention": 0.4963942307692308,
+        "stationary": 832,
+        "timely": 509,
+        "timely_coverage": 0.31654228855721395,
+        "tracks": 802,
+        "within_radius": 0.5753228120516499
+      },
+      "particle": {
+        "coverage": 0.9856965174129353,
+        "cpu_p95_ms": 1.5334499999999998,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1585,
+        "median_error_m": 0.031108659755365694,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06798265517727307,
+        "p95_ms": 128.03631684999976,
+        "present": 1608,
+        "retained": 831,
+        "retention": 0.9987980769230769,
+        "stationary": 832,
+        "timely": 1326,
+        "timely_coverage": 0.8246268656716418,
+        "tracks": 1588,
+        "within_radius": 0.9357682619647355
+      },
+      "particle-check": {
+        "coverage": 0.9788557213930348,
+        "cpu_p95_ms": 2.00845,
+        "empty": 2264,
+        "false": 18,
+        "false_fraction": 0.007950530035335688,
+        "localizations": 1574,
+        "median_error_m": 0.03101747737183509,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06791077416539229,
+        "p95_ms": 367.3356936,
+        "present": 1608,
+        "retained": 826,
+        "retention": 0.9927884615384616,
+        "stationary": 832,
+        "timely": 1185,
+        "timely_coverage": 0.7369402985074627,
+        "tracks": 1594,
+        "within_radius": 0.9359137055837563
+      },
+      "upstream": {
+        "coverage": 0.27238805970149255,
+        "cpu_p95_ms": 32.49705,
+        "empty": 2264,
+        "false": 2264,
+        "false_fraction": 1.0,
+        "localizations": 438,
+        "median_error_m": 0.7595476526137834,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.894894267374596,
+        "p95_ms": 2501.6925705,
+        "present": 1608,
+        "retained": 279,
+        "retention": 0.33533653846153844,
+        "stationary": 832,
+        "timely": 6,
+        "timely_coverage": 0.0037313432835820895,
+        "tracks": 3872,
+        "within_radius": 0.34888059701492535
+      },
+      "upstream-reject": {
+        "coverage": 0.0,
+        "cpu_p95_ms": 32.49705,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 0,
+        "median_error_m": null,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": null,
+        "p95_ms": 2501.6925705,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 0,
+        "timely_coverage": 0.0,
+        "tracks": 0,
+        "within_radius": null
+      }
+    },
+    "sweep": {
+      "cnn": {
+        "coverage": 0.9527363184079602,
+        "cpu_p95_ms": 2.2314499999999997,
+        "empty": 2264,
+        "false": 6,
+        "false_fraction": 0.00265017667844523,
+        "localizations": 1532,
+        "median_error_m": 0.07198537254529012,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.12376988891151322,
+        "p95_ms": 340.1259498499999,
+        "present": 1608,
+        "retained": 812,
+        "retention": 0.9759615384615384,
+        "stationary": 832,
+        "timely": 1116,
+        "timely_coverage": 0.6940298507462687,
+        "tracks": 1592,
+        "within_radius": 0.8366960907944514
+      },
+      "consensus": {
+        "coverage": 0.8569651741293532,
+        "cpu_p95_ms": 1.8723499999999995,
+        "empty": 2264,
+        "false": 1,
+        "false_fraction": 0.00044169611307420494,
+        "localizations": 1378,
+        "median_error_m": 0.02983596989952788,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06623814855101708,
+        "p95_ms": 317.09110814999985,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 973,
+        "timely_coverage": 0.6050995024875622,
+        "tracks": 1379,
+        "within_radius": 0.888243831640058
+      },
+      "ema": {
+        "coverage": 0.13432835820895522,
+        "cpu_p95_ms": 1.294,
+        "empty": 2264,
+        "false": 1158,
+        "false_fraction": 0.5114840989399293,
+        "localizations": 216,
+        "median_error_m": 0.3583856546296533,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.4059262835864797,
+        "p95_ms": 104.73801409999993,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 188,
+        "timely_coverage": 0.11691542288557213,
+        "tracks": 2072,
+        "within_radius": 0.16849015317286653
+      },
+      "fixed": {
+        "coverage": 0.2935323383084577,
+        "cpu_p95_ms": 1.2683499999999994,
+        "empty": 2264,
+        "false": 1592,
+        "false_fraction": 0.7031802120141343,
+        "localizations": 472,
+        "median_error_m": 0.22039567607196836,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.4202460104427386,
+        "p95_ms": 115.28939984999997,
+        "present": 1608,
+        "retained": 238,
+        "retention": 0.2860576923076923,
+        "stationary": 832,
+        "timely": 420,
+        "timely_coverage": 0.26119402985074625,
+        "tracks": 2665,
+        "within_radius": 0.287977632805219
+      },
+      "gated-ema": {
+        "coverage": 0.30286069651741293,
+        "cpu_p95_ms": 1.2584499999999998,
+        "empty": 2264,
+        "false": 2250,
+        "false_fraction": 0.9938162544169611,
+        "localizations": 487,
+        "median_error_m": 0.3445101598279108,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.42401621416974894,
+        "p95_ms": 102.81602324999992,
+        "present": 1608,
+        "retained": 238,
+        "retention": 0.2860576923076923,
+        "stationary": 832,
+        "timely": 412,
+        "timely_coverage": 0.2562189054726368,
+        "tracks": 3616,
+        "within_radius": 0.23718887262079064
+      },
+      "grid": {
+        "coverage": 0.986318407960199,
+        "cpu_p95_ms": 1.2978999999999996,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1586,
+        "median_error_m": 0.03019756162689303,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.07091291595788457,
+        "p95_ms": 109.02850869999997,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1393,
+        "timely_coverage": 0.8662935323383084,
+        "tracks": 1591,
+        "within_radius": 0.8780641106222502
+      },
+      "grid-check": {
+        "coverage": 0.9807213930348259,
+        "cpu_p95_ms": 1.8348999999999998,
+        "empty": 2264,
+        "false": 8,
+        "false_fraction": 0.0035335689045936395,
+        "localizations": 1577,
+        "median_error_m": 0.030115623616284552,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06960224209695333,
+        "p95_ms": 325.4697187499999,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1205,
+        "timely_coverage": 0.7493781094527363,
+        "tracks": 1590,
+        "within_radius": 0.881795195954488
+      },
+      "guarded": {
+        "coverage": 0.8563432835820896,
+        "cpu_p95_ms": 1.30645,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1377,
+        "median_error_m": 0.029850396041618273,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06632324880605729,
+        "p95_ms": 112.33836479999998,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1182,
+        "timely_coverage": 0.7350746268656716,
+        "tracks": 1378,
+        "within_radius": 0.886066763425254
+      },
+      "nominal": {
+        "coverage": 0.8351990049751243,
+        "cpu_p95_ms": 1.31245,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1343,
+        "median_error_m": 0.05527359215145934,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.09981597829853787,
+        "p95_ms": 110.66271279999988,
+        "present": 1608,
+        "retained": 824,
+        "retention": 0.9903846153846154,
+        "stationary": 832,
+        "timely": 1170,
+        "timely_coverage": 0.7276119402985075,
+        "tracks": 1362,
+        "within_radius": 0.657856093979442
+      },
+      "nominal-fixed": {
+        "coverage": 0.22263681592039802,
+        "cpu_p95_ms": 1.269249999999999,
+        "empty": 2264,
+        "false": 1567,
+        "false_fraction": 0.6921378091872792,
+        "localizations": 358,
+        "median_error_m": 0.2378704485064087,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.4257177389223716,
+        "p95_ms": 102.54480189999987,
+        "present": 1608,
+        "retained": 184,
+        "retention": 0.22115384615384615,
+        "stationary": 832,
+        "timely": 307,
+        "timely_coverage": 0.19092039800995025,
+        "tracks": 2602,
+        "within_radius": 0.20966183574879227
+      },
+      "particle": {
+        "coverage": 0.986318407960199,
+        "cpu_p95_ms": 1.571,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 1586,
+        "median_error_m": 0.030171535443003415,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06645822405203834,
+        "p95_ms": 130.98780899999974,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1365,
+        "timely_coverage": 0.8488805970149254,
+        "tracks": 1588,
+        "within_radius": 0.9338790931989924
+      },
+      "particle-check": {
+        "coverage": 0.9825870646766169,
+        "cpu_p95_ms": 2.1914499999999997,
+        "empty": 2264,
+        "false": 8,
+        "false_fraction": 0.0035335689045936395,
+        "localizations": 1580,
+        "median_error_m": 0.030060134753377526,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "p90_error_m": 0.06575276785225011,
+        "p95_ms": 349.6472666999997,
+        "present": 1608,
+        "retained": 832,
+        "retention": 1.0,
+        "stationary": 832,
+        "timely": 1143,
+        "timely_coverage": 0.710820895522388,
+        "tracks": 1590,
+        "within_radius": 0.9367888748419722
+      },
+      "upstream": {
+        "coverage": 0.01927860696517413,
+        "cpu_p95_ms": 32.2544,
+        "empty": 2264,
+        "false": 2264,
+        "false_fraction": 1.0,
+        "localizations": 31,
+        "median_error_m": 0.8294694995858003,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": 0.9272149796801022,
+        "p95_ms": 2731.9453912999993,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 2,
+        "timely_coverage": 0.0012437810945273632,
+        "tracks": 3872,
+        "within_radius": 0.049129353233830844
+      },
+      "upstream-reject": {
+        "coverage": 0.0,
+        "cpu_p95_ms": 32.2544,
+        "empty": 2264,
+        "false": 0,
+        "false_fraction": 0.0,
+        "localizations": 0,
+        "median_error_m": null,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "p90_error_m": null,
+        "p95_ms": 2731.9453912999993,
+        "present": 1608,
+        "retained": 0,
+        "retention": 0.0,
+        "stationary": 832,
+        "timely": 0,
+        "timely_coverage": 0.0,
+        "tracks": 0,
+        "within_radius": null
+      }
+    }
+  },
+  "crossed_ablation": {
+    "interaction": {
+      "coverage": {
+        "difference": 0.04079601990049751,
+        "room_bootstrap_95": [
+          0.0345771144278607,
+          0.04825870646766169
+        ]
+      },
+      "false": {
+        "difference": -0.0007067137809187279,
+        "room_bootstrap_95": [
+          -0.012632508833922262,
+          0.008215547703180212
+        ]
+      },
+      "retention": {
+        "difference": 0.031490384615384615,
+        "room_bootstrap_95": [
+          0.018990384615384614,
+          0.041826923076923074
+        ]
+      }
+    },
+    "projection_minus_fixed_global": {
+      "coverage": {
+        "difference": 0.3937810945273632,
+        "room_bootstrap_95": [
+          0.3800995024875622,
+          0.41044776119402987
+        ]
+      },
+      "false": {
+        "difference": -0.17641342756183745,
+        "room_bootstrap_95": [
+          -0.19487632508833921,
+          -0.15795053003533568
+        ]
+      },
+      "retention": {
+        "difference": 0.45048076923076924,
+        "room_bootstrap_95": [
+          0.43365384615384617,
+          0.4721153846153846
+        ]
+      }
+    },
+    "projection_minus_fixed_zone": {
+      "coverage": {
+        "difference": 0.4345771144278607,
+        "room_bootstrap_95": [
+          0.4191542288557214,
+          0.45
+        ]
+      },
+      "false": {
+        "difference": -0.1771201413427562,
+        "room_bootstrap_95": [
+          -0.19858657243816255,
+          -0.15565371024734984
+        ]
+      },
+      "retention": {
+        "difference": 0.48197115384615385,
+        "room_bootstrap_95": [
+          0.4754807692307692,
+          0.4911057692307692
+        ]
+      }
+    },
+    "zone_minus_global_fixed": {
+      "coverage": {
+        "difference": 0.04402985074626865,
+        "room_bootstrap_95": [
+          0.008955223880597015,
+          0.0791044776119403
+        ]
+      },
+      "false": {
+        "difference": -0.0015901060070671379,
+        "room_bootstrap_95": [
+          -0.012102473498233216,
+          0.010689045936395759
+        ]
+      },
+      "retention": {
+        "difference": 0.06466346153846154,
+        "room_bootstrap_95": [
+          0.017788461538461538,
+          0.11153846153846154
+        ]
+      }
+    },
+    "zone_minus_global_projected": {
+      "coverage": {
+        "difference": 0.08482587064676617,
+        "room_bootstrap_95": [
+          0.05149253731343283,
+          0.1181592039800995
+        ]
+      },
+      "false": {
+        "difference": -0.0022968197879858657,
+        "room_bootstrap_95": [
+          -0.0038869257950530037,
+          -0.0008833922261484099
+        ]
+      },
+      "retention": {
+        "difference": 0.09615384615384616,
+        "room_bootstrap_95": [
+          0.05144230769230769,
+          0.14086538461538461
+        ]
+      }
+    }
+  },
+  "limits": {
+    "candidates": 625,
+    "cpu_threads": 1,
+    "deadline_ms": 40,
+    "error_m": 0.15,
+    "false_fraction": 0.01,
+    "p90_error_m": 0.15,
+    "reference_per_stage": 24,
+    "slots": 242
+  },
+  "paired_coverage_difference": {
+    "cnn": {
+      "difference": -0.09701492537313439,
+      "false_change": -0.0016784452296819787,
+      "interval": [
+        -0.10758706467661691,
+        -0.08644278606965174
+      ]
+    },
+    "consensus": {
+      "difference": 0.0,
+      "false_change": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "ema": {
+      "difference": 0.5430348258706468,
+      "false_change": -0.1674028268551237,
+      "interval": [
+        0.5155472636815921,
+        0.5804726368159204
+      ]
+    },
+    "fixed": {
+      "difference": 0.4330845771144278,
+      "false_change": -0.1907243816254417,
+      "interval": [
+        0.42014925373134326,
+        0.44601990049751244
+      ]
+    },
+    "gated-ema": {
+      "difference": 0.33880597014925373,
+      "false_change": -0.46925795053003533,
+      "interval": [
+        0.3302238805970149,
+        0.3548507462686567
+      ]
+    },
+    "grid": {
+      "difference": -0.1205223880597015,
+      "false_change": -0.10344522968197879,
+      "interval": [
+        -0.1259950248756219,
+        -0.11218905472636816
+      ]
+    },
+    "grid-check": {
+      "difference": -0.11467661691542297,
+      "false_change": -0.00715547703180212,
+      "interval": [
+        -0.12238805970149254,
+        -0.10111940298507463
+      ]
+    },
+    "guarded": {
+      "difference": -0.0014925373134329067,
+      "false_change": -0.013604240282685512,
+      "interval": [
+        -0.003980099502487562,
+        0.0009950248756218905
+      ]
+    },
+    "nominal": {
+      "difference": 0.08333333333333326,
+      "false_change": -0.015901060070671377,
+      "interval": [
+        0.047512437810945274,
+        0.1191542288557214
+      ]
+    },
+    "nominal-fixed": {
+      "difference": 0.47711442786069647,
+      "false_change": -0.19231448763250886,
+      "interval": [
+        0.45497512437810944,
+        0.4992537313432836
+      ]
+    },
+    "particle": {
+      "difference": -0.10932835820895526,
+      "false_change": -0.10353356890459364,
+      "interval": [
+        -0.11629353233830846,
+        -0.1027363184079602
+      ]
+    },
+    "particle-check": {
+      "difference": -0.1041044776119403,
+      "false_change": -0.005742049469964664,
+      "interval": [
+        -0.11579601990049751,
+        -0.09029850746268657
+      ]
+    },
+    "upstream": {
+      "difference": 0.46952736318407956,
+      "false_change": -0.998321554770318,
+      "interval": [
+        0.4330845771144279,
+        0.49601990049751243
+      ]
+    },
+    "upstream-reject": {
+      "difference": 0.8521144278606965,
+      "false_change": 0.0016784452296819787,
+      "interval": [
+        0.8425373134328358,
+        0.8641791044776119
+      ]
+    }
+  },
+  "profiles": {
+    "cnn": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1913,
+          "empty": 2830,
+          "false": 10,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1002,
+          "timely": 1514
+        },
+        "12": {
+          "correct": 1860,
+          "empty": 2830,
+          "false": 7,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1020,
+          "timely": 1375
+        },
+        "13": {
+          "correct": 1917,
+          "empty": 2830,
+          "false": 10,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1026,
+          "timely": 1443
+        },
+        "14": {
+          "correct": 1941,
+          "empty": 2830,
+          "false": 11,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1033,
+          "timely": 1411
+        }
+      },
+      "conditional_retention": 0.9810096153846154,
+      "counts": {
+        "arrived": 40,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 2,
+        "end_supported": 40,
+        "false_empty_control_slots": 2,
+        "false_episodes": 35,
+        "kept_when_acquired": 4081,
+        "late_slots": 4903,
+        "late_tracks": 1973,
+        "on_cpu": 7631,
+        "post_exit_false": 36,
+        "rejected_columns": 0,
+        "still_on_time": 3058,
+        "stops": 40,
+        "unbroken": 13
+      },
+      "coverage": 0.9491293532338309,
+      "cpu_deadline_coverage": 0.9491293532338309,
+      "cpu_p95_ms": 2.244,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 38,
+      "false_fraction": 0.0033568904593639574,
+      "localizations": 7631,
+      "longest_false_s": 0.08,
+      "max_break_s": 0.12,
+      "median_error_m": 0.06890910239155625,
+      "median_false_duration_s": 0.04,
+      "median_loop_overhead_s": 0.887116825502531,
+      "median_max_break_s": 0.04,
+      "median_radius_m": 0.111552,
+      "meets_all_limits": false,
+      "meets_spatial_limits": true,
+      "p90_error_m": 0.12440785452892672,
+      "p95_ms": 335.9842142999997,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.08,
+          "p90_s": 0.20400000000000007,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 0,
+          "median_s": 0.04,
+          "p90_s": 0.04,
+          "resolved": 40
+        },
+        "return": {
+          "censored": 0,
+          "median_s": 0.04,
+          "p90_s": 0.08,
+          "resolved": 40
+        }
+      },
+      "retained": 4081,
+      "retention": 0.9810096153846154,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.9324626865671641,
+          0.9621890547263682
+        ],
+        "false": [
+          0.0027385159010600707,
+          0.0037985865724381625
+        ],
+        "retention": [
+          0.9692307692307692,
+          0.9901442307692307
+        ],
+        "timely": [
+          0.6925373134328359,
+          0.7404228855721393
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 11275,
+          "insufficient": 7,
+          "tracking": 38
+        },
+        "present": {
+          "absent": 107,
+          "insufficient": 20,
+          "tracking": 7913
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.7350961538461539,
+      "timely": 5743,
+      "timely_coverage": 0.7143034825870647,
+      "timely_per_thousand_acquired": 247.54310344827587,
+      "tracks": 7951,
+      "within_radius": 0.8421584733982055
+    },
+    "consensus": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1713,
+          "empty": 2830,
+          "false": 6,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1026,
+          "timely": 1213
+        },
+        "12": {
+          "correct": 1695,
+          "empty": 2830,
+          "false": 3,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1038,
+          "timely": 1272
+        },
+        "13": {
+          "correct": 1692,
+          "empty": 2830,
+          "false": 3,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1293
+        },
+        "14": {
+          "correct": 1751,
+          "empty": 2830,
+          "false": 7,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1275
+        }
+      },
+      "conditional_retention": 0.9961538461538462,
+      "counts": {
+        "arrived": 40,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 0,
+        "end_supported": 40,
+        "false_empty_control_slots": 0,
+        "false_episodes": 17,
+        "kept_when_acquired": 4144,
+        "late_slots": 4440,
+        "late_tracks": 1850,
+        "on_cpu": 6851,
+        "post_exit_false": 19,
+        "rejected_columns": 220,
+        "still_on_time": 3040,
+        "stops": 40,
+        "unbroken": 37
+      },
+      "coverage": 0.8521144278606965,
+      "cpu_deadline_coverage": 0.8521144278606965,
+      "cpu_p95_ms": 1.763,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 19,
+      "false_fraction": 0.0016784452296819787,
+      "localizations": 6851,
+      "longest_false_s": 0.08,
+      "max_break_s": 0.56,
+      "median_error_m": 0.030455011415857387,
+      "median_false_duration_s": 0.04,
+      "median_loop_overhead_s": 0.9581952925017969,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.0668431,
+      "meets_all_limits": false,
+      "meets_spatial_limits": true,
+      "p90_error_m": 0.07013277599817362,
+      "p95_ms": 298.6872122,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.52,
+          "p90_s": 0.64,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 1,
+          "median_s": 0.56,
+          "p90_s": 0.84,
+          "resolved": 39
+        }
+      },
+      "retained": 4144,
+      "retention": 0.9961538461538462,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.8425373134328358,
+          0.8641791044776119
+        ],
+        "false": [
+          0.0010600706713780918,
+          0.0022968197879858657
+        ],
+        "retention": [
+          0.9899038461538462,
+          1.0
+        ],
+        "timely": [
+          0.6111940298507462,
+          0.6406716417910447
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7935,
+          "insufficient": 3265,
+          "lost": 101,
+          "tracking": 19
+        },
+        "present": {
+          "insufficient": 1051,
+          "lost": 20,
+          "tracking": 6969
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.7307692307692307,
+      "timely": 5053,
+      "timely_coverage": 0.6284825870646766,
+      "timely_per_thousand_acquired": 217.80172413793105,
+      "tracks": 6988,
+      "within_radius": 0.877170325728225
+    },
+    "ema": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 658,
+          "empty": 2830,
+          "false": 469,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 95,
+          "timely": 581
+        },
+        "12": {
+          "correct": 491,
+          "empty": 2830,
+          "false": 478,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 58,
+          "timely": 462
+        },
+        "13": {
+          "correct": 604,
+          "empty": 2830,
+          "false": 480,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 56,
+          "timely": 528
+        },
+        "14": {
+          "correct": 732,
+          "empty": 2830,
+          "false": 487,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 79,
+          "timely": 569
+        }
+      },
+      "conditional_retention": 0.1258741258741259,
+      "counts": {
+        "arrived": 22,
+        "early_false": 93,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 32,
+        "end_supported": 0,
+        "false_empty_control_slots": 1742,
+        "false_episodes": 368,
+        "kept_when_acquired": 288,
+        "late_slots": 2278,
+        "late_tracks": 719,
+        "on_cpu": 2485,
+        "post_exit_false": 79,
+        "rejected_columns": 0,
+        "still_on_time": 244,
+        "stops": 40,
+        "unbroken": 0
+      },
+      "coverage": 0.30907960199004975,
+      "cpu_deadline_coverage": 0.30907960199004975,
+      "cpu_p95_ms": 1.236,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 1914,
+      "false_fraction": 0.16908127208480567,
+      "localizations": 2485,
+      "longest_false_s": 1.44,
+      "max_break_s": 4.16,
+      "median_error_m": 0.07306314129860553,
+      "median_false_duration_s": 0.08,
+      "median_loop_overhead_s": 0.30942800000000004,
+      "median_max_break_s": 4.16,
+      "median_radius_m": 0.0673786,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.3957167367283288,
+      "p95_ms": 106.74457709999996,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.0,
+          "p90_s": 0.08,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 0,
+          "median_s": 0.08,
+          "p90_s": 0.08,
+          "resolved": 40
+        },
+        "return": {
+          "censored": 1,
+          "median_s": 0.04,
+          "p90_s": 0.21600000000000025,
+          "resolved": 39
+        }
+      },
+      "retained": 288,
+      "retention": 0.06923076923076923,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.2650497512437811,
+          0.3482587064676617
+        ],
+        "false": [
+          0.16669611307420495,
+          0.17128975265017668
+        ],
+        "retention": [
+          0.05480769230769231,
+          0.08365384615384615
+        ],
+        "timely": [
+          0.2431592039800995,
+          0.2860696517412935
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 6613,
+          "insufficient": 1593,
+          "lost": 1200,
+          "tracking": 1914
+        },
+        "present": {
+          "absent": 1759,
+          "insufficient": 911,
+          "lost": 1677,
+          "tracking": 3693
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.058653846153846154,
+      "timely": 2140,
+      "timely_coverage": 0.26616915422885573,
+      "timely_per_thousand_acquired": 92.24137931034483,
+      "tracks": 5607,
+      "within_radius": 0.5161115624153805
+    },
+    "fixed": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 823,
+          "empty": 2830,
+          "false": 498,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 527,
+          "timely": 722
+        },
+        "12": {
+          "correct": 844,
+          "empty": 2830,
+          "false": 639,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 524,
+          "timely": 785
+        },
+        "13": {
+          "correct": 854,
+          "empty": 2830,
+          "false": 563,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 546,
+          "timely": 758
+        },
+        "14": {
+          "correct": 848,
+          "empty": 2830,
+          "false": 478,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 542,
+          "timely": 681
+        }
+      },
+      "conditional_retention": 0.7345467032967034,
+      "counts": {
+        "arrived": 28,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 17,
+        "end_supported": 12,
+        "false_empty_control_slots": 1868,
+        "false_episodes": 50,
+        "kept_when_acquired": 2139,
+        "late_slots": 2288,
+        "late_tracks": 792,
+        "on_cpu": 3369,
+        "post_exit_false": 310,
+        "rejected_columns": 0,
+        "still_on_time": 1855,
+        "stops": 40,
+        "unbroken": 11
+      },
+      "coverage": 0.41902985074626864,
+      "cpu_deadline_coverage": 0.41902985074626864,
+      "cpu_p95_ms": 1.2460499999999992,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 2178,
+      "false_fraction": 0.19240282685512367,
+      "localizations": 3369,
+      "longest_false_s": 7.6,
+      "max_break_s": 4.16,
+      "median_error_m": 0.05057133533890521,
+      "median_false_duration_s": 0.94,
+      "median_loop_overhead_s": 0.372777,
+      "median_max_break_s": 1.96,
+      "median_radius_m": 0.0761224,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.3877858631295252,
+      "p95_ms": 105.65459614999999,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 9,
+          "median_s": 0.6,
+          "p90_s": 1.0,
+          "resolved": 31
+        },
+        "exit": {
+          "censored": 32,
+          "median_s": 0.08,
+          "p90_s": 0.24,
+          "resolved": 8
+        },
+        "return": {
+          "censored": 16,
+          "median_s": 0.74,
+          "p90_s": 1.1119999999999999,
+          "resolved": 24
+        }
+      },
+      "retained": 2139,
+      "retention": 0.5141826923076923,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.41256218905472636,
+          0.4236318407960199
+        ],
+        "false": [
+          0.1724381625441696,
+          0.21333922261484098
+        ],
+        "retention": [
+          0.5052884615384615,
+          0.5230769230769231
+        ],
+        "timely": [
+          0.3483830845771144,
+          0.3838308457711443
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 3140,
+          "insufficient": 5841,
+          "lost": 161,
+          "tracking": 2178
+        },
+        "present": {
+          "insufficient": 3310,
+          "lost": 281,
+          "tracking": 4449
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.44591346153846156,
+      "timely": 2946,
+      "timely_coverage": 0.3664179104477612,
+      "timely_per_thousand_acquired": 126.98275862068965,
+      "tracks": 6627,
+      "within_radius": 0.6327264553832321
+    },
+    "gated-ema": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 984,
+          "empty": 2830,
+          "false": 1319,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 515,
+          "timely": 897
+        },
+        "12": {
+          "correct": 1029,
+          "empty": 2830,
+          "false": 1384,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 524,
+          "timely": 972
+        },
+        "13": {
+          "correct": 1029,
+          "empty": 2830,
+          "false": 1295,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 541,
+          "timely": 911
+        },
+        "14": {
+          "correct": 1085,
+          "empty": 2830,
+          "false": 1333,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 543,
+          "timely": 837
+        }
+      },
+      "conditional_retention": 0.7039124668435013,
+      "counts": {
+        "arrived": 29,
+        "early_false": 94,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 32,
+        "end_supported": 11,
+        "false_empty_control_slots": 4592,
+        "false_episodes": 114,
+        "kept_when_acquired": 2123,
+        "late_slots": 2227,
+        "late_tracks": 1338,
+        "on_cpu": 4127,
+        "post_exit_false": 645,
+        "rejected_columns": 0,
+        "still_on_time": 1878,
+        "stops": 40,
+        "unbroken": 10
+      },
+      "coverage": 0.5133084577114427,
+      "cpu_deadline_coverage": 0.5133084577114427,
+      "cpu_p95_ms": 1.252,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 5331,
+      "false_fraction": 0.4709363957597173,
+      "localizations": 4127,
+      "longest_false_s": 9.68,
+      "max_break_s": 4.16,
+      "median_error_m": 0.05093352138835688,
+      "median_false_duration_s": 0.74,
+      "median_loop_overhead_s": 0.3460795,
+      "median_max_break_s": 1.96,
+      "median_radius_m": 0.07461275,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.39991039932964667,
+      "p95_ms": 102.75623924999996,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 4,
+          "median_s": 0.0,
+          "p90_s": 0.45999999999999996,
+          "resolved": 36
+        },
+        "exit": {
+          "censored": 32,
+          "median_s": 0.08,
+          "p90_s": 0.212,
+          "resolved": 8
+        },
+        "return": {
+          "censored": 13,
+          "median_s": 0.68,
+          "p90_s": 1.112,
+          "resolved": 27
+        }
+      },
+      "retained": 2123,
+      "retention": 0.5103365384615385,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.4951492537313433,
+          0.5328358208955224
+        ],
+        "false": [
+          0.4609540636042403,
+          0.48330388692579507
+        ],
+        "retention": [
+          0.49951923076923077,
+          0.5211538461538462
+        ],
+        "timely": [
+          0.4256218905472637,
+          0.4742537313432836
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 3166,
+          "insufficient": 2595,
+          "lost": 228,
+          "tracking": 5331
+        },
+        "present": {
+          "insufficient": 2024,
+          "lost": 400,
+          "tracking": 5616
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.4514423076923077,
+      "timely": 3617,
+      "timely_coverage": 0.44987562189054725,
+      "timely_per_thousand_acquired": 155.9051724137931,
+      "tracks": 10947,
+      "within_radius": 0.6132478632478633
+    },
+    "grid": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1968,
+          "empty": 2830,
+          "false": 337,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1026,
+          "timely": 1743
+        },
+        "12": {
+          "correct": 1913,
+          "empty": 2830,
+          "false": 280,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1798
+        },
+        "13": {
+          "correct": 1940,
+          "empty": 2830,
+          "false": 288,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1703
+        },
+        "14": {
+          "correct": 1999,
+          "empty": 2830,
+          "false": 285,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1592
+        }
+      },
+      "conditional_retention": 0.9961538461538462,
+      "counts": {
+        "arrived": 40,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 8,
+        "end_supported": 40,
+        "false_empty_control_slots": 1017,
+        "false_episodes": 266,
+        "kept_when_acquired": 4144,
+        "late_slots": 2360,
+        "late_tracks": 1177,
+        "on_cpu": 7820,
+        "post_exit_false": 173,
+        "rejected_columns": 0,
+        "still_on_time": 3646,
+        "stops": 40,
+        "unbroken": 37
+      },
+      "coverage": 0.972636815920398,
+      "cpu_deadline_coverage": 0.972636815920398,
+      "cpu_p95_ms": 1.2690499999999991,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 1190,
+      "false_fraction": 0.10512367491166077,
+      "localizations": 7820,
+      "longest_false_s": 0.92,
+      "max_break_s": 0.56,
+      "median_error_m": 0.030505346940372408,
+      "median_false_duration_s": 0.12,
+      "median_loop_overhead_s": 0.4082975,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.06666079999999999,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.07313641967354718,
+      "p95_ms": 110.4581333,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.0,
+          "p90_s": 0.04,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 1,
+          "median_s": 0.04,
+          "p90_s": 0.12,
+          "resolved": 39
+        }
+      },
+      "retained": 4144,
+      "retention": 0.9961538461538462,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.958457711442786,
+          0.9871890547263682
+        ],
+        "false": [
+          0.09964664310954063,
+          0.11448763250883393
+        ],
+        "retention": [
+          0.9896634615384615,
+          0.9997596153846153
+        ],
+        "timely": [
+          0.810820895522388,
+          0.8827114427860696
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7935,
+          "insufficient": 1733,
+          "lost": 462,
+          "tracking": 1190
+        },
+        "present": {
+          "insufficient": 43,
+          "lost": 43,
+          "tracking": 7954
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.8764423076923077,
+      "timely": 6836,
+      "timely_coverage": 0.8502487562189055,
+      "timely_per_thousand_acquired": 294.6551724137931,
+      "tracks": 9144,
+      "within_radius": 0.8679909479507166
+    },
+    "grid-check": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1954,
+          "empty": 2830,
+          "false": 23,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1022,
+          "timely": 1458
+        },
+        "12": {
+          "correct": 1884,
+          "empty": 2830,
+          "false": 29,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1030,
+          "timely": 1477
+        },
+        "13": {
+          "correct": 1938,
+          "empty": 2830,
+          "false": 24,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1478
+        },
+        "14": {
+          "correct": 1997,
+          "empty": 2830,
+          "false": 24,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1484
+        }
+      },
+      "conditional_retention": 0.9930288461538461,
+      "counts": {
+        "arrived": 40,
+        "early_false": 2,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 35,
+        "end_supported": 40,
+        "false_empty_control_slots": 83,
+        "false_episodes": 100,
+        "kept_when_acquired": 4131,
+        "late_slots": 4163,
+        "late_tracks": 1926,
+        "on_cpu": 7773,
+        "post_exit_false": 15,
+        "rejected_columns": 1674,
+        "still_on_time": 3174,
+        "stops": 40,
+        "unbroken": 31
+      },
+      "coverage": 0.9667910447761194,
+      "cpu_deadline_coverage": 0.9667910447761194,
+      "cpu_p95_ms": 1.803,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 100,
+      "false_fraction": 0.0088339222614841,
+      "localizations": 7773,
+      "longest_false_s": 0.04,
+      "max_break_s": 0.56,
+      "median_error_m": 0.030416216019912755,
+      "median_false_duration_s": 0.04,
+      "median_loop_overhead_s": 0.9516112480082759,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.0666185,
+      "meets_all_limits": false,
+      "meets_spatial_limits": true,
+      "p90_error_m": 0.07225500605258027,
+      "p95_ms": 319.6540701999999,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.0,
+          "p90_s": 0.04,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 1,
+          "median_s": 0.04,
+          "p90_s": 0.12,
+          "resolved": 39
+        }
+      },
+      "retained": 4131,
+      "retention": 0.9930288461538461,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.9460199004975124,
+          0.9861940298507462
+        ],
+        "false": [
+          0.008215547703180212,
+          0.00980565371024735
+        ],
+        "retention": [
+          0.9865384615384616,
+          0.9995192307692308
+        ],
+        "timely": [
+          0.7278606965174129,
+          0.7374378109452736
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7935,
+          "insufficient": 3024,
+          "lost": 261,
+          "tracking": 100
+        },
+        "present": {
+          "insufficient": 120,
+          "lost": 21,
+          "tracking": 7899
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.7629807692307692,
+      "timely": 5897,
+      "timely_coverage": 0.733457711442786,
+      "timely_per_thousand_acquired": 254.18103448275863,
+      "tracks": 7999,
+      "within_radius": 0.8696037473097861
+    },
+    "guarded": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1721,
+          "empty": 2830,
+          "false": 52,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1026,
+          "timely": 1522
+        },
+        "12": {
+          "correct": 1691,
+          "empty": 2830,
+          "false": 41,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1599
+        },
+        "13": {
+          "correct": 1692,
+          "empty": 2830,
+          "false": 37,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1443
+        },
+        "14": {
+          "correct": 1759,
+          "empty": 2830,
+          "false": 43,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1399
+        }
+      },
+      "conditional_retention": 0.9961538461538462,
+      "counts": {
+        "arrived": 40,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 0,
+        "end_supported": 40,
+        "false_empty_control_slots": 0,
+        "false_episodes": 32,
+        "kept_when_acquired": 4144,
+        "late_slots": 2341,
+        "late_tracks": 928,
+        "on_cpu": 6863,
+        "post_exit_false": 173,
+        "rejected_columns": 0,
+        "still_on_time": 3647,
+        "stops": 40,
+        "unbroken": 37
+      },
+      "coverage": 0.8536069651741294,
+      "cpu_deadline_coverage": 0.8536069651741294,
+      "cpu_p95_ms": 1.285,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 173,
+      "false_fraction": 0.015282685512367491,
+      "localizations": 6863,
+      "longest_false_s": 0.72,
+      "max_break_s": 0.56,
+      "median_error_m": 0.030573173437181834,
+      "median_false_duration_s": 0.16,
+      "median_loop_overhead_s": 0.3998065,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.0668475,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.07063499202129644,
+      "p95_ms": 116.34805144999999,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.52,
+          "p90_s": 0.64,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 1,
+          "median_s": 0.56,
+          "p90_s": 0.8,
+          "resolved": 39
+        }
+      },
+      "retained": 4144,
+      "retention": 0.9961538461538462,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.8415422885572139,
+          0.8667910447761195
+        ],
+        "false": [
+          0.013604240282685512,
+          0.017402826855123676
+        ],
+        "retention": [
+          0.9896634615384615,
+          0.9997596153846153
+        ],
+        "timely": [
+          0.7069651741293532,
+          0.7763681592039801
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7935,
+          "insufficient": 3065,
+          "lost": 147,
+          "tracking": 173
+        },
+        "present": {
+          "insufficient": 1019,
+          "lost": 32,
+          "tracking": 6989
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.8766826923076924,
+      "timely": 5963,
+      "timely_coverage": 0.7416666666666667,
+      "timely_per_thousand_acquired": 257.0258620689655,
+      "tracks": 7162,
+      "within_radius": 0.8752325082272142
+    },
+    "nominal": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1603,
+          "empty": 2830,
+          "false": 53,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 971,
+          "timely": 1404
+        },
+        "12": {
+          "correct": 1431,
+          "empty": 2830,
+          "false": 48,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 883,
+          "timely": 1337
+        },
+        "13": {
+          "correct": 1477,
+          "empty": 2830,
+          "false": 50,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 902,
+          "timely": 1270
+        },
+        "14": {
+          "correct": 1670,
+          "empty": 2830,
+          "false": 48,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 988,
+          "timely": 1261
+        }
+      },
+      "conditional_retention": 0.8989151873767258,
+      "counts": {
+        "arrived": 39,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 0,
+        "end_supported": 33,
+        "false_empty_control_slots": 0,
+        "false_episodes": 29,
+        "kept_when_acquired": 3646,
+        "late_slots": 2504,
+        "late_tracks": 1018,
+        "on_cpu": 6181,
+        "post_exit_false": 199,
+        "rejected_columns": 0,
+        "still_on_time": 3192,
+        "stops": 40,
+        "unbroken": 26
+      },
+      "coverage": 0.7687810945273632,
+      "cpu_deadline_coverage": 0.7687810945273632,
+      "cpu_p95_ms": 1.331,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 199,
+      "false_fraction": 0.017579505300353356,
+      "localizations": 6181,
+      "longest_false_s": 0.72,
+      "max_break_s": 2.92,
+      "median_error_m": 0.05732772625549373,
+      "median_false_duration_s": 0.24,
+      "median_loop_overhead_s": 0.41842599999999996,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.0678511,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.16568858225644292,
+      "p95_ms": 116.05088395,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.52,
+          "p90_s": 0.64,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 3,
+          "median_s": 0.64,
+          "p90_s": 0.96,
+          "resolved": 37
+        }
+      },
+      "retained": 3744,
+      "retention": 0.9,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.7233830845771144,
+          0.814179104477612
+        ],
+        "false": [
+          0.01696113074204947,
+          0.018286219081272086
+        ],
+        "retention": [
+          0.8581730769230769,
+          0.9418269230769231
+        ],
+        "timely": [
+          0.6296019900497513,
+          0.6818407960199006
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7966,
+          "insufficient": 3033,
+          "lost": 122,
+          "tracking": 199
+        },
+        "present": {
+          "absent": 1,
+          "insufficient": 1091,
+          "lost": 48,
+          "tracking": 6900
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.7673076923076924,
+      "timely": 5272,
+      "timely_coverage": 0.6557213930348259,
+      "timely_per_thousand_acquired": 227.24137931034483,
+      "tracks": 7099,
+      "within_radius": 0.6155072463768116
+    },
+    "nominal-fixed": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 810,
+          "empty": 2830,
+          "false": 509,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 505,
+          "timely": 733
+        },
+        "12": {
+          "correct": 668,
+          "empty": 2830,
+          "false": 595,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 382,
+          "timely": 630
+        },
+        "13": {
+          "correct": 712,
+          "empty": 2830,
+          "false": 606,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 456,
+          "timely": 611
+        },
+        "14": {
+          "correct": 825,
+          "empty": 2830,
+          "false": 486,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 527,
+          "timely": 647
+        }
+      },
+      "conditional_retention": 0.6403846153846153,
+      "counts": {
+        "arrived": 25,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 18,
+        "end_supported": 7,
+        "false_empty_control_slots": 1876,
+        "false_episodes": 53,
+        "kept_when_acquired": 1665,
+        "late_slots": 2444,
+        "late_tracks": 798,
+        "on_cpu": 3015,
+        "post_exit_false": 320,
+        "rejected_columns": 0,
+        "still_on_time": 1627,
+        "stops": 40,
+        "unbroken": 7
+      },
+      "coverage": 0.375,
+      "cpu_deadline_coverage": 0.375,
+      "cpu_p95_ms": 1.293,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 2196,
+      "false_fraction": 0.19399293286219083,
+      "localizations": 3015,
+      "longest_false_s": 7.56,
+      "max_break_s": 4.16,
+      "median_error_m": 0.08231967930175663,
+      "median_false_duration_s": 0.76,
+      "median_loop_overhead_s": 0.452633,
+      "median_max_break_s": 2.12,
+      "median_radius_m": 0.07332555,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.42356196375428434,
+      "p95_ms": 117.66945769999995,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 10,
+          "median_s": 0.56,
+          "p90_s": 0.8120000000000002,
+          "resolved": 30
+        },
+        "exit": {
+          "censored": 32,
+          "median_s": 0.08,
+          "p90_s": 0.24,
+          "resolved": 8
+        },
+        "return": {
+          "censored": 18,
+          "median_s": 0.78,
+          "p90_s": 0.9560000000000001,
+          "resolved": 22
+        }
+      },
+      "retained": 1870,
+      "retention": 0.4495192307692308,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.34328358208955223,
+          0.40671641791044777
+        ],
+        "false": [
+          0.17579505300353357,
+          0.21219081272084805
+        ],
+        "retention": [
+          0.396875,
+          0.49615384615384617
+        ],
+        "timely": [
+          0.30845771144278605,
+          0.35186567164179106
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 3164,
+          "insufficient": 5795,
+          "lost": 165,
+          "tracking": 2196
+        },
+        "present": {
+          "insufficient": 3306,
+          "lost": 272,
+          "tracking": 4462
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.39110576923076923,
+      "timely": 2621,
+      "timely_coverage": 0.3259950248756219,
+      "timely_per_thousand_acquired": 112.97413793103448,
+      "tracks": 6658,
+      "within_radius": 0.4704168534289556
+    },
+    "particle": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1936,
+          "empty": 2830,
+          "false": 332,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1699
+        },
+        "12": {
+          "correct": 1896,
+          "empty": 2830,
+          "false": 287,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1770
+        },
+        "13": {
+          "correct": 1932,
+          "empty": 2830,
+          "false": 287,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1039,
+          "timely": 1623
+        },
+        "14": {
+          "correct": 1966,
+          "empty": 2830,
+          "false": 285,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1533
+        }
+      },
+      "conditional_retention": 0.9995192307692308,
+      "counts": {
+        "arrived": 40,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 8,
+        "end_supported": 40,
+        "false_empty_control_slots": 1019,
+        "false_episodes": 272,
+        "kept_when_acquired": 4158,
+        "late_slots": 2785,
+        "late_tracks": 1344,
+        "on_cpu": 7730,
+        "post_exit_false": 172,
+        "rejected_columns": 0,
+        "still_on_time": 3580,
+        "stops": 40,
+        "unbroken": 38
+      },
+      "coverage": 0.9614427860696517,
+      "cpu_deadline_coverage": 0.9614427860696517,
+      "cpu_p95_ms": 1.522,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 1191,
+      "false_fraction": 0.10521201413427562,
+      "localizations": 7730,
+      "longest_false_s": 0.92,
+      "max_break_s": 0.04,
+      "median_error_m": 0.03072505628504792,
+      "median_false_duration_s": 0.12,
+      "median_loop_overhead_s": 0.379756,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.0771226,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.07621185768761495,
+      "p95_ms": 131.87135979999994,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.0,
+          "p90_s": 0.04,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 3,
+          "median_s": 0.04,
+          "p90_s": 0.32,
+          "resolved": 37
+        }
+      },
+      "retained": 4158,
+      "retention": 0.9995192307692308,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.9482587064676616,
+          0.9738805970149254
+        ],
+        "false": [
+          0.10088339222614841,
+          0.11333922261484099
+        ],
+        "retention": [
+          0.9990384615384615,
+          1.0
+        ],
+        "timely": [
+          0.7833333333333333,
+          0.8629353233830845
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7935,
+          "insufficient": 1733,
+          "lost": 461,
+          "tracking": 1191
+        },
+        "present": {
+          "insufficient": 53,
+          "lost": 39,
+          "tracking": 7948
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.8605769230769231,
+      "timely": 6625,
+      "timely_coverage": 0.8240049751243781,
+      "timely_per_thousand_acquired": 285.5603448275862,
+      "tracks": 9139,
+      "within_radius": 0.9051333668847509
+    },
+    "particle-check": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 1924,
+          "empty": 2830,
+          "false": 17,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1036,
+          "timely": 1339
+        },
+        "12": {
+          "correct": 1865,
+          "empty": 2830,
+          "false": 25,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1029,
+          "timely": 1423
+        },
+        "13": {
+          "correct": 1932,
+          "empty": 2830,
+          "false": 21,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1469
+        },
+        "14": {
+          "correct": 1967,
+          "empty": 2830,
+          "false": 21,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 1040,
+          "timely": 1433
+        }
+      },
+      "conditional_retention": 0.9963942307692307,
+      "counts": {
+        "arrived": 40,
+        "early_false": 1,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 33,
+        "end_supported": 40,
+        "false_empty_control_slots": 74,
+        "false_episodes": 84,
+        "kept_when_acquired": 4145,
+        "late_slots": 4619,
+        "late_tracks": 2110,
+        "on_cpu": 7688,
+        "post_exit_false": 9,
+        "rejected_columns": 1711,
+        "still_on_time": 3071,
+        "stops": 40,
+        "unbroken": 33
+      },
+      "coverage": 0.9562189054726368,
+      "cpu_deadline_coverage": 0.9562189054726368,
+      "cpu_p95_ms": 2.0640499999999995,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 84,
+      "false_fraction": 0.007420494699646643,
+      "localizations": 7688,
+      "longest_false_s": 0.04,
+      "max_break_s": 0.04,
+      "median_error_m": 0.030581959276157863,
+      "median_false_duration_s": 0.04,
+      "median_loop_overhead_s": 0.9139322510089345,
+      "median_max_break_s": 0.0,
+      "median_radius_m": 0.07710935,
+      "meets_all_limits": false,
+      "meets_spatial_limits": true,
+      "p90_error_m": 0.07520855991258103,
+      "p95_ms": 352.61150865,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 0,
+          "median_s": 0.0,
+          "p90_s": 0.04,
+          "resolved": 40
+        },
+        "exit": {
+          "censored": 8,
+          "median_s": 0.08,
+          "p90_s": 0.2,
+          "resolved": 32
+        },
+        "return": {
+          "censored": 3,
+          "median_s": 0.04,
+          "p90_s": 0.32,
+          "resolved": 37
+        }
+      },
+      "retained": 4145,
+      "retention": 0.9963942307692307,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.9361940298507463,
+          0.9732587064676617
+        ],
+        "false": [
+          0.0063604240282685515,
+          0.008480565371024734
+        ],
+        "retention": [
+          0.9920673076923077,
+          1.0
+        ],
+        "timely": [
+          0.677860696517413,
+          0.7251243781094527
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "absent": 7935,
+          "insufficient": 3076,
+          "lost": 225,
+          "tracking": 84
+        },
+        "present": {
+          "insufficient": 151,
+          "lost": 3,
+          "tracking": 7886
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.7382211538461538,
+      "timely": 5664,
+      "timely_coverage": 0.7044776119402985,
+      "timely_per_thousand_acquired": 244.13793103448276,
+      "tracks": 7970,
+      "within_radius": 0.9078113111843774
+    },
+    "upstream": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 765,
+          "empty": 2830,
+          "false": 2830,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 531,
+          "timely": 19
+        },
+        "12": {
+          "correct": 684,
+          "empty": 2830,
+          "false": 2830,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 490,
+          "timely": 5
+        },
+        "13": {
+          "correct": 709,
+          "empty": 2830,
+          "false": 2830,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 499,
+          "timely": 10
+        },
+        "14": {
+          "correct": 918,
+          "empty": 2830,
+          "false": 2830,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 596,
+          "timely": 19
+        }
+      },
+      "conditional_retention": 0.6784188034188035,
+      "counts": {
+        "arrived": 27,
+        "early_false": 480,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 40,
+        "end_supported": 14,
+        "false_empty_control_slots": 9680,
+        "false_episodes": 120,
+        "kept_when_acquired": 1905,
+        "late_slots": 18997,
+        "late_tracks": 18997,
+        "on_cpu": 3071,
+        "post_exit_false": 1160,
+        "rejected_columns": 0,
+        "still_on_time": 34,
+        "stops": 40,
+        "unbroken": 9
+      },
+      "coverage": 0.3825870646766169,
+      "cpu_deadline_coverage": 0.3819651741293532,
+      "cpu_p95_ms": 33.113099999999996,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 11320,
+      "false_fraction": 1.0,
+      "localizations": 3076,
+      "longest_false_s": 9.68,
+      "max_break_s": 4.16,
+      "median_error_m": 0.4369625382195632,
+      "median_false_duration_s": 1.16,
+      "median_loop_overhead_s": 0.3829135,
+      "median_max_break_s": 2.62,
+      "median_radius_m": 0.29938365,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": 0.9091261580322946,
+      "p95_ms": 2745.1298600999985,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 11,
+          "median_s": 0.44,
+          "p90_s": 0.768,
+          "resolved": 29
+        },
+        "exit": {
+          "censored": 40,
+          "median_s": null,
+          "p90_s": null,
+          "resolved": 0
+        },
+        "return": {
+          "censored": 26,
+          "median_s": 1.1800000000000002,
+          "p90_s": 1.8000000000000003,
+          "resolved": 14
+        }
+      },
+      "retained": 2116,
+      "retention": 0.5086538461538461,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.3465174129353234,
+          0.4307213930348259
+        ],
+        "false": [
+          1.0,
+          1.0
+        ],
+        "retention": [
+          0.4754807692307692,
+          0.5497596153846154
+        ],
+        "timely": [
+          0.0037313432835820895,
+          0.00945273631840796
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "tracking": 11320
+        },
+        "present": {
+          "tracking": 8040
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.008173076923076924,
+      "timely": 53,
+      "timely_coverage": 0.006592039800995025,
+      "timely_per_thousand_acquired": 2.2844827586206895,
+      "tracks": 19360,
+      "within_radius": 0.49129353233830847
+    },
+    "upstream-reject": {
+      "acquisition_slots": 23200,
+      "by_room": {
+        "11": {
+          "correct": 0,
+          "empty": 2830,
+          "false": 0,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 0,
+          "timely": 0
+        },
+        "12": {
+          "correct": 0,
+          "empty": 2830,
+          "false": 0,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 0,
+          "timely": 0
+        },
+        "13": {
+          "correct": 0,
+          "empty": 2830,
+          "false": 0,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 0,
+          "timely": 0
+        },
+        "14": {
+          "correct": 0,
+          "empty": 2830,
+          "false": 0,
+          "present": 2010,
+          "still": 1040,
+          "still_hits": 0,
+          "timely": 0
+        }
+      },
+      "conditional_retention": null,
+      "counts": {
+        "arrived": 0,
+        "early_false": 0,
+        "empty_takes": 40,
+        "empty_takes_with_emission": 0,
+        "false_empty_control_slots": 0,
+        "false_episodes": 0,
+        "late_slots": 18997,
+        "late_tracks": 0,
+        "on_cpu": 0,
+        "post_exit_false": 0,
+        "rejected_columns": 0,
+        "still_on_time": 0,
+        "stops": 40
+      },
+      "coverage": 0.0,
+      "cpu_deadline_coverage": 0.0,
+      "cpu_p95_ms": 33.113099999999996,
+      "empty": 11320,
+      "empty_reference_frames": 1920,
+      "false": 0,
+      "false_fraction": 0.0,
+      "localizations": 0,
+      "longest_false_s": 0,
+      "max_break_s": 4.16,
+      "median_error_m": null,
+      "median_false_duration_s": null,
+      "median_loop_overhead_s": 0.3829135,
+      "median_max_break_s": 4.16,
+      "median_radius_m": null,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "p90_error_m": null,
+      "p95_ms": 2745.1298600999985,
+      "present": 8040,
+      "reference_seconds": 153.6,
+      "response": {
+        "entry": {
+          "censored": 40,
+          "median_s": null,
+          "p90_s": null,
+          "resolved": 0
+        },
+        "exit": {
+          "censored": 40,
+          "median_s": null,
+          "p90_s": null,
+          "resolved": 0
+        },
+        "return": {
+          "censored": 40,
+          "median_s": null,
+          "p90_s": null,
+          "resolved": 0
+        }
+      },
+      "retained": 0,
+      "retention": 0.0,
+      "room_bootstrap_95": {
+        "coverage": [
+          0.0,
+          0.0
+        ],
+        "false": [
+          0.0,
+          0.0
+        ],
+        "retention": [
+          0.0,
+          0.0
+        ],
+        "timely": [
+          0.0,
+          0.0
+        ]
+      },
+      "scene_slots": 19360,
+      "states": {
+        "empty": {
+          "insufficient": 11320
+        },
+        "present": {
+          "insufficient": 8040
+        }
+      },
+      "stationary": 4160,
+      "stationary_timely_coverage": 0.0,
+      "timely": 0,
+      "timely_coverage": 0.0,
+      "timely_per_thousand_acquired": 0.0,
+      "tracks": 0,
+      "within_radius": null
+    }
+  },
+  "provenance": "simulation only"
+}
