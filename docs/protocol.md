@@ -106,3 +106,22 @@ Use `python -m experiments.endurance_report` to check [all 54 traces](../results
 These are localized stationary slots under the combined background changes. In the default readout every empty take had at least one false position and each individual false run lasted at most two frames. None of the six holds was uninterrupted even at full strength. The result supports checking both event-level and slot-level risks.
 
 For the identical-input controls, the default emitted 127 times in 1,380 static-onset slots and 852 times in all 852 slots after the matched replacement. If the original target stays, those 852 reports are accurate. If it leaves and its return is reproduced exactly by new clutter, all 852 are false. The labels are different while the input digests and state traces match.
+
+## Separate implementation timing check
+
+On the loaded evaluation machine, the default Python estimator spent far less process time than elapsed time per decision. This motivated a second timing run. This study reuses the 80 main recordings, with no new statistical test set. Its purpose is to check implementation equivalence and execution cost. It cannot add independent observations or change the original timings.
+
+We selected two deterministic projected-grid filters, the motion witness with column confirmation and the grid with column confirmation alone. Both passed the spatial limits in the main simulation. These are the two confirmed readouts sharing a deterministic transition and the same proposal cutoff. Preserve the frozen support cutoffs of 2 and 2.5. Run the same 625 candidates with one native CPU thread and alternate which readout executes first across cases and backgrounds. Process one slot per call. There is no batch of future observations.
+
+The [C++17 implementation](../experiments/fast/grid.cpp) reuses the Python calibration and template construction. It removes temporary arrays for already typed signed inputs, accumulates inner products across 16 lanes, skips radius computation when the proposal cannot pass and sorts only neighbors within the 18 cm radius limit. The latter gives the same accepted quantile when at least 90% of the mass lies within that distance. It must still reject an unsupported proposal. The readout accepts only the intact fixed-rate simulation design. Use the original instrument for arbitrary recordings, gaps, sensor movement, real acquisition and fault recovery.
+
+Report all slot states, emitted coordinate and radius differences, changes to the 15 cm hit criterion, pooled and per-take timing, and missed deadlines. Require identical state and hit classifications and maximum coordinate and radius discrepancies within 0.1 mm before interpreting the timing run as an equivalent readout. Keep all differences in the report. The timing interval includes the Python input checks, foreign function boundary and creation of the returned numerical row. Compilation, reference fit, pretty-printing, acquisition and display are outside it. Record setup cost separately. Compare projected-grid timing within this run. Host scheduling and the change in implementation prevent attributing a timing difference across runs to the estimator alone.
+
+Use a C++17 compiler on macOS (Clang) or Linux (c++). Run from the checkout with the single-thread settings above. The code compiles into a fresh directory inside the chosen output folder. No prebuilt native library is distributed.
+
+```sh
+python -m experiments.fast.run
+python -m experiments.fast.report --trials work/fast --out work/recomputed
+```
+
+By default the comparison reads the original Python traces under `results/`. To use your own complete checked grid runs, append `--references work/trials`. Rerun with a fresh output folder and record the compiler, CPU, concurrent load and wall time. Running `python -m experiments.fast.report` checks the stored cross-implementation comparison without compiling anything.

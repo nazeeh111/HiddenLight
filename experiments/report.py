@@ -24,6 +24,16 @@ ALL = (*METHODS, *CHECKED, "upstream", "cnn")
 BASE = ROOT / "results"
 
 
+def benchmark_hash(rec):
+    h = hashlib.sha256(canonical(rec.header()))
+    for f in rec.frames:
+        h.update(canonical([f.seq, f.t_ns, f.phase, f.issue]))
+        for a in (f.hist, f.distance_mm, f.ambient):
+            if a is not None:
+                h.update(a.astype("<i4", copy=False).tobytes())
+    return h.hexdigest()
+
+
 def pack(items):
     return gzip.compress(b"".join(canonical(x) + b"\n" for x in items), compresslevel=6, mtime=0)
 
