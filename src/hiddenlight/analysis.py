@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from .consensus import Tracker
+from .predictive import BOUNDARY, PredictiveTracker
 from .recording import Frame, Geometry, Recording, Settings, canonical
 from .tracker import Observation
 
@@ -148,9 +149,14 @@ def analyze(
     geometry=None,
 ):
     recording.require(settings or recording.settings, geometry)
-    tracker = Tracker(
-        recording.settings, recording.geometry, method=method, threshold=threshold, seed=seed
-    )
+    if method == "predictive":
+        tracker = PredictiveTracker(
+            recording.settings, recording.geometry, threshold=threshold, seed=seed
+        )
+    else:
+        tracker = Tracker(
+            recording.settings, recording.geometry, method=method, threshold=threshold, seed=seed
+        )
     decisions = tuple(tracker.update(f) for f in recording.frames)
     if recording.frames[-1].phase == "empty":
         tracker.finish_calibration()
@@ -164,6 +170,7 @@ def analyze(
             seed=seed,
             threshold=tracker.threshold,
             support=tracker.support,
+            **({"boundary": BOUNDARY} if method == "predictive" else {}),
             mode="causal",
             version="0.1.0",
         ),

@@ -64,3 +64,7 @@ hiddenlight challenge twin
 Use **Second view** in the app to compare the independently generated return maps. All four examples start with identical simulated histogram evidence. The twin uses precisely the same second recording as the target. A small rank p-value rejects only the modeled sensor-fixed and plain-empty family. It is neither a probability that the object exists nor a guarantee against other clutter.
 
 From the checkout, `hiddenlight challenge --first src/hiddenlight/examples/registered/first.hlz` plans the displacement. Append `--second src/hiddenlight/examples/registered/target.hlz` to test the new observation. The [registered protocol](second-view.md) rejects a reused first exposure, timing changes and mismatched geometry. The simulation-specific test will not run on a hardware capture.
+
+## Optional sequential confirmation
+
+Use `hiddenlight replay stop --method predictive --frames` or `analyze(rec, method="predictive")`. For direct streaming, construct `PredictiveTracker(rec.settings, rec.geometry)` from `hiddenlight`. This experimental readout keeps the original proposals. It may withhold positions while a point selected from previous frames accumulates support. The export includes the probe coordinates, minimum support and accumulated score. See the [tested assumptions](protocol.md#longer-replication-with-a-predictable-location). The app still uses the default consensus rule.

@@ -1,0 +1,30 @@
+{
+  "boundary": 13.815510557964274,
+  "counts": {
+    "consensus": {
+      "empty": 3222,
+      "false": 23,
+      "localized": 3770,
+      "present": 6538
+    },
+    "predictive": {
+      "empty": 3222,
+      "false": 0,
+      "localized": 3469,
+      "present": 6538
+    }
+  },
+  "inputs": [
+    "99ad9f34900250a598493e5958283dbee210b0b20d8c3e97f444fba9d3449fc8",
+    "c6b5c5eb09bdc5e63375a413e1c98fdb37488add69b42bd2577961845cef4705",
+    "7572e7a496d08aa4b393c96a1182e4f5b6e428d47bdd94d581545a8b8aa08b25",
+    "ff15f3e2e4e4f4850d3a8c974d9e14f0bb2cbabb824264d3c10fea470e5df971",
+    "c6d767ae5cc543e4708864e8df0fd1e480257bc45615cdc572c413faf492e513",
+    "d454bcccc4e8d69c483655c87acdb26722b0477f95efa9a63118243bac723945",
+    "09e5a9323951f2babeaef5bbe10c9b51408c7d22d830c805c798d123a52ab877",
+    "d55a4cf3d624516b5a604c0d90152c32556b07e8fa5379ad909435df414132ac"
+  ],
+  "parameters": "Analytic design. No fitted thresholds.",
+  "protocol": "8fb57ad09b1d88b111ceb33b085e9fe65b9b3a1e6efd1e3bd530a24b9d23e81a",
+  "stage": "frozen"
+}

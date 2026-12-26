@@ -62,10 +62,48 @@ def collect(folder):
     return rows
 
 
+def policy_check(r, method, policies):
+    gates, extra, net = policies
+    if method in CHECKED:
+        if (
+            r["code"] != extra["code"]
+            or r["threshold"] != extra["proposal_threshold"]
+            or r["support"] != extra["support"][method]
+            or len(r["minima"]) != 242
+        ):
+            raise ValueError("mismatched column checks")
+        for row, support in zip(r["frames"], r["minima"], strict=True):
+            if support is None:
+                if row[1] == "tracking" or row[2] == "column":
+                    raise ValueError("missing confirmation score")
+            elif not np.isfinite(support) or (support >= r["support"]) != (row[1] == "tracking"):
+                raise ValueError("position and confirmation threshold disagree")
+    elif method == "cnn":
+        if (
+            r["weights"] != net["weights_sha256"]
+            or r["threshold"] != net["threshold"]
+            or any((row[1] == "tracking") != (row[6] >= net["threshold"]) for row in r["frames"])
+        ):
+            raise ValueError("neural readout differs from frozen rule")
+    elif r["threshold"] != (None if method == "upstream" else gates["thresholds"][method]):
+        raise ValueError("unexpected test-time threshold")
+
+
 def validate(rows):
     from dataclasses import asdict
 
     gates = frozen()
+    extra = json.loads(RULE.read_bytes())
+    net = json.loads((BASE / "temporal.json").read_bytes())
+    if (
+        extra["code"] != code_id()
+        or extra["protocol"] != gates["protocol"]
+        or net["protocol"] != gates["protocol"]
+        or net["weights_sha256"] != hashlib.sha256((BASE / "temporal.npz").read_bytes()).hexdigest()
+        or net["architecture_sha256"]
+        != hashlib.sha256(Path(__file__).with_name("conv.py").read_bytes()).hexdigest()
+    ):
+        raise ValueError("frozen procedure or weights changed")
     if len(rows) != len(ALL) * len(list(trials("test"))):
         raise ValueError("need a complete matched evaluation")
     keys = set()
@@ -86,9 +124,14 @@ def validate(rows):
                 or r["empty_refs"] != 24
             ):
                 raise ValueError(f"unmatched trial {trial.key}, {m}")
+            policy_check(r, m, (gates, extra, net))
             for i, (x, y) in enumerate(zip(r["frames"], r["truth"], strict=True), start=48):
                 if i != x[0] or i != y[0] or x[8] < 0 or x[9] < 0 or type(y[1]) is not bool:
                     raise ValueError("invalid sequence or timing")
+                if x[1] != "tracking" and any(v is not None for v in x[3:6]):
+                    raise ValueError("position supplied during abstention")
+                if not all(np.isfinite(v) for v in x[3:] if v is not None):
+                    raise ValueError("nonfinite decision or latency")
                 if (x[1] == "tracking") != (
                     x[3] is not None and x[4] is not None and x[5] is not None
                 ):

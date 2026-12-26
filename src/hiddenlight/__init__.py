@@ -6,6 +6,7 @@ from .consensus import Tracker, replay
 from .guided import Instrument
 from .offline import reconstruct
 from .parallax import confirm, contrast, plan
+from .predictive import PredictiveTracker
 from .recording import Frame, Geometry, Recording, Settings, demo, load, loads
 from .reference import evaluate_reference, read_csv
 from .sensor import capture, ports, probe
@@ -27,6 +28,7 @@ __all__ = [
     "Run",
     "Settings",
     "Tracker",
+    "PredictiveTracker",
     "analyze",
     "calibrate",
     "capture",

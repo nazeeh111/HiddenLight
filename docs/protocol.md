@@ -68,3 +68,20 @@ The preselected readouts are consensus, the column-checked Bernoulli particle fi
 Run `python -m experiments.intervals` for the original projected mean on frames 124–172 (inclusive). The 49-frame interval is fixed by the experimental schedule before calling the estimator. It uses future samples. Compare [the recorded outcomes](../results/intervals.json) separately from the online decisions. All eight localized-interference empty trials yielded false peaks. We retained these failures.
 
 That observation motivated a second estimator which repeats the projection and variance normalization on every grid point after omitting each of the four sensor columns. The score at each point is the minimum of the four contrasts. Only then is the strongest point selected. Both methods use the same interval, finite-reference scaling and threshold of 6. The original projected method remains available with `--estimator projected`. The follow-up uses fresh rooms and objects 61–68, five nuisance conditions and the two scene types per block, yielding 40 positive and 40 negative trials. The original 80 trials are excluded from the follow-up. Run `python -m experiments.validation`.
+
+## Longer replication with a predictable location
+
+An empty 60-second stress control produced false reports. This led to a separate test of a stricter rule. A previous estimate must predict the next frame. The original pilot, trials, thresholds and reported errors stay in place.
+
+Use the previous spatial mode if the previous existence weight reached 0.5. Before the new observation, this fixes the point for a second column test. Divide the weakest column-deletion support at that point by 1.5, multiply by two and subtract two. Cap this increment at six. Accumulate from zero, clipping to the interval from zero to `log(10000 / 0.01) + 4`. Reset on a missing probe, timing fault, invalid reference, low current weight or mode jump above 12 cm. Publish only if the original consensus rule also publishes, the score reaches `log(10000 / 0.01)`, and the current estimate lies within 12 cm of the probe. No aspect of the new readout changes the proposals.
+
+Under a conditional exponential moment bound on a clean column test in every empty frame, multiplying the corresponding exponential increments from any fixed start gives a nonnegative supermartingale. Maximizing over at most 10,000 start times motivates the boundary. The assumption is unverified for both physical devices and simulations with a reused noisy reference. The score is not an occupancy probability, and the argument cannot protect against removal of an object after a genuine entry.
+
+Use two pilot blocks 71 and 72 as implementation checks. The parameters were fixed analytically before running them. Freeze the code and pilot counts before opening the new data. The 24 new room and object pairs 81–104 each have an empty long run, holds at 65% and 100% of the nominal return and the short step-change entry, stop, exit and return sequence. For long cases reuse the 60-second protocol with fresh draws. Alternate execution order of the two estimators. Use identical inputs, one native CPU thread and the main error, false-position and latency limits. Estimate paired differences by resampling 24 complete room and object blocks with replacement 5,000 times (seed 8231). Count both empty slot errors and the fraction of pure empty takes containing any emission. All trials including the follow-up use the fixed 25 Hz sample clock.
+
+```sh
+python -m experiments.predictive pilot
+diff -u results/predictive-pilot.json work/predictive/pilot.json
+python -m experiments.predictive test
+python -m experiments.predictive_report --trials work/predictive --out work/recomputed
+```

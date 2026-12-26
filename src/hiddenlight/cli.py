@@ -81,7 +81,7 @@ def parser():
         a = sub.add_parser(cmd, help=help_text)
         a.add_argument("source", help="file.hlz or stop, empty, faults, ambiguous")
         if cmd in ("export", "replay", "assess"):
-            a.add_argument("--method", choices=METHODS, default="consensus")
+            a.add_argument("--method", choices=(*METHODS, "predictive"), default="consensus")
             a.add_argument("--require-profile", type=Path)
         if cmd == "replay":
             a.add_argument("--frames", action="store_true", help="one JSON decision per line")
