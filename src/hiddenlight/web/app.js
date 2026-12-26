@@ -135,12 +135,53 @@ function showVisits(){
 
 let evidence=offlineData?.studies,showCounts=false;
 const digits=n=>n.toLocaleString("en-US");
+const comparisonNames=["Motion + columns","Sequential confirmation"];
+const sum=values=>values.reduce((s,x)=>s+x,0);
+function showMinute(study){
+  if(!$("room").children.length){
+    study.pairs.forEach((v,i)=>$("room").add(new Option("Block "+v.block,String(i))));
+    $("room").value="0";$("strength").value="hold-100";
+  }
+  const level=$("strength").value,goal=Number($("goal").value);
+  const sec=Number($("second").value)-1,pair=study.pairs[Number($("room").value)];
+  $("goalValue").textContent=goal+"%";
+  $("restoreGoal").disabled=goal===90;
+  $("secondValue").textContent=String(sec+1);
+  $("minuteRows").replaceChildren();
+  const joints=[],readings=[],totals=[];
+  for(const [j,control] of study.controls.entries()){
+    const n=study.pairs.map(v=>sum(v[level][j].hits));
+    const joint=n.filter((k,i)=>k>=goal*15&&study.pairs[i].empty[j].total===0).length;
+    const whole=n.filter(k=>k===1500).length;
+    joints.push(joint);
+    const tr=make("tr",""),head=make("th",comparisonNames[j]);
+    head.setAttribute("scope","row");tr.append(head);
+    for(const [k,total] of [[sum(n),45000],[whole,30],[joint,30],[control.affected,control.n]]){
+      const label=digits(k)+" / "+digits(total);
+      const el=make("td",showCounts?label:(100*k/total).toFixed(1)+"%");
+      el.title=label;tr.append(el);
+    }
+    tr.append(make("td",(100*control.upper).toFixed(3)+"%"));
+    $("minuteRows").append(tr);
+    const v=pair[level][j];
+    readings.push((j?"Sequential":"Motion")+" · "+v.hits[sec]+" hits, "+v.far[sec]+" far, "+pair.empty[j].seconds[sec]+" false");
+    totals.push((j?"Sequential":"Motion")+" · "+digits(sum(v.hits))+" / 1,500 held, "+pair.empty[j].total+" false in the full control");
+  }
+  $("pairFinding").textContent="Both passed in "+joints[0]+" of 30 pairs with the motion rule and "+joints[1]+" with sequential confirmation.";
+  $("secondCounts").textContent=readings.join("   /   ");
+  $("pairExplanation").textContent=totals.join("   /   ");
+  minutePlot(pair,level,sec);
+}
+
 function showStudy(){
   if(!evidence)return;
   const item=evidence.studies[Number($("study").value)];
   $("rates").setAttribute("aria-pressed",String(!showCounts));
   $("counts").setAttribute("aria-pressed",String(showCounts));
   $("studyScope").textContent=item.scope;
+  $("minute").hidden=!item.pairs;
+  $("studyTable").hidden=!!item.pairs;
+  if(item.pairs){showMinute(item);return;}
   $("studyFinding").textContent=item.description;
   $("studyJump").hidden=Number($("study").value)!==0;
   const body=$("studyRows");
@@ -285,6 +326,11 @@ function explain(f,indexed){
 }
 function render(){
   if(!data)return;
+  if(view==="studies"&&evidence&&$("study").children.length){
+    const item=evidence.studies[Number($("study").value)];
+    if(item.pairs)showMinute(item);
+    return;
+  }
   if(view==="challenge"){showVisits();return;}
   if(view==="offline"){offlinePlot(off);return;}
   if(view!=="replay")return;
@@ -511,6 +557,14 @@ async function init(){
   all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
   $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
   $("study").onchange=showStudy;
+  $("strength").onchange=$("room").onchange=showStudy;
+  $("second").oninput=$("goal").oninput=showStudy;
+  $("restoreGoal").onclick=()=>{$("goal").value="90";showStudy();};
+  $("minutePlot").onclick=e=>{
+    const w=$("minutePlot").clientWidth,left=w<560?76:135;
+    $("second").value=String(Math.max(1,Math.min(60,1+Math.floor(60*(e.offsetX-left)/(w-left-14)))));
+    showStudy();
+  };
   $("rates").onclick=()=>{showCounts=false;showStudy();};
   $("counts").onclick=()=>{showCounts=true;showStudy();};
   $("studyJump").onclick=guard(async()=>{await openRecording("post-exit");setView("replay");seek(218);});

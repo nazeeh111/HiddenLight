@@ -240,3 +240,15 @@ dialog #close{font-size:22px}
 @media(max-width:640px){nav button{min-width:0;font-size:11px}.study-controls{gap:8px}.comparison th:first-child{white-space:normal;min-width:112px;width:112px}.study-scroll{padding-bottom:5px}}
 @media(max-width:365px){nav span{font-size:10px}nav button[data-view=challenge] span{white-space:normal;line-height:1.1}}
 @media(min-width:641px) and (max-height:425px){nav{overflow-y:auto}nav .logo{margin:12px auto}nav button{flex:none}}
+
+.minute-controls,.minute-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.minute-controls{gap:10px 24px;color:#cfd3da;padding:10px 0;font-size:13px}
+.minute-controls strong{min-width:34px;color:var(--ink)}
+#minute input[type=range]{width:150px;min-height:30px;accent-color:var(--blue);cursor:pointer}
+#minutePlot{width:100%;height:230px;display:block;cursor:crosshair}
+#minute .comparison td:last-child{text-align:right;color:var(--ink);font-size:14px;min-width:108px}
+#minute .panel{margin-top:14px;padding:14px 20px 18px}
+#minute .panel p{font-size:13px;color:var(--muted);margin-top:7px}
+#minute .panel #pairExplanation{color:var(--ink)}
+#minute .panel-head{flex-wrap:wrap;gap:6px}
+@media(max-width:640px){#minute .panel{padding:12px}#minute input[type=range]{width:116px}.minute-controls{gap:5px 14px}}

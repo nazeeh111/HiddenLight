@@ -263,8 +263,17 @@ def test_study_tables_are_read_only_and_never_score_an_upload():
     ws = Workspace()
     status, before = client(ws, "/api/studies")
     assert status == 200 and before == studies() and before["source"] == "simulation"
-    assert len(before["studies"]) == 7
-    short, long, fast, panels, models, moved, refreshed = before["studies"]
+    assert len(before["studies"]) == 8
+    short, long, fast, panels, models, moved, refreshed, whole = before["studies"]
+    assert [c["affected"] for c in whole["controls"]] == [283, 0]
+    assert len(whole["pairs"]) == 30
+    for k, count in (("hold-100", 18), ("hold-65", 3)):
+        assert (
+            sum(
+                sum(p[k][1]["hits"]) >= 1350 and p["empty"][1]["total"] == 0 for p in whole["pairs"]
+            )
+            == count
+        )
     for group in (moved, refreshed):
         assert {r["empty"] for r in group["rows"]} == {7424}
         assert {r["stationary"] for r in group["rows"]} == {4864}

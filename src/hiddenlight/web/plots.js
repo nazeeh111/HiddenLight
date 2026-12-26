@@ -197,3 +197,29 @@ function visitPlot(id,image,bins){
   }
   for(let i=0;i<bins.length;i+=4)label(bins[i],28+cells*(i+.5),h-9,muted,"center");
 }
+
+function minutePlot(pair,level,selected){
+  const {w,line,rect,label}=panel("minutePlot"),left=w<560?76:135;
+  const step=(w-left-14)/60,bw=Math.max(1,step-1);
+  const bars=["Motion","Empty","Sequential","Empty"];
+  for(let j=0;j<4;j++){
+    const m=Math.floor(j/2),y=11+45*j+(j>1?10:0),row=pair[level][m];
+    label(bars[j],left-9,y+18,j%2?muted:ink,"right");
+    for(let i=0;i<60;i++){
+      const x=left+i*step;
+      rect(x,y,bw,35,"#25282e");
+      if(j%2){
+        const n=pair.empty[m].seconds[i];
+        if(n)rect(x,y+35-1.4*n,bw,1.4*n,"#f18b99");
+      }else{
+        const hits=1.4*row.hits[i],far=1.4*row.far[i];
+        if(hits)rect(x,y+35-hits,bw,hits,blue);
+        if(far)rect(x,y+35-hits-far,bw,far,"#e5b75e");
+      }
+    }
+  }
+  for(let j=0;j<=60;j+=w<480?15:10)label(j+" s",left+step*j,215,muted,j===60?"right":j?"center":"left");
+  const x=left+selected*step;
+  for(const pos of [x-.5,x+bw+.5])line(pos,8,pos,194,ink,1.5);
+  rect(x-1,5,bw+2,3,ink);
+}

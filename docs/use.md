@@ -88,3 +88,10 @@ Choose **Inspect a false position** from the short-stop study to reopen the sele
 Expand **Why this decision?** below the timeline. It shows the current model weight, weakest leave-one-column-out check and active reference epoch when available. The weight is an internal score. A large value cannot prove the identity of a reflector. A missing score means the input did not reach that check.
 
 In the stop example, frame 61 has a candidate without an established entry. Frame 150 passes all four column checks. In the fault recording, compare frames 108 (gap), 137 (clip), 181 (invalid calibration) and 274 (new epoch). **Test a simulated alternative** opens a separate, pre-recorded two-visit example. It never reinterprets the selected data as another acquisition.
+
+
+## Long stops and empty alarms
+
+Choose **Results → One-minute pairs**. Compare target strength at 100% and 65%. A success requires both a sufficient fraction of the stopped frames within 15 cm and no position anywhere in the matched empty control. The published criterion is 90%. Change the slider to see how often a stronger or weaker requirement holds. The slider only counts existing outputs. **Reset to 90%** restores the reported criterion.
+
+Choose a block, then select a second on the plot or move the time slider with the arrow keys. The two upper rows show the motion and column rule on the occupied take and its matched empty recording. The two lower rows apply sequential confirmation to exactly the same samples. Each bar covers 25 frames. The readout gives the counts of hits, inaccurate locations and empty-scene positions for that second. The summary uses all 1,546 frames of each empty control. Comparisons with occupied takes use blocks 301–330. The alarm count and upper risk use all 300 controls. This section displays aggregated decisions from the [long simulation](episodes.md). Inspect the original timing histograms for a shorter demonstration in Replay.

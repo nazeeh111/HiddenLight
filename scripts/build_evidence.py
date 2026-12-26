@@ -7,7 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from experiments.report import unpack
 from hiddenlight.recording import canonical
+from scripts import hold_view
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/hiddenlight/examples/studies.json"
@@ -181,6 +183,9 @@ def evidence(*, complete=True):
                 ),
             ]
         )
+        archive = ROOT / "results/episodes.jsonl.gz"
+        files[archive.name] = hashlib.sha256(archive.read_bytes()).hexdigest()
+        groups.append(hold_view.build(unpack(archive), read("episodes")))
     return dict(source="simulation", studies=groups, reports=files)
 
 

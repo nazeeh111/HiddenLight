@@ -160,6 +160,36 @@
     <div class="tabs"><button id="rates" aria-pressed="true">Percentages</button><button id="counts" aria-pressed="false">Counts</button></div>
   </div>
   <p id="studyScope"></p>
+  <section id="minute" hidden>
+    <div class="minute-controls">
+      <label>Target strength <select id="strength"><option value="hold-100">100%</option><option value="hold-65">65%</option></select></label>
+      <label>Minimum localized <input type="range" id="goal" min="50" max="100" step="1" value="90"><strong id="goalValue"></strong></label>
+      <button class="outline" id="restoreGoal">Reset to 90%</button>
+    </div>
+    <div class="study-scroll" role="region" tabindex="0" aria-label="One-minute paired results">
+     <table class="comparison">
+      <thead><tr><th scope="col">Readout</th><th scope="col">Held frames</th><th scope="col">Unbroken</th>
+       <th scope="col">Both passed</th><th scope="col">Empty alarms</th><th scope="col">Upper risk</th></tr></thead>
+      <tbody id="minuteRows"></tbody>
+     </table>
+    </div>
+    <div class="study-note">
+     <div><h3 id="pairFinding"></h3><p>Both passed means enough positions were within 15 cm during the stop and the paired empty recording had zero positions. The slider changes this summary only. The study used 90%.</p></div>
+     <div><h3>How often was any position reported in an empty take?</h3><p>Empty alarms count entire 61.84 s takes. Upper risk is a one-sided 95% upper bound for the modeled probability of an alarm, assuming independent simulated takes. It gives no bound for new environments or for a target that just left.</p></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h2>One second at a time</h2>
+      <select id="room" aria-label="View a paired block"></select></div>
+     <canvas id="minutePlot" role="img" aria-label="Two pairs of tracks and empty controls by second. Choose a second to read the exact counts."></canvas>
+     <div class="minute-controls">
+      <label>Second <input type="range" id="second" min="1" max="60" step="1" value="1"><strong id="secondValue"></strong></label>
+      <span id="secondCounts"></span>
+     </div>
+     <p id="pairExplanation"></p>
+     <p>Each bar covers 25 frames. Blue shows hits, amber shows positions beyond 15 cm and pink shows false positions in the matched empty scene. Unfilled space indicates no position. The plot covers the hold. The empty score above also includes the 46 earlier frames.</p>
+    </div>
+  </section>
+  <div id="studyTable">
   <div class="study-scroll" role="region" tabindex="0" aria-label="Simulation comparison">
     <table class="comparison">
      <thead><tr><th scope="col">Readout</th><th scope="col">Localized</th><th scope="col">On time</th>
@@ -171,10 +201,11 @@
   <div class="study-note">
    <div><p id="studyFinding"></p><button id="studyJump" class="outline">Inspect a false position</button></div>
    <div><h3>Reading the comparison</h3>
-    <p>Localized means within 15 cm. On time adds a 40 ms wall deadline. Stationary counts only stopped frames. False counts positions when the object was absent.</p>
+    <p>Localized means within 15 cm. On time requires completion within 40 ms from the start of each update. A queue of earlier frames can add further delays. Stationary counts only stopped frames. False counts positions when the object was absent.</p>
     <p>A readout passes the pooled limits when at most 1% of empty frames have a position, the 90th percentile of error on emitted positives is at most 15 cm, and the 95th percentile of processing time is at most 40 ms.</p>
     <p>Processing times come from a shared computer. Compare times within a study only. These experiments cannot certify performance on a device.</p>
    </div>
+  </div>
   </div>
  </section>
  <footer><span id="footMode">Local processing</span><span>HiddenLight &nbsp; 0.1.0</span></footer>

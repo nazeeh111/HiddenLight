@@ -32,7 +32,7 @@ class Control {
   querySelector(q){ assert.equal(q,"path");return new Control(); }
 }
 const ids={}, indexed=[], classes={};
-const sizes = {map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
+const sizes = {minutePlot:[965,230],map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
   image:[511,340],initial:[608,216],follow:[608,216]};
 for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|strong|dd|form|tbody)\b([^>]*)>/g)){
   const attr=k=>attrs.match(new RegExp('\\b'+k+'="([^"]+)"'))?.[1];
@@ -192,7 +192,7 @@ async function run(){
   for(const c of all("[data-pair]")){c.onclick();claims.add(ids.claim.textContent);}
   assert.equal(claims.size,4);assert.equal(ids.challengeFacts.children.length,6);
   one("[data-view=studies]").onclick();clean();
-  assert.equal(ids.study.children.length,7);
+  assert.equal(ids.study.children.length,8);
   assert.equal(ids.studyRows.children.length,14);
   ids.counts.onclick();assert.equal(ids.studyRows.children[0].children[3].textContent,"4,144 / 4,160");
   ids.study.value="1";ids.study.onchange();
@@ -206,7 +206,23 @@ async function run(){
   assert.equal(ids.studyRows.children[1].children[4].textContent,"3 / 7,424");
   for(let i=0;i<ids.study.children.length;i++){
     ids.study.value=String(i);ids.study.onchange();
-    assert(ids.studyRows.children.length>=2);
+    if(!ids.minute.hidden){
+      assert(ids.studyTable.hidden);
+      const field=(i,n)=>ids.minuteRows.children[i].children[n].textContent;
+      assert.equal(field(0,4),"283 / 300");assert.equal(field(1,4),"0 / 300");
+      assert.equal(field(1,3),"18 / 30");assert.equal(field(1,2),"2 / 30");
+      assert.equal(field(1,5),"0.994%");
+      ids.goal.value="100";ids.goal.oninput();assert.equal(field(1,3),"2 / 30");
+      ids.strength.value="hold-65";ids.strength.onchange();assert.equal(field(1,3),"0 / 30");
+      ids.restoreGoal.onclick();assert.equal(field(1,3),"3 / 30");
+      ids.room.value="29";ids.room.onchange();
+      ids.minutePlot.onclick({offsetX:954});assert.equal(ids.secondValue.textContent,"60");
+      assert.match(ids.secondCounts.textContent,/Sequential.*false/);
+      assert.equal(ids.room.children.length,30);
+      ids.rates.onclick();assert.equal(field(1,3),"10.0%");
+      events.resize();clean();continue;
+    }
+    assert(!ids.studyTable.hidden);assert(ids.studyRows.children.length>=2);
   }
   ids.study.value="0";ids.study.onchange();assert(!ids.studyJump.hidden);
   await ids.studyJump.onclick();clean();
