@@ -67,15 +67,58 @@ def _register(anchors, frames, tolerance_ns):
     return lambda t: h0 + round(delta + slope * (t - t0)), residual, slope
 
 
+def _ordered_join(times, stamps, tolerance):
+    """Maximum cardinality monotone matching, then minimum total absolute lag.
+
+    Each feasible edge extends the best sequence ending at an earlier reference.
+    A prefix-maximum tree avoids allocating a full frame by sample matrix.
+    """
+    size = len(stamps)
+    best = [(0, 0, -1)] * (size + 1)
+    links = []
+
+    def prefix(k):
+        result = (0, 0, -1)
+        while k:
+            result = max(result, best[k])
+            k -= k & -k
+        return result
+
+    for i, t in enumerate(times):
+        start = int(np.searchsorted(stamps, t - tolerance, side="left"))
+        end = int(np.searchsorted(stamps, t + tolerance, side="right"))
+        # Descending order prohibits using this frame as its own predecessor.
+        for j in range(end - 1, start - 1, -1):
+            n, score, parent = prefix(j)
+            entry = (n + 1, score - abs(int(stamps[j]) - t), len(links))
+            links.append((i, j, parent))
+            k = j + 1
+            while k <= size:
+                best[k] = max(best[k], entry)
+                k += k & -k
+    out = [None] * len(times)
+    cursor = prefix(size)[2]
+    while cursor >= 0:
+        i, j, cursor = links[cursor]
+        out[i] = j
+    return out
+
+
 def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
-    """Join nearest independent samples once only. Abstentions remain in coverage."""
+    """Join independent samples in acquisition order. Abstentions remain in coverage."""
     rec = run.recording
-    if rec.source != "device" or run.indexed:
+    virtual = rec.source == "simulation" and sync.get("source") == "simulation"
+    if (rec.source != "device" and not virtual) or run.indexed:
         raise ValueError("independent physical assessment requires a device recording")
     if not 0 < tolerance_ms <= 500 / rec.settings.hz:
         raise ValueError("tolerance must be positive and no more than half a frame")
-    if sync.get("profile") != rec.profile or sync.get("session") != rec.session:
-        raise ValueError("reference does not match session and survey")
+    if (
+        sync.get("profile") != rec.profile
+        or sync.get("session") != rec.session
+        or sync.get("source") != rec.source
+        or sync.get("content_sha256") != run.content_sha256
+    ):
+        raise ValueError("reference does not match exact recording, source or survey")
     a, b = [sync.get(k) for k in ("position_source", "presence_source")]
     if not (
         isinstance(a, str)
@@ -93,17 +136,17 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
     stamp = np.array([convert(r.time_ns) for r in refs], dtype=np.int64)
     if np.any(np.diff(stamp) <= 0):
         raise ValueError("reference timestamps must be unique and ordered")
-    used, rows = set(), []
+    indices = _ordered_join([f.t_ns for f in frames], stamp, round(tolerance_ms * 1e6))
+    rows = []
     errors, empty, false, present = [], 0, 0, 0
-    for f in frames:
-        j = int(np.searchsorted(stamp, f.t_ns))
-        choices = [i for i in (j - 1, j) if 0 <= i < len(refs) and i not in used]
-        idx = min(choices, key=lambda i: abs(int(stamp[i]) - f.t_ns), default=None)
+    for f, idx in zip(frames, indices, strict=True):
         row = dict(seq=f.seq, matched=False, known=False)
-        if idx is not None and abs(int(stamp[idx]) - f.t_ns) <= tolerance_ms * 1e6:
-            used.add(idx)
+        if idx is not None:
             r = refs[idx]
             row.update(
+                reference_ns=r.time_ns,
+                x_m=r.x_m,
+                z_m=r.z_m,
                 matched=True,
                 known=r.present is not None,
                 present=r.present,
@@ -122,13 +165,16 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
                 false += o.state == "tracking"
         rows.append(row)
     return dict(
-        scope="operator-declared independent reference, host receive time",
+        scope="simulation with virtual reference instruments"
+        if virtual
+        else "operator-declared independent reference, host receive time",
+        content_sha256=run.content_sha256,
         position_source=a,
         presence_source=b,
         sync_residual_ns=residual,
         clock_scale=slope,
         tolerance_ms=tolerance_ms,
-        matched=len(used),
+        matched=sum(k is not None for k in indices),
         scene_slots=len(frames),
         unknown=len(frames) - empty - present,
         present=present,

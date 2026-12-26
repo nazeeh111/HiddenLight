@@ -48,10 +48,20 @@ class Workspace:
         self.token = secrets.token_urlsafe(32)
         self.names = DEMOS.copy()
         self.runs = {}
+        self.revisions = {}
+        self.recent = []
         self.initial = "stop"
         self.lock = threading.Lock()
         self.jobs = threading.Lock()
         self.capture = {"busy": False, "done": 0, "stage": None}
+        if instrument and instrument.previous:
+            rec = instrument.previous
+            self.initial = self.put("capture", rec.session, analyze(rec))
+            phase = rec.frames[-1].phase
+            last = next(
+                (i for i, f in enumerate(reversed(rec.frames)) if f.phase != phase), len(rec.frames)
+            )
+            self.capture.update(stage=phase, done=last, source=self.initial, name=rec.session)
         if file:
             self.put("local", "Local recording", analyze(load(file)))
             self.initial = "local"
@@ -60,13 +70,26 @@ class Workspace:
 
     def put(self, key, name, run):
         with self.lock:
+            base = key
+            version = self.revisions[base] = self.revisions.get(base, 0) + 1
+            if version > 1:
+                key = f"{base}-{version}"
+                name = f"{name} · {version}"
             self.runs[key] = run
             self.names[key] = name
+            if base != "published":
+                self.recent.append(key)
+                if len(self.recent) > 6:
+                    old = self.recent.pop(0)
+                    del self.runs[old], self.names[old]
+                    if old == self.initial:
+                        self.initial = key
+            return key
 
     def get(self, key):
         with self.lock:
             if key not in self.names:
-                raise ValueError("unknown recording")
+                raise ValueError("Recording unavailable. Refresh to choose an available snapshot.")
             if key not in self.runs:
                 self.runs[key] = analyze(demo(key))
             return self.runs[key]
@@ -118,7 +141,7 @@ class Workspace:
                     run = analyze(rec.prefix(end))
                     key, label = "practice", "Simulated rehearsal"
                     self.capture["done"] = sum(f.phase == stage for f in run.recording.frames)
-                self.put(key, label, run)
+                key = self.put(key, label, run)
                 with self.lock:
                     self.capture.update(busy=False, source=key, name=label)
             except Exception as exc:
@@ -131,6 +154,8 @@ class Workspace:
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 30
+
     def log_message(self, *args):
         pass
 
@@ -164,23 +189,33 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(url.query)
         key = q.get("key", ["stop"])[0]
         if write:
-            if self.headers.get("X-HiddenLight") != ws.token:
-                return self._send({"error": "refresh the instrument"}, code=403)
             length = int(self.headers.get("Content-Length", "0"))
+            if self.headers.get("X-HiddenLight") != ws.token:
+                # Finish small control messages before closing the connection.
+                # Otherwise clients sending headers and body separately can see
+                # a reset in place of the 403 refusal.
+                if 0 < length <= 4096:
+                    self.rfile.read(length)
+                return self._send({"error": "refresh the instrument"}, code=403)
             if not 0 < length <= (MAX_BYTES if path == "/api/open" else 4096):
                 raise ValueError("empty or oversized request")
             body = self.rfile.read(length)
             if path == "/api/open":
                 rec = loads(body)
                 run = analyze(rec)
-                ws.put("local", "Local recording", run)
-                return self._send(dict(key="local"))
+                current = ws.put("local", "Local recording", run)
+                return self._send(dict(key=current))
             args = json.loads(body)
             if path == "/api/capture":
                 ws.start(args["stage"], args["slots"])
                 return self._send(ws.status(), code=202)
             if path == "/api/offline":
-                result = reconstruct(ws.get(key).recording, args["first"], args["last"])
+                result = reconstruct(
+                    ws.get(key).recording,
+                    args["first"],
+                    args["last"],
+                    estimator=args.get("estimator", "column-min"),
+                )
                 return self._send(
                     dict(
                         **result.summary(), image=result.image.tolist(), grid_m=result.grid.tolist()
@@ -203,6 +238,10 @@ class Handler(BaseHTTPRequestHandler):
                 asset.read_bytes(),
                 mimetypes.guess_type(asset.name)[0] or "application/octet-stream",
             )
+        elif path == "/api/challenge":
+            from .challenge import exhibit
+
+            return self._send(exhibit())
         elif path == "/api/status":
             return self._send(ws.status())
         elif path == "/api/run":

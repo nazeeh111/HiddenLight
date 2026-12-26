@@ -122,3 +122,64 @@ def test_guided_device_transport_simulation(tmp_path, monkeypatch):
     assert np.array_equal(run.recording.frames[-1].hist, rec.frames[89].hist)
     with pytest.raises(FileExistsError):
         Instrument("test-board", "fixture", tmp_path, geometry=rec.geometry).take("wall", 24)
+
+
+def test_no_flat_zone_passes_probe(monkeypatch):
+    rec = demo().prefix(8)
+    h = np.array([f.hist for f in rec.frames])
+    h[:, 1:] = 1
+    broken = replace(
+        rec, frames=tuple(replace(f, hist=a) for f, a in zip(rec.frames, h, strict=True))
+    )
+    monkeypatch.setattr(sensor, "capture", lambda *a, **kw: broken)
+    with pytest.raises(RuntimeError, match="flat"):
+        sensor.probe("test-board")
+    monkeypatch.setattr(sensor, "capture", lambda *a, **kw: rec)
+    assert sensor.probe("test-board")["shape"] == [16, 48]
+
+
+@pytest.mark.parametrize("exc", [OSError("cable removed"), KeyboardInterrupt()])
+def test_interrupted_stage_preserves_verified_prefix(monkeypatch, tmp_path, exc):
+    import hiddenlight.guided as guide
+
+    rec = demo()
+    prior = replace(
+        rec.prefix(48),
+        source="device",
+        clock="host-monotonic",
+        settings=Settings(),
+        session="fixture",
+        origin="transport fixture",
+    )
+
+    def disconnect(*args):
+        for f in rec.frames[48:148]:
+            args[-1](f)
+        raise exc
+
+    monkeypatch.setattr(guide, "capture", disconnect)
+    inst = Instrument("fixture", "fixture", tmp_path, geometry=rec.geometry, previous=prior)
+    with pytest.raises(RuntimeError, match="100 new slots"):
+        inst.take("track", 120)
+    saved = load(next(tmp_path.glob("*.incomplete.hlz")))
+    assert saved.origin.startswith("Incomplete") and len(saved.frames) == 148
+    assert np.array_equal(saved.frames[147].hist, rec.frames[147].hist)
+    assert inst.previous is prior
+    with pytest.raises(FileExistsError):
+        inst.take("track", 120)
+    with pytest.raises(ValueError, match="incomplete"):
+        Instrument("fixture", "fixture", tmp_path, geometry=rec.geometry, previous=saved)
+
+
+def test_duplicate_wall_stages_are_separate():
+    rec = demo()
+    prior = replace(
+        rec.prefix(24),
+        source="device",
+        clock="host-monotonic",
+        settings=Settings(),
+        session="fixture",
+        origin="transport fixture",
+    )
+    with pytest.raises(ValueError, match="wall retake"):
+        sensor.capture("test-board", "wall", 24, "fixture", Settings(), rec.geometry, prior)

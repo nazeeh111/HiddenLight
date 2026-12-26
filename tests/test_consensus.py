@@ -42,3 +42,14 @@ def test_confirmation_causality(method):
     a = replay(rec, method=method)
     b = replay(replace(rec, session="renamed", frames=rec.frames[:89]), method=method)
     assert a[:89] == b
+
+
+def test_loss_requires_a_published_position():
+    rec = demo()
+    traces = []
+    for threshold in (2.0, 1e6):
+        tracker = Tracker(rec.settings, rec.geometry, support=threshold)
+        seen = [tracker.update(f) for f in rec.frames[:108]]
+        gap = replace(rec.frames[108], hist=None, distance_mm=None, ambient=None, issue="gap")
+        traces.append((any(o.state == "tracking" for o in seen), tracker.update(gap).state))
+    assert traces == [(True, "lost"), (False, "insufficient")]

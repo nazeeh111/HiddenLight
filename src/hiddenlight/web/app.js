@@ -24,6 +24,32 @@ async function request(url,body=null){
 }
 const guard=fn=>async(...args)=>{alertMessage();try{await fn(...args);}catch(error){alertMessage(error.message);}};
 const make=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
+let pairKey="repeat",visits=offlineData?.challenge;
+async function loadVisits(){
+  if(!visits)visits=await request("/api/challenge");
+  showVisits();
+}
+function showVisits(){
+  if(!visits||view!=="challenge")return;
+  const paired=visits.cases[pairKey],d=paired.decision;
+  visitPlot("initial",visits.first,visits.bins);visitPlot("follow",paired.image,visits.bins);
+  all("[data-pair]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pair===pairKey)));
+  $("move").textContent=d.dx_m?(d.dx_m>0?"+":"")+(100*d.dx_m).toFixed(0)+" cm":"Same position";
+  $("claim").textContent=({repeat:"Still ambiguous",target:"Room-fixed return",echo:"No supported target",twin:"Identical data, wrong identity"})[pairKey];
+  $("interpret").textContent=({
+    repeat:"New samples reduce random noise. Here the two hypotheses predict the same shape at the original position, so extra samples alone cannot distinguish them.",
+    target:"The delay pattern shifts as predicted for a target in the room. The result rules against a sensor-fixed echo under the simulated model. It cannot identify the object.",
+    echo:"The return stays tied to the sensor. The shifted observation fails the test for a room-fixed target. The tracker withholds a position.",
+    twin:"This empty scene contains room-fixed clutter with exactly the target response. Both recordings match the target example byte for byte. A positive result is a false identification unless presence is measured independently."
+  })[pairKey];
+  const candidate=d.position_m?d.position_m.map(x=>x.toFixed(2)+" m").join(", "):"—";
+  const rows=[["Visit A proposal",(paired.plan.offset_m>0?"+":"")+(100*paired.plan.offset_m).toFixed(0)+" cm"],
+    ["Profile contrast",d.score.toFixed(2)],["Null rank p",d.p_value===null?"Not identifiable":d.p_value.toFixed(3)],
+    ["Conditional candidate",candidate],["Each visit","12 wall · 12 empty · 8 scene"],["Decision level","1% per episode"]];
+  $("challengeFacts").replaceChildren();
+  for(const [name,v] of rows){const row=make("div","");row.append(make("dt",name),make("dd",v));$("challengeFacts").append(row);}
+}
+
 function setView(next){
   pause();view=next;alertMessage();
   all("[data-page]").forEach(p=>p.hidden=p.id!==view);
@@ -31,6 +57,11 @@ function setView(next){
     if(b.dataset.view===view){b.setAttribute("aria-current","page");$("title").textContent=b.title;}
     else b.removeAttribute("aria-current");
   });
+  const independent=view==="challenge"||view==="capture";
+  document.querySelector(".scope").hidden=independent;
+  document.querySelector(".tools").hidden=independent;
+  $("footMode").hidden=independent;
+  if(view==="challenge")guard(loadVisits)();
   document.title="HiddenLight · "+$("title").textContent;
   render();
 }
@@ -45,6 +76,7 @@ function displayNumber(id,val,unit=""){
 }
 function render(){
   if(!data)return;
+  if(view==="challenge"){showVisits();return;}
   if(view==="offline"){offlinePlot(off);return;}
   if(view!=="replay")return;
   const f=data.frames[index], indexed=data.clock==="index-only";
@@ -168,7 +200,7 @@ async function openRecording(next){
   $("last").value=markers[key]?172:Math.min(last,Math.max(0,begin)+49);
   $("interval").hidden=offlineBlocked||!!offlineData;
   $("offlineHint").textContent=offlineBlocked?"A full raw recording with valid calibration is required.":offlineData?
-    "Standalone example · frames 124–172. Use the local server to change the interval.":"X runs across the wall. Z increases down the image. Both axes are in metres.";
+    "Column minimum · frames 124–172. Use the local server to change the interval.":"X runs across the wall. Z increases down the image. Both axes are in metres.";
   showOffline(offlineData?.runs[key].offline||null);
   if(offlineBlocked)$("offResult").textContent="No calibrated interval available.";
   zone=6;$("zone").value=zone;hover=null;signal="delta";
@@ -188,7 +220,7 @@ function mode(){
 function jobState(job){
   const live=statusData.mode==="device";
   all("[data-stage]").forEach(b=>{
-    b.disabled=job.busy|| (b.dataset.stage==="empty"&&job.stage!=="wall") ||
+    b.disabled=job.busy|| (live&&b.dataset.stage==="wall"&&job.stage==="wall")|| (b.dataset.stage==="empty"&&job.stage!=="wall") ||
       (b.dataset.stage==="track"&&job.stage!=="empty"&&!(live&&job.stage==="track"));
   });
   $("review").hidden=job.busy||!job.source||job.stage!=="track";
@@ -206,14 +238,17 @@ async function captureStage(stage){
       statusData.job={stage,busy:false,done:frames.length,source:"stop"};
     }else{
       statusData=await request("/api/capture",{stage,slots});
-      while(statusData.job.busy){
-        jobState(statusData.job);
-        await new Promise(resolve=>setTimeout(resolve,400));
-        statusData=await request("/api/status");
-      }
-      setNames();
+      await watchStage();
     }
   }finally{jobState(statusData.job);}
+}
+async function watchStage(){
+  while(statusData.job.busy){
+    jobState(statusData.job);
+    await new Promise(resolve=>setTimeout(resolve,400));
+    statusData=await request("/api/status");
+  }
+  jobState(statusData.job);setNames();
 }
 function exportDialog(){
   for(const url of urls)URL.revokeObjectURL(url);
@@ -236,6 +271,8 @@ async function init(){
   for(let i=0;i<16;i++)$("zone").add(new Option("Zone "+i,i));
   statusData=offlineData?{mode:"rehearsal",names:offlineData.names,initial:"stop",job:{busy:false}}:await request("/api/status");
   setNames();mode();
+  if(statusData.job.busy)guard(watchStage)();
+  all("[data-pair]").forEach(b=>b.onclick=()=>{pairKey=b.dataset.pair;showVisits();});
   all("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
   all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
   $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
@@ -264,11 +301,12 @@ async function init(){
     };
     $(id).onpointerleave=()=>{hover=null;render();};
   }
+  $("interval").oninput=()=>showOffline(null);
   $("interval").onsubmit=guard(async e=>{
     e.preventDefault();const revision=serial;
     $("rebuild").disabled=true;showOffline(null);$("offResult").textContent="Combining samples…";
     try{
-      const result=await request("/api/offline?key="+encodeURIComponent(key),{first:Number($("first").value),last:Number($("last").value)});
+      const result=await request("/api/offline?key="+encodeURIComponent(key),{first:Number($("first").value),last:Number($("last").value),estimator:$("estimator").value});
       if(revision===serial)showOffline(result);
     }catch(error){showOffline(null);throw error;}
     finally{$("rebuild").disabled=false;}

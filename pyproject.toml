@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
 
 [project]
 name = "hiddenlight"
@@ -22,8 +22,11 @@ hiddenlight = "hiddenlight.cli:main"
 [project.urls]
 Repository = "https://github.com/nazeeh111/HiddenLight"
 
-[tool.setuptools.package-data]
-hiddenlight = ["web/*", "examples/*", "thresholds.json", "consensus.json"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/hiddenlight"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/hiddenlight", "tests", "docs", "examples/bench", "experiments", "scripts", "results", "paper", "README.md", "LICENSE", "NOTICE.md", "pyproject.toml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

@@ -1,0 +1,27 @@
+{
+  "bins": 48,
+  "driver_sha256": "fe1e34e59b20637d776d7db0f5b3ff7148065a2c6f42617d8cb7aa47d704cca9",
+  "frame_indices": [
+    0,
+    24,
+    48,
+    80,
+    124,
+    150,
+    213,
+    250
+  ],
+  "physical_access": "unverified",
+  "revision": "15314de422a765a2d1b72ea7037dfafb2f908d7c",
+  "rows": 128,
+  "settings_bytes": {
+    "empty": "1000010019000a000c0030000100000000000100010004000400",
+    "track": "1000010019000a000c0030000100000000000100010004000400",
+    "wall": "1000010019000a00010030000100000000000100010004000400"
+  },
+  "signed_sentinel": -37,
+  "source": "synthetic UART rows only",
+  "upstream_clips_to": 0,
+  "wire_sentinel_preserved": true,
+  "zones": 16
+}

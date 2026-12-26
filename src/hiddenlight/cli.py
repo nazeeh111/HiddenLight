@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .analysis import analyze, published
+from .analysis import analyze, content_id, published
 from .consensus import METHODS
 from .guided import GUIDE, Instrument
 from .offline import reconstruct
@@ -40,7 +40,7 @@ def _source(name):
 def _device(p):
     p.add_argument("--port", required=True, help="explicit ST USB device from hiddenlight devices")
     p.add_argument("--profile", type=Path, help="survey and requested settings JSON")
-    p.add_argument("--session", default="bench", help="pseudonymous session ID")
+    p.add_argument("--session", default=None, help="pseudonymous session ID")
     p.add_argument("--dir", type=Path, default=Path("captures"), help="private destination")
     p.add_argument("--previous", type=Path, help="verified earlier device snapshot")
 
@@ -88,6 +88,7 @@ def parser():
         if cmd == "export":
             a.add_argument("out", type=Path, help=".zip includes raw, settings and calibration")
         if cmd == "reconstruct":
+            a.add_argument("--estimator", choices=("projected", "column-min"), default="column-min")
             a.add_argument("first", type=int)
             a.add_argument("last", type=int)
             a.add_argument("--out", type=Path, help="save the full score grid as JSON")
@@ -100,6 +101,10 @@ def parser():
     )
     pub.add_argument("root", type=Path)
     pub.add_argument("--export", type=Path)
+    pair = sub.add_parser("challenge", help="test a registered second view in simulation")
+    pair.add_argument("case", nargs="?", choices=("repeat", "target", "echo", "twin"))
+    pair.add_argument("--first", type=Path, help="registered simulated A burst")
+    pair.add_argument("--second", type=Path, help="new B burst with matching displacement")
     booklet = sub.add_parser("standalone", help="build a self-contained HTML demo")
     booklet.add_argument("out", type=Path)
     app = sub.add_parser("serve", help="start the local instrument on 127.0.0.1")
@@ -108,7 +113,7 @@ def parser():
     app.add_argument("--published", type=Path, help="add a pinned consumer-nlos checkout")
     app.add_argument("--port", help="enable capture only for this ST USB board")
     app.add_argument("--profile", type=Path)
-    app.add_argument("--session", default="bench")
+    app.add_argument("--session", default=None)
     app.add_argument("--dir", type=Path, default=Path("captures"))
     app.add_argument("--previous", type=Path)
     return p
@@ -116,6 +121,18 @@ def parser():
 
 def execute(args):
     cmd = args.command
+    if cmd == "challenge":
+        from .challenge import example
+        from .parallax import confirm, plan
+
+        if args.first:
+            if args.case:
+                raise ValueError("choose a bundled case or a new first burst")
+            p = plan(load(args.first))
+            return _json(confirm(p, load(args.second)) if args.second else p.summary())
+        if args.second:
+            raise ValueError("--second requires --first")
+        return _json(example(args.case or "target"))
     if cmd == "standalone":
         from .standalone import standalone
 
@@ -128,7 +145,7 @@ def execute(args):
     if cmd == "simulate":
         rec, _ = simulate(args.case, args.seed, drift=args.drift, signal=args.signal)
         rec.save(args.out)
-        return _json(rec.header())
+        return _json({**rec.header(), "content_sha256": content_id(rec)})
     if cmd in ("capture", "calibrate", "serve"):
         previous = load(args.previous) if args.previous else None
         if args.profile or previous is None:
@@ -136,7 +153,14 @@ def execute(args):
         else:
             settings, g = previous.settings, previous.geometry
         instrument = (
-            Instrument(args.port, args.session, args.dir, settings, g, previous)
+            Instrument(
+                args.port,
+                args.session or (previous.session if previous else "bench"),
+                args.dir,
+                settings,
+                g,
+                previous,
+            )
             if args.port
             else None
         )
@@ -165,9 +189,9 @@ def execute(args):
         return _json(run.manifest())
     rec = _source(args.source)
     if cmd == "inspect":
-        return _json(rec.header())
+        return _json({**rec.header(), "content_sha256": content_id(rec)})
     if cmd == "reconstruct":
-        result = reconstruct(rec, args.first, args.last)
+        result = reconstruct(rec, args.first, args.last, estimator=args.estimator)
         if args.out:
             with args.out.open("x") as dest:
                 json.dump(

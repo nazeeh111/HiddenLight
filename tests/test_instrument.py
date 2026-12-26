@@ -206,3 +206,18 @@ def test_unexplained_timestamp_hole_not_implicit_continuation(stop):
     changed = replace(segment[-1], t_ns=segment[-1].t_ns + 5_000_000_000)
     latest = replay(replace(stop, frames=segment[:-1] + (changed,)))[-1]
     assert latest.state == "insufficient" and latest.x_m is None
+
+
+def test_restricted_map_checks_every_position(stop):
+    from hiddenlight.consensus import leave_out
+    from hiddenlight.model import Bank
+    from hiddenlight.offline import column_map
+
+    c = calibrate(stop.frames[:24], stop.frames[24:48], stop.settings, stop.geometry)
+    b = Bank(stop.geometry, stop.settings, c, True)
+    h = np.mean([f.hist for f in stop.frames[124:173]], axis=0)
+    grid = column_map(h, b)
+    for i in (0, 80, 105, 215, 399, 607, 624):
+        assert grid[i] == pytest.approx(leave_out(h, b, b.grid[i]).min(), abs=1e-8)
+    with pytest.raises(ValueError, match="column-min"):
+        reconstruct(stop, 124, 172, estimator="unknown")

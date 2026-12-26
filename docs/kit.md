@@ -41,7 +41,7 @@ python -m pip install '.[sensor]'
 hiddenlight devices
 ```
 
-3. Replace DEVICE with the confirmed serial device. A successful probe requires a configuration acknowledgement, at least four complete frames, 16 unique ordered rows, 48 nonflat bins per row shape and data changing between frames. Check the observed and requested rate separately. Inspect the wall trace before saving a new calibration.
+3. Replace DEVICE with the confirmed serial device. A successful probe requires a configuration acknowledgement, at least four complete frames, 16 unique ordered rows, 48 bins per row, and variation within and across frames in every zone. Check the observed and requested rate separately. Inspect the wall trace before saving a new calibration.
 
 ```sh
 hiddenlight probe --port DEVICE --profile docs/survey.json
@@ -59,22 +59,32 @@ hiddenlight export captures/room01-00100-track.hlz room01-local.zip
 
 The firmware protocol sends 13 little-endian 16-bit settings at 2,250,000 baud. Each D marker precedes 16 rows of zone index, ambient, distance in mm and signed CNH × 1000. These are normalized bins, not individual photons. The firmware does not echo every setting or include an exposure timestamp, sequence number or saturation flag. Validate the response, shift of the wall peak between windows and consistency of physical distances. Real optical saturation needs independent diagnostics. The numerical ceiling check is insufficient on its own. A USB identifier only identifies a possible host board.
 
-The acquisition request uses 25 Hz, 48 bins, a wall window starting at 1, a scene and reference window starting at 12 and continuous mode. The 10 ms integration field is a request, not a measured exposure. The demo deliberately uses a different start bin from the upstream live demo to keep the direct peak visible as a motion check. Reacquire both references after a changed profile or rig. Monotonic times are local to one host boot. On interruption inspect the last snapshot before retrying. Output files are exclusive. Start a new session for an incomplete or uncertain calibration.
+The acquisition request uses 25 Hz, 48 bins, a wall window starting at 1, a scene and reference window starting at 12 and continuous mode. The 10 ms integration field is a request, not a measured exposure. The demo deliberately uses a different start bin from the upstream live demo to keep the direct peak visible as a motion check. Reacquire both references after a changed profile or rig. Monotonic times are local to one host boot. On interruption inspect the last snapshot before retrying. Output files are exclusive. Start a new session for an incomplete or uncertain calibration. If a cable error or keyboard interruption occurs after receiving samples, the guided interface verifies a separate `.incomplete.hlz` prefix. It never treats a partial stage as a new calibration. A power failure or hard process kill can still lose an in-progress stage.
 
 ## Independent labels
 
 Survey at least nine points using a ruler or second independent check. Fit the transform into the wall frame on a subset, report residuals on the remainder and preserve the survey separately. Log a shared pulse before, during and after the scene. Record USB delay and its variability with a known switched return. Do not estimate time alignment by maximizing agreement with predictions.
 
-Provide a private CSV with header `time_ns,present,x_m,z_m,sigma_m`. Use the reference clock, measured values in metres, and the independently assessed position uncertainty. Write `1` and coordinates for confirmed presence, `0` with all three numerical fields empty for confirmed absence, or `?` with blank fields for unresolved states. Log near or above the frame rate. The JSON sync sidecar needs the exact `session` and `profile` from inspect, distinct `position_source` and `presence_source` descriptions, `independent` set to true and `anchors` containing at least three increasing pairs of reference and host monotonic nanoseconds bracketing the scene. This attestation cannot prove independence.
+Provide a private CSV with header `time_ns,present,x_m,z_m,sigma_m`. Use the reference clock, measured values in metres, and the independently assessed position uncertainty. Write `1` and coordinates for confirmed presence, `0` with all three numerical fields empty for confirmed absence, or `?` with blank fields for unresolved states. Log near or above the frame rate. The JSON sync sidecar needs the exact `session`, `profile`, `source` and `content_sha256` from inspect, distinct `position_source` and `presence_source` descriptions, `independent` set to true and `anchors` containing at least three increasing pairs of reference and host monotonic nanoseconds bracketing the scene. This attestation cannot prove independence.
 
 ```sh
 hiddenlight assess captures/room01-00100-track.hlz reference.csv sync.json --tolerance-ms 12
 ```
 
-The join fits an affine clock map and rejects excessive drift or residuals. It pairs nearby samples without reuse, reports unmatched slots as unknown and counts abstention as a miss for confirmed positives. Inspect timing bias and the unknown fraction alongside coverage. This single-session check does not qualify the instrument.
+The join fits an affine clock map and rejects excessive drift or residuals. It first maximizes the number of ordered one-to-one matches, then minimizes their total absolute time difference. It prohibits reference reuse, reports unmatched slots as unknown and counts abstention as a miss for confirmed positives. Inspect timing bias and the unknown fraction alongside coverage. This single-session check does not qualify the instrument.
 
 ## Collection plan
 
 Randomize empty and occupied takes under a lamp ramp, a step, a moving reflector and local multipath. Include motion, a prolonged hold, exit, return, a deliberate remount, clipped or obstructed returns and a controlled transport interruption. Record signal loss without treating a missing frame as absence. Log both operator time and sample time. Capture separate empty references for each acquisition and any remount. Hold out complete rooms, objects and visits, freeze thresholds on pilot data only, then score unopened sessions. For a sensing change, acquire the proposed settings and a paired control in randomized order. A crop, warp or scaled histogram cannot stand in for a new exposure.
 
 Keep raw recordings, sidecars and personal or identifying details out of Git. Publish only authorized de-identified material with a license and a complete provenance statement.
+
+## Exercise the reference join without hardware
+
+```sh
+hiddenlight assess stop examples/bench/stop-reference.csv examples/bench/stop-sync.json
+hiddenlight assess empty examples/bench/empty-reference.csv examples/bench/empty-sync.json
+python -m experiments.virtual_bench work/new-reference
+```
+
+These sample files are simulated. They use a separately clocked virtual encoder with 5 mm noise, an independent gate with unresolved observations, a 72 ppm clock mismatch, pulse jitter and deliberate missing readings. The encoder and gate sample the simulator's latent scene, never the estimates. The session, settings and exact recording digest must all match. Sensor-file authenticity and physical independence require an external check.

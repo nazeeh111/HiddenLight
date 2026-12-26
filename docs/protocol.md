@@ -56,3 +56,15 @@ The paper scripts use seed 42 and 1,000 particles, independent of the matched re
 ## Identical observations
 
 Use `simulate("ambiguous")` and `simulate("impostor")` with the same seed for a static-onset pair, or `carry` and `replace` for an already witnessed track. The latter replaces the object at scene slot 100 with a background producing the identical response. The recordings are byte-identical, while the labels disagree. Detection of either class cannot resolve the other from those data alone. These stress tests are not folded into the ordinary background suite.
+
+## Additional stress test
+
+Use `python -m experiments.endurance` after the one-view gate freeze. Six new room and object draws (41–46, seeds 44041–44046) have 60-second holds at 35%, 65% and 100% of the generator return scale, plus a matched empty control. A new independent Poisson component models a sinusoidal level, recurring step, traveling late return and a moving affected column. All four conditions pay the same acquisition cost. No adjustments are made to the thresholds.
+
+The preselected readouts are consensus, the column-checked Bernoulli particle filter and the continuously adapting background. Score sustained coverage, conditional continuity, longest interruption, time to first missed localization and the fraction of each ten-second period localized. A single miss breaks continuity. A miss at the start counts immediately. Also record short loss and recovery trials and the two exactly coupled semantic controls. The short trials use the original step schedule. Stress cells are descriptive and separate from the primary matched comparison.
+
+## Offline intervals and a disjoint follow-up
+
+Run `python -m experiments.intervals` for the original projected mean on frames 124–172 (inclusive). The 49-frame interval is fixed by the experimental schedule before calling the estimator. It uses future samples. Compare [the recorded outcomes](../results/intervals.json) separately from the online decisions. All eight localized-interference empty trials yielded false peaks. We retained these failures.
+
+That observation motivated a second estimator which repeats the projection and variance normalization on every grid point after omitting each of the four sensor columns. The score at each point is the minimum of the four contrasts. Only then is the strongest point selected. Both methods use the same interval, finite-reference scaling and threshold of 6. The original projected method remains available with `--estimator projected`. The follow-up uses fresh rooms and objects 61–68, five nuisance conditions and the two scene types per block, yielding 40 positive and 40 negative trials. The original 80 trials are excluded from the follow-up. Run `python -m experiments.validation`.

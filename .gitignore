@@ -38,3 +38,9 @@ pytest-cache-files-*/
 !src/hiddenlight/examples/empty.hlz
 !src/hiddenlight/examples/ambiguous.hlz
 !src/hiddenlight/examples/faults.hlz
+!src/hiddenlight/examples/registered/first.hlz
+!src/hiddenlight/examples/registered/repeat.hlz
+!src/hiddenlight/examples/registered/echo.hlz
+!src/hiddenlight/examples/registered/target.hlz
+!examples/bench/empty-reference.csv
+!examples/bench/stop-reference.csv

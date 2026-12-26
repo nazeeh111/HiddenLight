@@ -13,6 +13,7 @@
  <img src="mark.svg" alt="" width="33" height="33" class="logo">
  <button title="Replay" aria-label="Replay" aria-current="page" data-view="replay"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg><span>Replay</span></button>
  <button title="Guided capture" aria-label="Guided capture" data-view="capture"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="4"/></svg><span>Capture</span></button>
+ <button title="Second view" aria-label="Second view" data-view="challenge"><svg viewBox="0 0 24 24"><path d="M3 4h18M4 18 10 4l9 14M4 18h15m-3-3 3 3-3 3"/><circle cx="4" cy="18" r="2"/></svg><span>Two views</span></button>
  <button title="Offline reconstruction" aria-label="Offline reconstruction" data-view="offline"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg><span>Offline</span></button>
  <button title="Acquisition details" aria-label="Acquisition details" data-view="details"><svg viewBox="0 0 24 24"><path d="M4 6h6m5 0h5M4 12h11m5 0h0M4 18h1m5 0h10"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="7.5" cy="18" r="2.5"/></svg><span>Details</span></button>
 </nav>
@@ -77,10 +78,32 @@
    </div>
   </div>
  </section>
+ <section id="challenge" data-page hidden>
+  <div class="challenge-head"><div><h2>One return, two explanations</h2>
+   <p>These simulated scenes have exactly the same first recording. Compare a second visit to test whether the return follows the room or the sensor.</p></div>
+   <span>Simulation · 2 visits · 64 frames</span></div>
+  <div id="choices" class="tabs">
+   <button data-pair="repeat" aria-pressed="true">Same pose</button>
+   <button data-pair="target" aria-pressed="false">Shift with target</button>
+   <button data-pair="echo" aria-pressed="false">Sensor echo</button>
+   <button data-pair="twin" aria-pressed="false">Exact twin</button>
+  </div>
+  <div class="pair">
+   <div class="panel"><div class="panel-head"><h2>First visit</h2><span>Origin</span></div>
+    <canvas id="initial" role="img" aria-label="First visit signed late residuals"></canvas><div class="pair-foot"><span>Aligned delay · bins</span><span>Zone 0–15</span></div></div>
+   <div class="panel"><div class="panel-head"><h2>Second visit</h2><span id="move">—</span></div>
+    <canvas id="follow" role="img" aria-label="New second visit signed late residuals"></canvas><div class="pair-foot"><span>Aligned delay · bins</span><span>Zone 0–15</span></div></div>
+  </div>
+  <div class="guide">
+   <div><h2 id="claim">Loading comparison…</h2><p id="interpret"></p>
+   <p>Both heatmaps use the same scale. Blue indicates a positive residual and amber a deficit. Values beyond eight noise units are clipped for display.</p></div>
+   <dl class="panel fact-list" id="challengeFacts"></dl>
+  </div>
+ </section>
  <section id="offline" data-page hidden>
   <div class="guide"><div><h2>Stationary reconstruction</h2><p>Combine a fixed interval, including future frames. Use only a period when the object could have stayed still.</p>
     <p>A delayed peak can also come from clutter. This offline image never changes the online track.</p>
-    <form id="interval"><label>First frame <input type="number" id="first" min="0" required></label><label>Last frame <input type="number" id="last" min="1" required></label>
+    <form id="interval"><label>Estimator <select id="estimator"><option value="column-min">Column minimum</option><option value="projected">Projected mean</option></select></label><label>First frame <input type="number" id="first" min="0" required></label><label>Last frame <input type="number" id="last" min="1" required></label>
     <button class="primary" id="rebuild">Reconstruct</button></form><p id="offlineHint"></p></div>
     <div class="panel off-panel"><h3>Evidence by position</h3><canvas id="image" aria-label="Offline reconstruction on a 25 by 25 position grid"></canvas><p id="offResult" role="status">Select a scene interval outside calibration.</p></div>
   </div>

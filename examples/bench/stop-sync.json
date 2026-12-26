@@ -1,0 +1,28 @@
+{
+  "source": "simulation",
+  "session": "sim-7-0-0",
+  "profile": "da93fc6ade85f7f325f783915d578dfc68f9ca61c19ca156ca9eb10c4c15aa3f",
+  "content_sha256": "f647440eaf2f283d18d0ce8a4bcc8a5c56aac84148a6433add1d62496a49cab0",
+  "position_source": "synthetic stage encoder",
+  "presence_source": "synthetic gate",
+  "independent": true,
+  "anchors": [
+    [
+      3000094771,
+      1700000000
+    ],
+    [
+      5300140394,
+      4000000000
+    ],
+    [
+      10300508443,
+      9000000000
+    ],
+    [
+      13301108741,
+      12000000000
+    ]
+  ],
+  "scope": "control simulation, not evidence from any physical instrument"
+}

@@ -107,5 +107,41 @@ def test_staged_rehearsal():
         ws.jobs.release()
         job = client(ws, "/api/status")[1]["job"]
         assert job["stage"] == stage and "error" not in job
-    assert ws.get("practice").recording.source == "simulation"
-    assert ws.get("practice").observations == ws.get("stop").observations
+    assert ws.get(job["source"]).recording.source == "simulation"
+    assert ws.get(job["source"]).observations == ws.get("stop").observations
+
+
+def test_snapshot_selection_survives_another_upload(workspace):
+    from hiddenlight import analyze
+
+    ws = Workspace()
+    a = ws.put("local", "First", analyze(demo("stop").prefix(50)))
+    b = ws.put("local", "Second", analyze(demo("empty").prefix(51)))
+    assert a != b
+    assert len(loads(client(ws, "/api/export?format=hlz&key=" + a)[1]).frames) == 50
+    assert len(loads(client(ws, "/api/export?format=hlz&key=" + b)[1]).frames) == 51
+    for _ in range(6):
+        assert ws.put("local", "Test", ws.get("stop")) != a
+    assert client(ws, "/api/export?format=hlz&key=" + a)[0] == 400
+
+
+def test_resume_enables_next_stage(tmp_path):
+    from dataclasses import replace
+
+    from hiddenlight import Instrument, Settings
+
+    prior = replace(
+        demo().prefix(48),
+        source="device",
+        clock="host-monotonic",
+        settings=Settings(),
+        session="fixture",
+        origin="transport fixture",
+    )
+    ws = Workspace(
+        Instrument("test-board", "fixture", tmp_path, geometry=prior.geometry, previous=prior)
+    )
+    status = ws.status()
+    assert status["job"]["stage"] == "empty"
+    assert status["job"]["source"] == status["initial"]
+    assert len(ws.get(status["initial"]).history) == 1

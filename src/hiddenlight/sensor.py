@@ -101,10 +101,10 @@ def acquire(conn, phase, count, settings=Settings(), after=None, on_frame=None):
     """
     if type(count) is not int or not 1 <= count <= 3000:
         raise ValueError("request 1 to 3000 slots per stage")
-    configure(conn, settings, phase)
     seq = after.seq + 1 if after else 0
     if seq + count > MAX_FRAMES:
         raise ValueError("start a new recording")
+    configure(conn, settings, phase)
     frames = []
 
     def add(frame):
@@ -164,6 +164,10 @@ def capture(
             raise ValueError("start a new device session")
     old = previous.frames if previous else ()
     last = old[-1] if old else None
+    if phase == "wall" and last and last.phase == "wall":
+        raise ValueError(
+            "Start a new session for a wall retake. Consecutive wall takes cannot be merged."
+        )
     if phase != "wall" and (
         not old
         or (phase == "empty" and last.phase != "wall")
@@ -195,7 +199,9 @@ def probe(port, settings=Settings()):
     if len(usable) < 4:
         raise RuntimeError("insufficient complete frames to verify CNH access")
     hist = np.stack([f.hist for f in usable])
-    if np.ptp(hist.astype(float), axis=2).max() == 0 or np.all(hist == hist[0]):
+    if np.any(np.ptp(hist.astype(float), axis=2).max(axis=0) == 0) or np.any(
+        np.all(hist == hist[0], axis=(0, 2))
+    ):
         raise RuntimeError("flat or frozen wire data, access unverified")
     seconds = (usable[-1].t_ns - usable[0].t_ns) * 1e-9
     return dict(

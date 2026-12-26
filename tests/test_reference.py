@@ -14,6 +14,8 @@ def test_sync_join_and_unknowns(tmp_path):
     t0 = 500_000_000
     sync = dict(
         session=rec.session,
+        content_sha256=run.content_sha256,
+        source=rec.source,
         profile=rec.profile,
         independent=True,
         position_source="encoder",
@@ -42,6 +44,8 @@ def test_sync_join_and_unknowns(tmp_path):
         dict(independent=False),
         dict(presence_source="Encoder"),
         dict(profile="wrong"),
+        dict(content_sha256="wrong"),
+        dict(source="simulation"),
         dict(anchors=[sync["anchors"][0], [3_000_000_000, 2_380_000_000], sync["anchors"][-1]]),
     ]:
         with pytest.raises(ValueError):
@@ -60,3 +64,34 @@ def test_reject_presence_position_contradiction(tmp_path):
         path.write_text("time_ns,present,x_m,z_m,sigma_m\n" + bad)
         with pytest.raises(ValueError):
             read_csv(path)
+
+
+def test_monotone_registration_maximizes_coverage_then_minimizes_lag():
+    import numpy as np
+
+    from hiddenlight.reference import _ordered_join
+
+    assert _ordered_join([106, 107], np.array([100, 108]), 12) == [0, 1]
+    assert _ordered_join([100, 102], np.array([96, 100]), 12) == [0, 1]
+    assert _ordered_join([100, 102], np.array([96, 100, 103]), 12) == [1, 2]
+    assert _ordered_join([102, 104, 115], np.array([104, 115]), 12) == [None, 0, 1]
+    assert _ordered_join([15, 30, 100], np.array([20, 103]), 4) == [None, None, 1]
+
+
+def test_virtual_bench_bound_to_source_bytes():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).parents[1] / "examples" / "bench"
+    for key in ("stop", "empty"):
+        run = analyze(demo(key))
+        refs = read_csv(root / f"{key}-reference.csv")
+        sync = json.loads((root / f"{key}-sync.json").read_text())
+        actual = evaluate_reference(run, refs, sync)
+        assert actual["scope"].startswith("simulation")
+        assert actual["matched"] == 238 and actual["unknown"] == 9
+        assert actual["false_tracks"] == 0
+        with pytest.raises(ValueError, match="exact recording"):
+            evaluate_reference(run, refs, {**sync, "content_sha256": "0" * 64})
+        with pytest.raises(ValueError, match="physical"):
+            evaluate_reference(run, refs, {**sync, "source": "device"})

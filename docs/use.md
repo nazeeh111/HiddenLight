@@ -15,7 +15,7 @@ hiddenlight serve --file captures-new.hlz
 
 All output paths must be new. The CLI accepts a recording path or one of the four built-in examples. Use arrow keys to step, space to play, or choose a frame by number. The timeline counts every slot including references, losses and gaps. The replay starts paused at an informative frame. Its full-history strip is a navigation aid, unavailable to the online filter.
 
-A ZIP includes the recording, CSV and JSON Lines decisions, per-fit background, noise, delay origins and survey diagnostics, plus a manifest with SHA-256 checks. To replay an export, reopen the enclosed `recording.hlz`. CSV and JSON Lines alone contain no samples. All tracks and raw slots join on zero-based `seq` and `t_ns`. The interval for offline backprojection is inclusive. Its 25 × 25 map estimates one stationary position across the full interval and can have a strong peak even when the causal tracker abstains. It is excluded from causal metrics.
+A ZIP includes the recording, CSV and JSON Lines decisions, per-fit background, noise, delay origins and survey diagnostics, plus a manifest with SHA-256 checks. To replay an export, reopen the enclosed `recording.hlz`. CSV and JSON Lines alone contain no samples. All tracks and raw slots join on zero-based `seq` and `t_ns`. The interval for offline backprojection is inclusive. Its default column-minimum 25 × 25 map estimates one stationary position across the full interval and can have a strong peak even when the causal tracker abstains. It is excluded from causal metrics.
 
 ## Streaming Python
 
@@ -50,3 +50,17 @@ hiddenlight serve --published ../consumer-nlos
 ```
 
 Choose **Published tracking**. The importer checks the content digest of the 475 original files. It reads the published 16 × 128 cropped histograms, per-frame relay samples and recorded particle clouds. It plots the particle mean and empirical 90% spread. The published inputs lack a recoverable raw window, original calibration history, independent presence labels and per-frame timestamps. Display playback uses the upstream visualization rate, 14 fps. The ZIP uses index order and null timestamps. This path is separate from running the upstream algorithm again. Do not publish local exports without rights to the original data.
+
+
+## When another observation can help
+
+```sh
+hiddenlight challenge repeat
+hiddenlight challenge target
+hiddenlight challenge echo
+hiddenlight challenge twin
+```
+
+Use **Second view** in the app to compare the independently generated return maps. All four examples start with identical simulated histogram evidence. The twin uses precisely the same second recording as the target. A small rank p-value rejects only the modeled sensor-fixed and plain-empty family. It is neither a probability that the object exists nor a guarantee against other clutter.
+
+From the checkout, `hiddenlight challenge --first src/hiddenlight/examples/registered/first.hlz` plans the displacement. Append `--second src/hiddenlight/examples/registered/target.hlz` to test the new observation. The [registered protocol](second-view.md) rejects a reused first exposure, timing changes and mismatched geometry. The simulation-specific test will not run on a hardware capture.

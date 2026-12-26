@@ -8,6 +8,7 @@ import io
 import zipfile
 from collections import Counter
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,14 @@ from .tracker import Observation
 
 PUBLISHED_DATA = "67543269cd0c92ea7e8d4cf85dbbdc874e9a1ef66230259ec8f9ccb685a3c098"
 PUBLISHED_COMMIT = "15314de422a765a2d1b72ea7037dfafb2f908d7c"
+
+
+def content_id(recording):
+    """SHA-256 of the canonical header and samples, independent of gzip version."""
+    state = hashlib.sha256(canonical(recording.header()) + b"\n")
+    for f in recording.frames:
+        state.update(canonical(f.payload()) + b"\n")
+    return state.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -39,9 +48,14 @@ class Run:
     def indexed(self):
         return self.recording.clock == "index-only"
 
+    @cached_property
+    def content_sha256(self):
+        return self.policy["inputs_sha256"] if self.indexed else content_id(self.recording)
+
     def manifest(self):
         rec = self.recording
         header = rec.header()
+        header["content_sha256"] = self.content_sha256
         if self.indexed:
             header.update(
                 profile=None,

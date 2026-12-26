@@ -1,0 +1,19 @@
+{
+  "scope": "simulation with virtual reference instruments",
+  "content_sha256": "f647440eaf2f283d18d0ce8a4bcc8a5c56aac84148a6433add1d62496a49cab0",
+  "position_source": "synthetic stage encoder",
+  "presence_source": "synthetic gate",
+  "sync_residual_ns": 175530.52686405182,
+  "clock_scale": 0.9999049970030399,
+  "tolerance_ms": 12.0,
+  "matched": 238,
+  "scene_slots": 242,
+  "unknown": 9,
+  "present": 192,
+  "empty": 41,
+  "false_tracks": 0,
+  "false_fraction": 0.0,
+  "localization_coverage": 0.8020833333333334,
+  "p90_error_m": 0.05797114004399067,
+  "abstentions": 38
+}

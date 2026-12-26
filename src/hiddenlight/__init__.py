@@ -1,10 +1,11 @@
 """An inspectable, local consumer LiDAR workbench."""
 
-from .analysis import Run, analyze, published
+from .analysis import Run, analyze, content_id, published
 from .calibration import Calibration, calibrate
 from .consensus import Tracker, replay
 from .guided import Instrument
 from .offline import reconstruct
+from .parallax import confirm, contrast, plan
 from .recording import Frame, Geometry, Recording, Settings, demo, load, loads
 from .reference import evaluate_reference, read_csv
 from .sensor import capture, ports, probe
@@ -13,6 +14,10 @@ from .tracker import Observation
 
 __version__ = "0.1.0"
 __all__ = [
+    "plan",
+    "confirm",
+    "contrast",
+    "content_id",
     "Instrument",
     "Calibration",
     "Frame",

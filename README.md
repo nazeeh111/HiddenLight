@@ -4,7 +4,7 @@
 
 HiddenLight is a local time-of-flight instrument for inspecting that question one histogram at a time. Play a recording, scrub to a background change and inspect the wall geometry, timing bins, calibration and decision together. A missing position stays missing.
 
-The four bundled recordings are **simulated**. The separate [consumer-nlos](https://github.com/sidsoma/consumer-nlos/tree/15314de422a765a2d1b72ea7037dfafb2f908d7c) replay uses published, preprocessed measurements. No new physical measurements were made. Live acquisition, optical timing and tracking performance on a real kit remain unverified.
+The four replay examples and the two-view experiment are **simulated**. The separate [consumer-nlos](https://github.com/sidsoma/consumer-nlos/tree/15314de422a765a2d1b72ea7037dfafb2f908d7c) replay uses published, preprocessed measurements. No new physical measurements were made. Live acquisition, optical timing and tracking performance on a real kit remain unverified.
 
 ## Try it without a sensor
 
@@ -39,6 +39,12 @@ print(run.observations[150])
 print(reconstruct(recording, 124, 172).summary())  # offline only
 run.export("scene.zip")
 ```
+
+## Try to fool the instrument
+
+`hiddenlight challenge target` and `hiddenlight challenge echo` start with the same measurements. A second, independently drawn burst from a position 16 cm away distinguishes these two examples. Now run `hiddenlight challenge twin`. The background produces precisely the same return as the target at both positions. Even a very small null rank p-value cannot establish object identity.
+
+Use **Second view** in the app or inspect the [experimental design](docs/second-view.md). The conditional test is for the specified simulated alternatives only. For the clock and label pipeline, try the [virtual bench](docs/kit.md#exercise-the-reference-join-without-hardware).
 
 ## What a decision means
 

@@ -168,3 +168,12 @@ function offlinePlot(result) {
     line(left+(x+.5)*s,14+z*s-4,left+(x+.5)*s,14+(z+1)*s+4,ink);
   }
 }
+function visitPlot(id,image,bins){
+  const {w,h,label,rect}=panel(id);
+  const cells=(w-35)/bins.length,rows=(h-28)/image.length;
+  for(let j=0;j<image.length;j++){
+    if(j%4===0||j===15)label(j,21,(j+.5)*rows+2,muted,"right");
+    image[j].forEach((value,i)=>rect(28+cells*i,2+rows*j,cells-1,rows-1,intensity(value/8)));
+  }
+  for(let i=0;i<bins.length;i+=4)label(bins[i],28+cells*(i+.5),h-9,muted,"center");
+}

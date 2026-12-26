@@ -48,6 +48,7 @@ class Tracker(BaseTracker):
 
     def __init__(self, *args, method="consensus", threshold=None, seed=42, support=None, **kwargs):
         self.variant = method
+        self.published = False
         self.support = None
         self.minimum = None
         if method in CHECKED:
@@ -83,6 +84,13 @@ class Tracker(BaseTracker):
                     z_m=None,
                     radius_m=None,
                 )
+        if o.state == "tracking":
+            self.published = True
+        elif o.state == "lost" and not self.published:
+            # The proposal can have a history even when every output was vetoed.
+            o = replace(o, state="insufficient")
+        if not self.was_tracking or o.state in ("calibrating", "absent"):
+            self.published = False
         return VerifiedObservation(**vars(o), column_support=self.minimum)
 
 

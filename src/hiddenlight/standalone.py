@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .analysis import analyze
 from .app import DEMOS, WEB, payload
+from .challenge import exhibit
 from .offline import reconstruct
 from .recording import canonical, demo
 
@@ -30,7 +31,11 @@ def examples():
                 hlz=_encode(rec.dumps()), csv=_encode(run.csv().encode()), zip=_encode(run.bundle())
             ),
         )
-    return canonical(dict(names=DEMOS, runs=runs)).decode("utf8").replace("<", "\\u003c")
+    return (
+        canonical(dict(names=DEMOS, runs=runs, challenge=exhibit()))
+        .decode("utf8")
+        .replace("<", "\\u003c")
+    )
 
 
 def html(data):

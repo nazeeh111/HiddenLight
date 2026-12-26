@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .analysis import Run
+from .calibration import quality
 from .consensus import Tracker
 from .recording import Geometry, Recording, Settings, load
 from .sensor import capture
@@ -34,6 +35,13 @@ class Instrument:
         self.directory = Path(self.directory)
         if self.previous:
             self.previous.require(self.settings, self.geometry)
+            if self.previous.origin.startswith("Incomplete"):
+                raise ValueError("Inspect the incomplete file and start a new session")
+            if self.previous.frames[-1].phase == "wall":
+                last = [f for f in reversed(self.previous.frames)]
+                end = next((i for i, f in enumerate(last) if f.phase != "wall"), len(last))
+                if end < 8 or any(quality(f, self.settings) for f in last[:end]):
+                    raise ValueError("Bad wall reference. Start a new session")
             if self.previous.source != "device" or self.previous.session != self.session:
                 raise ValueError("use the original device session")
 
@@ -46,6 +54,9 @@ class Instrument:
         self.directory.mkdir(parents=True, exist_ok=True)
         done = len(self.previous.frames) if self.previous else 0
         path = self.directory / f"{self.session}-{done:05d}-{phase}.hlz"
+        partial = self.directory / f"{self.session}-{done:05d}-{phase}.incomplete.hlz"
+        if partial.exists():
+            raise FileExistsError(f"Inspect {partial.name} and use a new session for a retake")
         if path.exists():
             raise FileExistsError(f"{path.name} already exists. Verify and resume that snapshot.")
         tracker = Tracker(self.settings, self.geometry)
@@ -56,33 +67,62 @@ class Instrument:
         if phase == "track":
             tracker.finish_calibration()
 
+        received = []
+
         def consume(frame):
+            received.append(frame)
             obs = tracker.update(frame)
             observations.append(obs)
             if callback:
                 callback(frame, obs)
 
-        rec = capture(
-            self.port,
-            phase,
-            slots,
-            self.session,
-            self.settings,
-            self.geometry,
-            self.previous,
-            consume,
-        )
-        rec.save(path)
-        saved = load(path)
-        if saved.dumps() != rec.dumps():
-            raise IOError(f"Check {path.name} before retrying")
-        self.previous = saved
-        if len(saved.frames) != done + slots or not any(
-            f.hist is not None for f in saved.frames[done:]
-        ):
-            raise RuntimeError(
-                f"Incomplete stage saved to {path.name}. Inspect it and recheck the board."
+        def persist(rec, target):
+            rec.save(target)
+            saved = load(target)
+            if saved.dumps() != rec.dumps():
+                raise OSError(f"Check {target.name} before retrying")
+            return saved
+
+        try:
+            rec = capture(
+                self.port,
+                phase,
+                slots,
+                self.session,
+                self.settings,
+                self.geometry,
+                self.previous,
+                consume,
             )
+        except (Exception, KeyboardInterrupt) as exc:
+            if not received:
+                raise
+            old = self.previous.frames if self.previous else ()
+            prefix = Recording(
+                self.session,
+                "device",
+                self.settings,
+                self.geometry,
+                old + tuple(received),
+                "host-monotonic",
+                f"Incomplete {phase} acquisition, {len(received)} of {slots} new slots",
+            )
+            persist(prefix, partial)
+            raise RuntimeError(
+                f"Interrupted. Verified {len(received)} new slots in {partial.name}. Inspect before starting a new session."
+            ) from exc
+        incomplete = (
+            len(rec.frames) != done + slots
+            or not any(f.hist is not None for f in rec.frames[done:])
+            or (phase != "track" and any(quality(f, self.settings) for f in rec.frames[done:]))
+        )
+        if incomplete:
+            persist(replace(rec, origin=f"Incomplete {phase} acquisition"), partial)
+            raise RuntimeError(
+                f"Incomplete stage saved to {partial.name}. Check the board and use a new session."
+            )
+        saved = persist(rec, path)
+        self.previous = saved
         if phase == "empty":
             try:
                 tracker.finish_calibration()

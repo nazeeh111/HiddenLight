@@ -7,12 +7,14 @@ from dataclasses import dataclass
 import numpy as np
 
 from .calibration import calibrate, quality
-from .model import Bank
+from .consensus import KEEP
+from .model import Bank, project
 from .recording import Recording
 
 
 @dataclass(frozen=True)
 class Reconstruction:
+    estimator: str
     first: int
     last: int
     used: tuple[int, ...]
@@ -25,6 +27,7 @@ class Reconstruction:
     def summary(self):
         return dict(
             mode="offline interval",
+            estimator=self.estimator,
             first=self.first,
             last=self.last,
             used=len(self.used),
@@ -35,7 +38,22 @@ class Reconstruction:
         )
 
 
-def reconstruct(rec: Recording, first: int, last: int, *, threshold=6.0):
+def column_map(hist, bank):
+    """Score every candidate under every one-column erasure before maximizing."""
+    raw = hist[:, bank.gate :] - bank.cal.background[:, bank.gate :]
+    noise = bank.cal.noise[:, bank.gate :]
+    templates = bank.templates.reshape(len(bank.grid), 16, -1)
+    weakest = np.full(len(bank.grid), np.inf)
+    for keep in KEEP:
+        a = project(templates[:, keep, :].astype(float))
+        b = project(raw[keep])
+        scale = np.sqrt(np.einsum("ijk,ijk,jk->i", a, a, noise[keep] ** 2))
+        value = np.einsum("ijk,jk->i", a, b) / np.maximum(scale, 1e-9)
+        weakest = np.minimum(weakest, value)
+    return weakest
+
+
+def reconstruct(rec: Recording, first: int, last: int, *, threshold=6.0, estimator="column-min"):
     """Use the full closed interval. Stationarity must be specified independently.
 
     Standardize the temporal mean against the *finite* reference, rather than
@@ -78,11 +96,18 @@ def reconstruct(rec: Recording, first: int, last: int, *, threshold=6.0):
     if n < 2:
         raise ValueError("need at least two clean observations")
     scale = np.sqrt((1 + 1 / m) / (1 / n + 1 / m))
-    image = bank.scores(np.mean([f.hist for f in usable], axis=0)) * scale
+    hist = np.mean([f.hist for f in usable], axis=0)
+    if estimator == "projected":
+        image = bank.scores(hist) * scale
+    elif estimator == "column-min":
+        image = column_map(hist, bank) * scale
+    else:
+        raise ValueError("choose projected or column-min")
     best = int(image.argmax())
     peak = float(image[best])
     estimate = tuple(map(float, bank.grid[best])) if peak >= threshold else None
     return Reconstruction(
+        estimator,
         first,
         last,
         tuple(f.seq for f in usable),
