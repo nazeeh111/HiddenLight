@@ -8,6 +8,8 @@ Take blocks 301–600 of [the cycling generator](../experiments/endurance.py), w
 
 Each take contains 24 wall and 24 empty reference samples at 25 Hz, then 1,546 scene slots. An occupied take begins with 12 empty slots, enters over 34 slots and holds for 1,500 slots, or one minute. No departure is included here. Count every false position, including one isolated estimate. The primary failure event is **any position during a wholly empty take**. Report early empty errors on occupied takes separately. Report unbroken holds, position hits within 15 cm, longest gaps, and the number of matched blocks satisfying both at least 90% localized stationary slots and no output during the empty control. The last threshold defines a summary measure only.
 
+The first aggregation implementation indexed both holds by room. Review caught the collision before an aggregate was computed. We stopped that partial run, added a regression with opposite outcomes for the two strengths, repeated the numerical cross-check and started again in a new directory. The emission code, thresholds, episode allocation and statistic definitions were unchanged. Only the restarted evaluation counts.
+
 ## Statistical scope
 
 For each method separately, let X be the number of empty takes with an emission and n = 300. Let p denote the mean event probability over the design. Assume independent simulation draws across blocks. For a measured proportion q = X/n below p, the probability of seeing at most X failures is bounded by

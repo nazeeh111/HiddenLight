@@ -313,7 +313,7 @@ def summarize(rows, receipt):
                 or r["references"] != [24, 24]
             ):
                 raise ValueError("configuration changed")
-            state, positive, ok = decode(r)
+            state, _, ok = decode(r)
             emit = state[:, j]
             good = emit & ok
             if k == "empty":
@@ -321,7 +321,7 @@ def summarize(rows, receipt):
             else:
                 if empty[i][1] != r["reference"]:
                     raise ValueError("unmatched calibration")
-                takes[i] = dict(
+                takes[i, k] = dict(
                     case=k,
                     hits=int(good.sum()),
                     retained=int(good[46:].sum()),
@@ -335,7 +335,9 @@ def summarize(rows, receipt):
         upper = one_side(sum(events), len(empty), 0.05)
         strata = {}
         for k in ("hold-65", "hold-100"):
-            part = {i: v for i, v in takes.items() if v["case"] == k}
+            part = {i: v for (i, case), v in takes.items() if case == k}
+            if set(part) != set(range(301, 331)):
+                raise ValueError("incomplete paired holds")
             strata[k] = dict(
                 episodes=len(part),
                 positive=1534 * len(part),

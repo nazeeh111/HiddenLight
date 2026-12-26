@@ -49,3 +49,39 @@ def test_compiled_prefix_clocks_and_emission_agree(tmp_path):
                 )
     with pytest.raises(ValueError, match="intact"):
         episodes.compute(lib, demo("faults"))
+
+
+def test_same_room_holds_counted_separately(monkeypatch):
+    # Exercise aggregation with a small explicit truth table for both strengths.
+    monkeypatch.setattr(episodes, "verify_cross", lambda _: None)
+    tag = episodes.fingerprint()
+    rows = []
+    for room, k in episodes.schedule():
+        occupied = k != "empty"
+        hit = k == "hold-65"
+        frames = [[0, 0, 46], [1, 1, 1500]] if hit else [[0, 0, 1546]]
+        rows.append(
+            dict(
+                block=room,
+                case=k,
+                compiler="test",
+                protocol=tag,
+                reference=str(room),
+                references=[24, 24],
+                hz=25,
+                inputs=f"{room}/{k}",
+                target=[0.5, 0.8] if occupied else None,
+                entry=[[0.5, 0.8]] * 34 if occupied else [],
+                spans=frames,
+                emissions=[[i, 0.5, 0.8, 0.025] for i in range(46, 1546)] if hit else [],
+            )
+        )
+    summary = episodes.summarize(rows, {"compiler": "test"})
+    for method in summary["methods"].values():
+        assert method["empty_takes"] == 300
+        levels = method["positive_by_level"]
+        assert levels["hold-65"]["episodes"] == levels["hold-100"]["episodes"] == 30
+        assert levels["hold-65"]["retained"] == 45000
+        assert levels["hold-100"]["retained"] == 0
+        assert levels["hold-65"]["jointly_successful"] == 30
+        assert levels["hold-100"]["jointly_successful"] == 0
