@@ -33,3 +33,38 @@ python -m experiments.paired.study test
 ```
 
 The test runner checks the procedure fingerprint and consumes the released [rank calibration](../src/hiddenlight/parallax.json). Use a fresh output directory with `--out` for independent replication. NumPy builds can have small floating-point differences. Compare ranks, check raw evidence and keep the released thresholds fixed.
+
+## What happened in the first study
+
+[Rebuild the report](../experiments/paired/report.py) with `python -m experiments.paired.report`. Supply `--trials work/pairs --out work/recomputed` to repack your own simulation. The [decision traces](../results/paired.jsonl.gz) contain all 199 calibration blocks and all 400 test blocks with hashes of the inputs. The [summary](../results/paired.json) includes paired intervals and conditional error.
+
+| Rule | Within 15 cm of 400 | Any false emission in 400 paired empty blocks |
+|---|---:|---:|
+| Repeat the same view | 9 | 9 |
+| Move left | 226 | 4 |
+| Move right | 268 | 7 |
+| Choose from A | 268 | 7 |
+| Require only persistence after moving | 13 | 4 |
+
+The planner chose the right station in every case. On that side, none of 400 plain controls triggered but 7 sensor-fixed ones did. This exceeds the nominal 1% rate on this realization. The rank test controls a probability averaged over calibration and future exchangeable null draws. It does not fix the risk conditional on a particular calibration set. Repeating a view could not discriminate the matched pair. Even movement failed for a room-fixed echo. When the echo shifted by 50%, 85% and 100% of the modeled displacement, it triggered 100, 260 and 284 times respectively. The last count equals the number of positive emissions, including the 16 that missed the position tolerance.
+
+## Follow-up for partial echoes
+
+This is a distinct protocol prompted by those failures. We leave the first policy in the app unchanged. Fix a rightward 16 cm move, the same 12/12/8 exposure budgets and the same simulator. The new calibration seeds are 1310000–1310649 and the test seeds are 1650000–1651599. Smoke tests 714001–714003 are excluded. Use the worst score within each matched block among a blank scene, a device-fixed echo and a half-displacement echo. The paired construction specifies a discrete family of nulls. Interpolation and nearly world-fixed motion need their own checks.
+
+All readouts share the same 625 spatial candidates, calibrated input, three response maps and candidate position. Fit a nonnegative gain per visit. For a displacement fraction r, let L(r) be the best joint sum of squared positive supports. Use the location maximizing L(1). Let P be the lesser signed support at that location over the two stations. Compare three readouts.
+
+- **Persistence** uses P.
+- **Fixed** takes the minimum of P and the signed square root of L(1) − L(0).
+- **Composite** also takes the minimum with the signed square root of L(1) − L(0.5).
+
+For each readout use strict exceedance of the second largest of 650 block maxima. The cut is a one-sided [statistical tolerance limit](https://doi.org/10.1214/aoms/1177731788). If independent calibration and new blocks follow the same distribution, the probability over calibration that a rule has true false-block risk above 1% is at most `0.99^650 + 650 × 0.01 × 0.99^649`. This counts at most one draw in the top percentile. Strict exceedance handles ties conservatively. The union bound over all three rules is 0.03303. The statements apply to one matched block from this simulation distribution. They do not cover a new nuisance family, repeated attempts, per-room conditioning or real observations.
+
+Report all three rules, localizations within 15 cm over 1,600 target episodes, conditional 90th percentile error, blank and echo-specific false rates, their blockwise union and the outside-family displacement fractions 0.25, 0.85 and 1. A quarter shift is an uncalibrated interpolation even though it lies between the modeled endpoints. The 100% case has the target's exact observations. Compare the composite rule to both others by resampling whole test blocks. No additional tuning or small-interval choice by test outcome.
+
+```sh
+python -m experiments.paired.tolerance calibrate
+diff -u results/tolerance-gates.json work/tolerance/gates.json
+python -m experiments.paired.tolerance test
+python -m experiments.paired.tolerance_report --trials work/tolerance --out work/recomputed
+```
