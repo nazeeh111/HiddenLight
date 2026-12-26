@@ -101,10 +101,28 @@ class Plan:
         )
 
 
+def require_distinct(*visits):
+    """Reject copied raw samples even after metadata or integer-width changes.
+
+    This is a simulation-specific check. It cannot authenticate data or detect
+    every possible manipulation. Each visit still needs its own calibration.
+    """
+    seen = set()
+    for rec in visits:
+        for frame in rec.frames:
+            if frame.hist is None:
+                raise ValueError("missing exposure in registered burst")
+            raw = np.asarray(frame.hist, dtype="<i4").tobytes()
+            if raw in seen:
+                raise ValueError("reused histogram. Collect a new exposure at both poses")
+            seen.add(raw)
+
+
 def plan(first: Recording):
     """Choose a displacement without access to any follow-up samples."""
     if not first.session.endswith("-a"):
         raise ValueError("start with view A")
+    require_distinct(first)
     y, fit = _observation(first)
     g = first.geometry
     grid = g.grid()
@@ -139,6 +157,7 @@ def contrast(p: Plan, second: Recording, dx_m: float | None = None):
     if second.session != first.session[:-1] + "b" or second.frames[0].t_ns <= first.frames[-1].t_ns:
         raise ValueError("need a new exposure from the same registered episode")
     second.require(first.settings, shifted(first.geometry, dx))
+    require_distinct(first, second)
     y, fit = _observation(second)
     if fit == p.initial_calibration:
         raise ValueError("use an independent second calibration")

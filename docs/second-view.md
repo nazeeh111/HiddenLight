@@ -68,3 +68,9 @@ diff -u results/tolerance-gates.json work/tolerance/gates.json
 python -m experiments.paired.tolerance test
 python -m experiments.paired.tolerance_report --trials work/tolerance --out work/recomputed
 ```
+
+## Independent-exposure check
+
+A different time, session name or calibration ID cannot by itself establish a new measurement. Before planning or scoring a registered pair, compare every 16 by 48 histogram in both visits, including both references. Convert integer widths to signed 32-bit for this check. Reject any repeated sample. This deliberately conservative check is limited to this simulation design. It cannot prove physical provenance or detect every form of data reuse.
+
+After [the original archives](https://github.com/nazeeh111/HiddenLight/commit/9b48228686871a120ea4fd554fac102781c544cc), the stronger check changed the procedure fingerprint. We regenerated the complete 599-record and 2,250-record studies. Both calibrations were unchanged numerically. Every measurement hash, score and decision in the decompressed archives matched byte for byte. The [comparison receipt](../results/exposure-check.json) lists the original and updated identifiers and both trace digests. No ranks, thresholds or labels were adjusted.

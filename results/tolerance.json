@@ -10,7 +10,7 @@
     "failure_limit_one": 0.011008372367285267,
     "failure_limit_simultaneous": 0.0330251171018558,
     "order": 649,
-    "procedure": "699584dca0d9ee01f2e118c9f305c1a63a772ab68117d2bad02cfb066fe6f616",
+    "procedure": "92996359302e9bc9d316d40afb6012e0fc823f59079b383138a7b10a11e900cf",
     "rules": {
       "composite": {
         "maxima_sha256": "b3f009d1b6de527336564caaaa174c39d4dca6cf17fa7406100288b8ac3486ce",

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from hiddenlight.parallax import _dictionary, _observation, _scores, shifted
+from hiddenlight.parallax import _dictionary, _observation, _scores, require_distinct, shifted
 from hiddenlight.recording import canonical, digest
 
 from ..report import BASE, save_report
@@ -49,6 +49,7 @@ class Maps:
         for delta in (0, DX / 2, DX):
             pose = replace(self.g, screen_x=self.g.screen_x - delta)
             self.matrices.append(_dictionary(pose, self.t, self.grid - [delta, 0])[0])
+        require_distinct(first)
         y, self.fit = _observation(first)
         self.primary = _scores(self.matrices[0], y)
 
@@ -59,6 +60,7 @@ class Maps:
         ):
             raise ValueError("use an independent follow-up from the same episode")
         second.require(self.t, shifted(self.g, DX))
+        require_distinct(self.first, second)
         y, fit = _observation(second)
         if fit == self.fit:
             raise ValueError("calibrate at both stations")

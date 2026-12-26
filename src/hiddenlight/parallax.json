@@ -26,7 +26,7 @@
     ],
     "wall": 12
   },
-  "procedure": "ea8ae3b4e27d8babcc3c822ef36ab0c965dff0f18c7150f735a39b83d706c804",
+  "procedure": "419f529c9c95e92dce1fae6e25629c2f1bda767b8a41b2615470bfa2857381d8",
   "rules": {
     "adaptive": {
       "alpha": 0.01,

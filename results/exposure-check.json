@@ -1,0 +1,18 @@
+{
+  "original": "9b48228686871a120ea4fd554fac102781c544cc",
+  "scope": "Reject copied exposures without changing any numerical policy, measurement or decision.",
+  "studies": {
+    "paired": {
+      "identical_decompressed_sha256": "5bd9e45b54fc8d8fb1203afb0d4a446944e3548d0db4f2eae3c90f340531b87d",
+      "initial_procedure": "ea8ae3b4e27d8babcc3c822ef36ab0c965dff0f18c7150f735a39b83d706c804",
+      "rechecked_procedure": "419f529c9c95e92dce1fae6e25629c2f1bda767b8a41b2615470bfa2857381d8",
+      "rows": 599
+    },
+    "tolerance": {
+      "identical_decompressed_sha256": "88d2de64196f54c58dbaf9ab0f8294ea00876c806a3c472754c27e53af810f80",
+      "initial_procedure": "699584dca0d9ee01f2e118c9f305c1a63a772ab68117d2bad02cfb066fe6f616",
+      "rechecked_procedure": "92996359302e9bc9d316d40afb6012e0fc823f59079b383138a7b10a11e900cf",
+      "rows": 2250
+    }
+  }
+}
