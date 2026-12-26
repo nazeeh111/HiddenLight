@@ -1,0 +1,67 @@
+# Detecting a new return without knowing its start time
+
+An interferer that moves away from the trained delay and column can create persistent [false tracks](interference.md). An independently cleared [empty reference](renewal.md) is a strong intervention when the disturbance persists. Here the question is whether the instrument can reject one **previously unannounced** local source while the scene stays occupied.
+
+This is a follow-up simulation. The displaced-source results motivated its design. It uses new synthetic samples, a separate development set and a fixed evaluation schedule. It gives no right to label arbitrary data as empty or to change an acquisition setting in software.
+
+## Predictions and controls
+
+A new source produces a change across nearby zones. A stationary reflector contributes to the measured level but approximately cancels in the change. An entering target can also produce a large change. We test whether comparing the change against plausible panel returns prevents the filter from suppressing the target itself.
+
+All methods use the same measurements, the [split optical filter](families.md) with 624 joint position and path states and the same current support and coherence checks. They start from the original five directions learned from eight prior empty controls. Each receives 24 wall and 24 empty samples for its own calibration. There is one decision for every subsequent frame. No inference receives a source onset, waveform, object identity, event, independent label or future observation. The simulated detector law is visible in the acquisition settings but ignored in the calculation.
+
+| Readout | Background treatment | What the comparison tests |
+|---|---|---|
+| `fixed` | Five pilot directions | Original split filter |
+| `expanded` | 24 translated directions | Cost of removing a larger space at every frame |
+| `contrast` | Previous four frames minus the preceding eight | Selection without a competing panel explanation |
+| `level-check` | Previous four frames relative to the fitted empty level, with panel check | Effect of keeping the stationary signal in the selector |
+| `contrast-check` | Previous four minus the preceding eight, with panel check | Proposed conditional selection |
+
+## What is available at frame t
+
+1. Use the 26 late bins. Subtract the empty mean, centre each zone and divide by the fitted noise scale. For selecting the extra direction use these residuals **before** removing the five pilot directions. Initialize a 12-frame history with the final 12 empty references.
+2. Correlate the lagged change against 51 unit templates for interference. There are three adjacent column pairs and 17 candidate delays at full-clock bins 39 through 55. The template has the same mean profile in each detector row, a Gaussian width of 2.1 bins and a 2 to 1 column ratio. Use the same centering and scaling for each template. Divide the contrast by $\sqrt{1/4+1/8}$ or the empty-referenced level by $\sqrt{1/4+1/24}$. These scales are working normalizations. Overlap, photon statistics and subtraction prevent a simple Gaussian interpretation.
+3. Require a maximum interference score at least 7. For both checked variants, require it to be at least the largest of the 624 unit panel correlations for that same lagged signal. The winning direction is applied to the **next** frame after the evidence was collected. Allow a stronger eligible match in the next three updates and then lock the direction. The detector is designed for one persistent change. It need not recover after a mistaken selection.
+4. Apply the original five-direction projection and noise scaling to four basis vectors for that pair and delay. Each column has a pulse and a delay derivative. QR factorization produces four orthonormal directions. Remove this space from the current residual and from every optical template. Renormalize the remaining templates before computing the scores. Use the unchanged optical filter, including its absence state. No position is copied from a preceding frame.
+
+The [NumPy specification](../experiments/pulse.py) and [compiled loop](../experiments/fast/pulse.cpp) use one full spatial correlation per exposure. Two low-rank corrections recover the pre-projection score for the competing explanation. A separate correction restores clipped components for this diagnostic only. Direct multiplication in [the pilot check](../experiments/pulse_pilot.py) tests this identity on every decision. The approach uses classical [matched subspace detection](https://doi.org/10.1109/78.301849) with a source hypothesis selected from past data. Its thresholds do not imply a false-alarm guarantee.
+
+## Development record
+
+Eight pilot room, object and trajectory blocks (896–903) give 48 recordings. Early trials without the competing explanation sometimes selected the entering panel as the source. The [pilot traces](../results/pulse-pilot.jsonl.gz) provide preceding-window maxima for the level and change statistics, with and without the trained projection. The [pilot summary](../results/pulse-pilot.json) reports 80 combinations across those four choices, cutoffs 5 to 9 and no check or margins of 0, 1 and 2 over the best panel score.
+
+The development criterion used the unprojected change and a panel check. Exclude premature activations, activations on lamp-only controls and wrong pulse locations. A correct final location requires the exact column pair and a centre within 1.5 bins. Maximize correctly identified source takes, then minimize total first activation delay, then cutoff and margin. This chose 7 and 0. We apply the same cutoff to all three adaptive variants. The level control uses the same margin. Selection is exploratory on the pilots. The original tracker gates and user-facing default remain unchanged.
+
+### Numerical check before the freeze
+
+An early single-precision implementation agreed on every state but disagreed on one reported radius. In block 899, linear retracing frame 182, the cumulative mass at one grid radius was within a millionth of 0.90. The implementations selected adjacent radii about 1.27 cm apart. We changed scoring for all five arms in this study to double precision, retained the 0.0001 numerical tolerance and repeated all 48 pilot takes. All 36,480 decisions then matched in state, reason and selected direction. All six reported maximum absolute differences were below $2 \times 10^{-14}$ on this build. Earlier experiments were left unchanged.
+
+The checked contrast recognized the injected pulse in 36 of 36 pilot takes and made no selection in 12 lamp-only controls. It localized 457 of 576 frames in the principal window and emitted 3 false positions in 3,712 negative slots. These figures describe development and cannot establish transfer.
+
+## Held-out design
+
+The [generator](../experiments/pulse_scene.py) varies survey, pulse, reflectance, height, target path and random draws across 40 new blocks numbered 3216–3255. For each block use the linear and first-arrival readouts, each with an empty control, a retracing panel and a diffuse panel. Initial references are shared between cases within a detector and charged to each take. Each exposure has one timestamp. The conditions below are balanced at both 600 and 1,200 integrated incident counts at the stop. Each of eight cells contains five distinct blocks.
+
+- **Lamp only** changes the ambient level during the stop. There is no new local source.
+- **Early** introduces the local source without a lamp at scene slot 5 through 10, before entry at 16.
+- **Pulse only** introduces the source without a lamp at a random slot from 60 through 91.
+- **Both** adds the lamp and source together at a random slot from 60 through 91.
+
+Each local source has a random adjacent column pair with common centre from 40 to 53 bins, width from 1.65 to 2.55 bins, peak height from 16 to 30 and second column ratio from 0.25 to 0.75. The delay is continuous. The source family, but not its particular draw, is known to the model. The source remains on. The scene has 152 frames at 25 Hz. The panel is stationary from scene slots 52 to 127 inclusive. It leaves at 128.
+
+The principal window is the **first 36 slots starting at source onset during a hold**. Include the entire detection delay. In the pulse-only and both conditions this yields 2,880 slots for localization within 15 cm. Compare all five readouts at the established limits over 17,920 positives and 18,560 negatives, including 80 wholly empty controls. Count every missed or withheld positive against coverage. Count false reports even if late. Also report all 12,160 stationary slots, affected empty takes, interrupted holds, radius coverage, 90th percentile position error, 95th percentile service time and a single-worker 25 Hz queue model. Use 10,000 paired bootstrap draws with seed 17931, resampling complete blocks within the eight cells. Intervals are descriptive.
+
+Each method is charged 460.8 seconds of nominal reference sampling, including 5,760 empty frames. Calibration computation and precomputation of the 51 possible projections are separate setup costs. Time the one-thread native update with its Python dispatch, input layout checks and decision conversion. The additional 51 nuisance scores and low-rank corrections use the same deadline. Rotate the order of the five methods through all ranks once in each cell for each detector and case. After timing each take, independently advance the Python readout with the same fitted coefficients and record disagreements. Both implementations use the same template builder. Native results are the stated endpoint. No USB read, display, physical calibration or independent clock synchronization is timed.
+
+## Reproduction
+
+Use the [one-thread environment](reproduction.md#host-and-dependencies) and a C++17 compiler on macOS or Linux to repeat the trials. The audit of published traces needs only the base package and checkout.
+
+```sh
+python -m experiments.pulse_study pilot
+python -m experiments.pulse_study test
+python -m experiments.pulse_study audit
+```
+
+The [runner](../experiments/pulse_study.py) writes under `work/pulse` and `work/recomputed` by default. It checks the published pilot and method hashes before testing. Compare the results without replacing the release. For a different build, specify new `--trials` and `--out` directories. Use independent samples for changes to the measurement process.
