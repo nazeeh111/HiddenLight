@@ -1,0 +1,63 @@
+{
+  "published_input": "67543269cd0c92ea7e8d4cf85dbbdc874e9a1ef66230259ec8f9ccb685a3c098",
+  "published_processed": {
+    "all_zero_frames": 0,
+    "consecutive_nonzero_pairs": 474,
+    "extrema": [
+      15,
+      53
+    ],
+    "frames": 475,
+    "median_l1_change": 1.0530478,
+    "median_largest_zone_fraction": 0.1140964,
+    "negative_fraction": 0.0,
+    "nonzero_delay_indices": 39,
+    "nonzero_fraction": 0.1405119
+  },
+  "reference_config": {
+    "num_lct_bins": 128,
+    "pulse_half_width": 7,
+    "start_bin_track": 30,
+    "zero_first_k_bins": 15
+  },
+  "scope": "Representation audit only. Recorded settings, amplitudes, motion and time bases are not matched.",
+  "simulated_then_processed": {
+    "empty": {
+      "inputs": "72cbbc0dcc4316b7a6b882120a5fb55c66994600e6938b3a7811e9ddd33d58be",
+      "processed": {
+        "all_zero_frames": 0,
+        "consecutive_nonzero_pairs": 241,
+        "extrema": [
+          15,
+          39
+        ],
+        "frames": 242,
+        "median_l1_change": 0.6773638,
+        "median_largest_zone_fraction": 0.0841403,
+        "negative_fraction": 0.0,
+        "nonzero_delay_indices": 25,
+        "nonzero_fraction": 0.1494443
+      },
+      "scene_start": 12
+    },
+    "stop": {
+      "inputs": "f647440eaf2f283d18d0ce8a4bcc8a5c56aac84148a6433add1d62496a49cab0",
+      "processed": {
+        "all_zero_frames": 0,
+        "consecutive_nonzero_pairs": 241,
+        "extrema": [
+          15,
+          39
+        ],
+        "frames": 242,
+        "median_l1_change": 0.6276035,
+        "median_largest_zone_fraction": 0.0826477,
+        "negative_fraction": 0.0,
+        "nonzero_delay_indices": 25,
+        "nonzero_fraction": 0.1534959
+      },
+      "scene_start": 12
+    }
+  },
+  "upstream": "15314de422a765a2d1b72ea7037dfafb2f908d7c"
+}

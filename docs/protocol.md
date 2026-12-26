@@ -85,3 +85,9 @@ diff -u results/predictive-pilot.json work/predictive/pilot.json
 python -m experiments.predictive test
 python -m experiments.predictive_report --trials work/predictive --out work/recomputed
 ```
+
+## Counterfactual acquisition windows
+
+The [representation check](../results/domain.json) compares the 475 published, processed arrays to the two demos passed through the pinned upstream preprocessing function. Run `python -m experiments.domain_check ../consumer-nlos` to repeat it. A nonzero delay index has at least one nonzero zone value somewhere in the series. For each nonzero frame divide the whole array by the sum of its absolute entries, then take the L1 distance between consecutive normalized arrays. This diagnostic cannot identify the cause of any difference. In particular the default in upstream `config.py` is not evidence for the settings used to record the paper data.
+
+This mismatch motivated a separate simulation sweep. Before running it we fixed the acquisition starts at 8, 12, 16 and 30 and the room and object identifiers at 121–128. For each identifier generate an entry–stop–exit–return and an empty level-step control at every setting. The forward simulator draws new count histograms under each timing window with common random seeds to match trajectories. The reference budget, sample clock, delay increment and estimator stay fixed. Report rejections, stationary coverage, total localization counts and empty errors at the released operating point. Keep the full denominators if calibration fails. These tests evaluate compatibility of this estimator with a simulated window. They cannot establish performance of the original upstream tracker on its own hardware. Run `python -m experiments.windows`.
