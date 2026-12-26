@@ -173,17 +173,56 @@ function showMinute(study){
   minutePlot(pair,level,sec);
 }
 
+function showOnset(item,queued){
+  const offset=Number($("offset").value),slot=offset+8;
+  const clock=queued?"queued":"timely";
+  const selected=$("onsetMetric").value||"hits";
+  const measure=selected==="timely"?clock:selected;
+  const rows=$("onsetRows");
+  rows.replaceChildren();
+  $("offsetValue").textContent=(offset>0?"+":"")+offset+"  ·  "+(offset*40)+" ms";
+  const first=item.aligned[0];
+  $("onsetInfo").textContent=({
+    hits:"Correct within 15 cm in "+first.present+" occupied takes. Withheld positions are misses.",
+    timely:"Correct within 15 cm and 40 ms, "+(queued?"including the modeled wait.":"timing each update separately."),
+    identified:"Correct column pair and delay within 1.5 bins. No credit for activation before or at the onset.",
+    false:"Any position in the "+first.empty+" empty controls counts as an error. Shorter bars are better."
+  })[selected];
+  const [level,contrast]=item.aligned.slice(-2);
+  $("onsetSummary").textContent="At frame +35, checked contrast identified the source in "+contrast.identified.at(-1)+
+    " takes and checked level in "+level.identified.at(-1)+". Source identification and correct target localization can disagree.";
+  item.aligned.forEach((v,i)=>{
+    const tr=make("tr",""),head=make("th",item.rows[i].name);
+    head.setAttribute("scope","row");tr.append(head);
+    for(const key of ["hits",clock,"identified","false"]){
+      const n=v[key]?.[slot],base=key==="false"?v.empty:v.present;
+      const fraction=n==null?"—":digits(n)+" / "+digits(base);
+      const entry=make("td",showCounts||n==null?fraction:(100*n/base).toFixed(1)+"%");
+      entry.title=fraction;tr.append(entry);
+    }
+    rows.append(tr);
+  });
+  onsetPlot(item.aligned,measure,offset);
+}
+
 function showPairs(item,queued){
   const select=$("jointFilter");
   $("jointControl").hidden=!item.joint;
   if(select.dataset.study!==item.title){
     select.replaceChildren(new Option("Frames","frames"));
     item.joint?.forEach((v,j)=>select.add(new Option(v.title,String(j))));
+    if(item.aligned)select.add(new Option("Change timeline","onset"));
     select.value="frames";
     select.dataset.study=item.title;
   }
   const choice=item.joint?.[select.value];
   $("jointView").hidden=!choice;
+  const timeline=!!item.aligned&&select.value==="onset";
+  $("onsetView").hidden=!timeline;
+  if(timeline){
+    $("studyTable").hidden=true;
+    showOnset(item,queued);return true;
+  }
   if(!choice)return false;
   $("studyTable").hidden=true;
   const body=$("jointRows");
@@ -369,6 +408,7 @@ function render(){
   if(view==="studies"&&evidence&&$("study").children.length){
     const item=evidence.studies[Number($("study").value)];
     if(item.pairs)showMinute(item);
+    else if(item.aligned&&!$("onsetView").hidden)showOnset(item,$("backlog").checked);
     return;
   }
   if(view==="challenge"){showVisits();return;}
@@ -600,6 +640,13 @@ async function init(){
   $("strength").onchange=$("room").onchange=showStudy;
   $("second").oninput=$("goal").oninput=showStudy;
   $("restoreGoal").onclick=()=>{$("goal").value="90";showStudy();};
+  $("offset").oninput=$("onsetMetric").onchange=showStudy;
+  $("onsetZero").onclick=()=>{$("offset").value="0";showStudy();};
+  $("onsetPlot").onclick=e=>{
+    const {left,step}=onsetScale($("onsetPlot").clientWidth);
+    $("offset").value=String(Math.max(-8,Math.min(35,Math.floor((e.offsetX-left)/step)-8)));
+    showStudy();
+  };
   $("minutePlot").onclick=e=>{
     const w=$("minutePlot").clientWidth,left=w<560?76:135;
     $("second").value=String(Math.max(1,Math.min(60,1+Math.floor(60*(e.offsetX-left)/(w-left-14)))));

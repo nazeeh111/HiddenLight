@@ -269,6 +269,15 @@ def test_study_tables_are_read_only_and_never_score_an_upload():
     for r in unknown["rows"]:
         assert (r["present"], r["stationary"], r["empty"]) == (17920, 12160, 18560)
         assert r["queue"]["timely"] <= r["timely"] and r["queue"]["p95_ms"] >= r["p95_ms"]
+    assert len(unknown["aligned"]) == 5
+    for r in unknown["aligned"]:
+        assert (r["present"], r["empty"], r["start"]) == (80, 40, -8)
+        for k in ["hits", "false", "timely", "queued"]:
+            assert len(r[k]) == 44
+        for q, t, h in zip(r["queued"], r["timely"], r["hits"], strict=True):
+            assert 0 <= q <= t <= h <= 80
+        assert max(r["false"]) <= 40
+    assert sum(unknown["aligned"][-1]["hits"][8:]) == 2413
     assert [c["affected"] for c in whole["controls"]] == [283, 0]
     assert len(whole["pairs"]) == 30
     for k, count in (("hold-100", 18), ("hold-65", 3)):

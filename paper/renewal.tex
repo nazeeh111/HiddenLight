@@ -1,0 +1,57 @@
+\newpage
+\section{When can a new reference help?}
+\label{sec:renew}
+The displaced-source experiment changes illumination while a target
+may be present. When the interference persists, an operator may instead
+be able to clear the room, measure its new response and begin a fresh
+session. This action incurs downtime. It cannot maintain a continuous
+track across the intervention.
+
+\paragraph{A matched calibration comparison.}
+Keep the two-path filter with its original five trained directions. Use
+two development blocks followed by 16 disjoint room--panel blocks, with
+the same balanced displacements and both detector laws. At each detector,
+draw a 24-frame wall measurement. Then independently acquire two empty
+references, each of 24 frames. The first uses the original ambient field.
+The second includes the displaced two-column source and changed lamp.
+Both occur before the test object enters.
+
+For each of the three scene types, draw a new 152-slot scene under the
+persistent changed light. Include the same entry, hold and removal times as
+in Section~\ref{sec:transport}. Process the exact same science observations
+twice, with the same direct calibration and different preceding empty
+references. Check the identity of every measurement outside the empty
+reference. The new reference changes the fitted mean and noise estimate.
+Nothing else about the filter changes.
+
+There are 96 matched takes, including 32 wholly empty controls.
+Each arm is charged 184.32\,s of nominal calibration sampling,
+including 2,304 empty slots. A second 24-frame empty burst takes
+0.96\,s on this clock, before any clearing or alignment cost.
+To resume after a physical mount shift the survey must also be verified
+and the direct reference renewed.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Persistent displaced source. Each row has 3,584 positive slots,
+2,432 stationary slots and 3,712 negative slots. F counts false positions.
+E and Wall are the 90th percentile error among positive emissions in cm
+and the 95th percentile inference time in ms.}
+\label{tab:renew}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Detector & Reference & Localized & Held & F & E & Wall\\
+\midrule
+\RenewRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\RenewResult{}
+
+The comparison requires a known empty state that can actually be
+reproduced. Fitting the reference from low-confidence tracker outputs
+can absorb a stationary target. An uncertain operator label, a changed
+mount, or a new source that moves again after calibration requires another
+test. If the room cannot be cleared and plausible backgrounds remain
+indistinguishable, abstention is an appropriate outcome.

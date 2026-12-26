@@ -223,3 +223,37 @@ function minutePlot(pair,level,selected){
   for(const pos of [x-.5,x+bw+.5])line(pos,8,pos,194,ink,1.5);
   rect(x-1,5,bw+2,3,ink);
 }
+
+function onsetScale(width){
+  const left=width<520?78:160;
+  return {left,step:(width-left-12)/44};
+}
+
+// All columns have the same denominators. A gap denotes an inapplicable measure.
+function onsetPlot(rows,metric,offset){
+  const {w,line,rect,label}=panel("onsetPlot"),{left,step}=onsetScale(w);
+  const names=w<520?["Fixed","Expanded","Contrast","Level +","Contrast +"]:
+    ["Fixed","Expanded","Contrast","Level + panel","Contrast + panel"];
+  const color=metric==="false"?"#f18b99":metric==="identified"?"#66c6a6":blue;
+  const start=left+8*step,tick=left+(offset+8.5)*step;
+  rect(left,24,8*step,221,"#21252c");
+  label("Source begins",start+5,11,"#efc271");
+  rows.forEach((row,j)=>{
+    const values=row[metric],y=26+j*45;
+    const base=metric==="false"?row.empty:row.present;
+    label(names[j],left-10,y+19,values?ink:muted,"right");
+    if(values){
+      values.forEach((value,i)=>{
+        if(value==null)return;
+        const x=left+i*step,b=Math.max(1,step-1);
+        rect(x,y,b,36,"#2a2e34");
+        if(value)rect(x,y+36*(1-value/base),b,36*value/base,color);
+      });
+    }else label("No selector",start+8,y+18,muted);
+  });
+  line(start-.5,23,start-.5,245,"#efc271",1.2);
+  line(tick,metric==="identified"?113:23,tick,245,ink,1.5);
+  for(const t of [-8,0,8,16,24,35]){
+    label(String(t),left+(t+8.5)*step,259,t===0?"#efc271":muted,t===35?"right":"center");
+  }
+}

@@ -298,6 +298,8 @@ def evidence():
         ["pulse-" + k for k in arms],
     )
     add_queue(fresh, [profiles[k]["queue"] for k in arms])
+    aligned = read("onset")["test"]["profiles"]
+    fresh["aligned"] = [aligned[k]["aligned"] for k in arms]
     groups.append(fresh)
     paired = read("joint")
     pair_options(first, paired["short"])

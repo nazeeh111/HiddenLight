@@ -1,0 +1,209 @@
+% Generated from the checked study summaries.
+\newcommand{\ReturnResult}{%
+The primary endpoint ends before departure. In a secondary tally of the 23-slot stops after re-entry, the default localized 873 of 920 slots and missed 2 entire holds. Pooling both intervals gives 5,017/5,080 hits.%
+}
+\newcommand{\AbstractResult}{%
+It localized 99.6\% of slots within 15\,cm during the 40 first stops of 4.16\,s each. It emitted in 19 of 11,320 known-empty slots. No method met all three limits in the initial timing run.%
+}
+\newcommand{\MethodsRows}{%
+Upstream PF & 38.3 & 0.7 & 50.9 & 100.00 & 90.9 & 49.1 & 2745.1 & 33.11 \\
+PF with rejection & 0.0 & 0.0 & 0.0 & 0.00 & --- & --- & 2745.1 & 33.11 \\
+Bernoulli particles & 96.1 & 82.4 & 100.0 & 10.52 & 7.6 & 90.5 & 131.9 & 1.52 \\
+Bernoulli grid & 97.3 & 85.0 & 99.6 & 10.51 & 7.3 & 86.8 & 110.5 & 1.27 \\
+Adaptive mean & 30.9 & 26.6 & 6.9 & 16.91 & 39.6 & 51.6 & 106.7 & 1.24 \\
+Gated mean & 51.3 & 45.0 & 51.0 & 47.09 & 40.0 & 61.3 & 102.8 & 1.25 \\
+Temporal CNN & 94.9 & 71.4 & 98.1 & 0.34 & 12.4 & 84.2 & 336.0 & 2.24 \\
+\midrule
+Grid + columns & 96.7 & 73.3 & 99.3 & 0.88 & 7.2 & 87.0 & 319.7 & 1.80 \\
+Particles + columns & 95.6 & 70.4 & 99.6 & 0.74 & 7.5 & 90.8 & 352.6 & 2.06 \\
+\textbf{Motion + columns} & 85.2 & 62.8 & 99.6 & 0.17 & 7.0 & 87.7 & 298.7 & 1.76 \\
+\midrule
+Zone + projection & 85.4 & 74.2 & 99.6 & 1.53 & 7.1 & 87.5 & 116.3 & 1.28 \\
+Global + projection & 76.9 & 65.6 & 90.0 & 1.76 & 16.6 & 61.6 & 116.1 & 1.33 \\
+Zone + fixed & 41.9 & 36.6 & 51.4 & 19.24 & 38.8 & 63.3 & 105.7 & 1.25 \\
+Global + fixed & 37.5 & 32.6 & 45.0 & 19.40 & 42.4 & 47.0 & 117.7 & 1.29 \\%
+}
+\newcommand{\BackgroundsRows}{%
+Unchanged & 1355 & 832 & 0 & 6.7 & 8 \\
+Ramp & 1362 & 831 & 0 & 7.0 & 7 \\
+Steps & 1391 & 831 & 0 & 6.8 & 7 \\
+Moving peak & 1378 & 832 & 1 & 6.6 & 8 \\
+Single column & 1365 & 818 & 18 & 8.9 & 7 \\%
+}
+\newcommand{\NeuralSetup}{%
+Training took 178.7 minutes of host wall time. The chosen weight threshold was 0.5 and the fixed radius was 11.2\,cm.%
+}
+\newcommand{\MainResult}{%
+No method met all three limits in the initial timing run. The default localized 6,851 positive slots, with 5,053 inside the deadline. The room bootstrap intervals in percentage points were [84.3, 86.4] for spatial coverage and [99.0, 100.0] for stop retention. There were 1,071 positive slots without a position. None of the 40 entirely empty takes produced a position. All 19 false positions occurred in the 1,160 post-exit slots (1.6\%). The observed inclusion of 87.7\% should be compared with the nominal 90\%.%
+}
+\newcommand{\AblationResult}{%
+For the motion gate, the change in coverage from individual timing versus one global delay was +8.5 percentage points with projection and +4.4 with fixed subtraction. Projection changed coverage by +43.5 points with individual timing and +39.4 with global timing. These contrasts keep the motion threshold fixed.%
+}
+\newcommand{\ResponseResult}{%
+Median delays among resolved episodes were entry 0.52\,s (40/40), absence after exit 0.08\,s (32/40), return 0.56\,s (39/40). Of 40 takes localized at least once in the five slots before the stop, 37 retained every slot. Conditional retention was 99.6\%. The longest interruption across all stops was 0.56\,s.%
+}
+\newcommand{\FastRows}{%
+Motion + columns & 81.1 & 95.0 & 19 & 0.12 & 35.7 & 157.7 & 47 \\
+Grid + columns & 91.6 & 93.8 & 100 & 0.12 & 39.3 & 158.7 & 42 \\%
+}
+\newcommand{\RouteRows}{%
+Motion + columns & 2376 & 2369 & 2369 & 29 & 31 \\
+Grid + columns & 2385 & 2357 & 2357 & 31 & 64 \\
+Particles + columns & 2385 & 2356 & 2356 & 37 & 68 \\
+Temporal CNN & 2380 & 385 & 2343 & 1526 & 40 \\%
+}
+\newcommand{\RouteResult}{%
+Each estimator paid for 1,440 wall and 1,440 empty reference slots. There were 8,032 negative scene slots. The paired change from the original to the rotated stop, in percentage points, was -0.3 (95\% interval [-1.3, 0.7]) for motion with column confirmation and -83.1 (95\% interval [-93.0, -71.9]) for the learned estimator. We resampled entire room--object blocks 10,000 times. The learned estimator localized 32.1\% at increasing bearings and 0.0\% at decreasing bearings.%
+}
+\newcommand{\LongResult}{%
+The default retained 21.8\%, 67.4\%, 97.0\% of the 9,000 stationary slots at each strength in ascending order. No hold was uninterrupted at any of the three strengths. Average time from the stop to the first miss, restricted to 60\,s, was 0.02, 3.04, 9.52\,s. Longest single interruptions were 9.56, 6.04, 3.40\,s. On empty runs, 184 of 9,276 slots received a position across 6 of 6 takes. The longest false run lasted 0.08\,s. Counting only the fraction of slots can hide frequent short false episodes.%
+}
+\newcommand{\RecoveryResult}{%
+Across six runs, the numbers of positions during gaps, clipping and mount displacement were 0, 0 and 0. Median resolved times were 0.00\,s (6/6) after the first gap, 0.00\,s (6/6) after clipping, 0.00\,s (6/6) after the second gap and 0.70\,s (6/6) at return.%
+}
+\newcommand{\TwinResult}{%
+The default emitted in 127 of 1,380 static-onset slots and 852 of 852 post-replacement slots under each labeling. In the latter group 852 positions were accurate if the object stayed. Every emission was false under the matched empty interpretation.%
+}
+\newcommand{\ExitResult}{%
+All 19 post-exit errors of the default rule were over 40\,cm from the last true position and 15 occurred at least 200\,ms after disappearance. The sequential check left 0 false reports in 11,320 negatives, at a cost of 3 stationary hits and 27 localized slots overall.%
+}
+\newcommand{\PredictiveResult}{%
+The original and additional checks respectively localized 74.0\% and 71.4\% of 78,456 positive slots. The paired change was -2.6 percentage points (95\% bootstrap interval [-3.1, -2.1]). False reports changed from 603 to 0 in 38,664 negative slots ([-1.9, -1.2] percentage points for the difference). Of 24 wholly empty takes, 24 and 0 had at least one emission. Conditional 90th percentile errors were 13.4 and 12.2\,cm. Wall times at the 95th percentile were 299.8 and 357.0\,ms. Timely coverage was 57.7\% and 53.7\%.%
+}
+\newcommand{\EpisodeRows}{%
+Motion + columns & 65\% & 27,517 & 0 & 0 & 5.84 \\
+Motion + columns & 100\% & 40,069 & 2 & 1 & 0.22 \\
+Sequential & 65\% & 25,632 & 0 & 3 & 6.24 \\
+Sequential & 100\% & 39,384 & 2 & 18 & 0.30 \\%
+}
+\newcommand{\EpisodeResult}{%
+The ordinary and sequential rules affected 283 and 0 of 300 empty takes, respectively (6,586 and 0 false positions in 463,800 slots). The corresponding upper risk endpoints were 97.026\% and 0.994\%.%
+}
+\newcommand{\TransportRows}{%
+Motion + columns & 1,646 & 47 & 1,329 & 9 & 118 & 37.0 & 28.8 \\
+Predictive & 1,632 & 26 & 1,205 & 6 & 0 & 35.5 & 26.7 \\
+Diagonal & 1,615 & 131 & 1,266 & 57 & 69 & 34.6 & 28.9 \\
+Fixed mixture & 1,616 & 289 & 1,260 & 169 & 25 & 27.1 & 31.3 \\%
+}
+\newcommand{\QuadratureResult}{%
+At entry and stop in four pilots, increasing these orders to $4\times4$ and $5\times5$ changed integrated mass by at most 0.027\%, the mean delay by at most 0.0019 bins and normalized profiles by 0.0143 in total variation.%
+}
+\newcommand{\TransportResult}{%
+For the default, the paired retention difference (diffuse minus retracing) was -80.0 percentage points, with 95\% bootstrap interval [-87.7, -72.1]. Adding nonconfocal paths at a fixed weight changed diffuse retention by +7.4 points ([3.9, 11.3]) relative to the diagonal model. We resampled whole blocks 10,000 times. Of the default rule's 4,265 stationary misses, 1,601 had reported positions outside tolerance. It emitted on 3 of 48 wholly empty takes.%
+}
+\newcommand{\FamilyRows}{%
+Common, average & 60.5 & 54.8 & 55.8 & 748 & 47.6 & 28.0 & 133.2 \\
+Common, split & 72.9 & 63.3 & 71.5 & 1074 & 65.6 & 18.1 & 181.7 \\
+\midrule
+Trained, average & 64.0 & 57.7 & 57.5 & 62 & 39.4 & 23.5 & 132.8 \\
+Trained, split & 84.5 & 73.1 & 84.8 & 121 & 76.9 & 11.7 & 190.3 \\%
+}
+\newcommand{\FamilyParts}{%
+Linear & Retrace & 576 & 1,247 & 23 & 8.1 \\
+Linear & Diffuse & 532 & 1,061 & 13 & 14.6 \\
+First arrival & Retrace & 571 & 1,103 & 14 & 9.6 \\
+First arrival & Diffuse & 475 & 624 & 5 & 15.1 \\%
+}
+\newcommand{\FamilyContrast}{%
+The estimated changes in retention for splitting were +15.7 points ([11.7, 20.0]) under the common projection and +27.3 points ([20.4, 34.2]) with training. The interaction was +11.6 points ([5.8, 17.7]). Parentheses give descriptive 95\% intervals.%
+}
+\newcommand{\FamilyResult}{%
+The trained split filter retained 6,189 of 7,296 stationary slots and localized 9,083 of 10,752 positives. It emitted 65 positions in wholly empty takes, 0 before entry and 56 after exit. Of 48 wholly empty takes, 15 had a false position. Mean setup took 2.37\,s per take in addition to reference sampling.%
+}
+\newcommand{\FamilyDetails}{%
+Retention with the trained split filter at 600 and 1,200 expected counts, respectively, was 72.6\%, 97.0\%. Its reported radius included the true centre on 76.9\% of positive emissions. A low error among emitted positions cannot compensate for missed detections.%
+}
+\newcommand{\ShiftRows}{%
+Original & Five directions & 2,860 & 6 & 0 & 10.5 & 175.9 \\
+Original & Expanded & 2,066 & 4 & 1 & 11.5 & 188.7 \\
+Displaced & Five directions & 1,649 & 2474 & 28 & 28.4 & 189.6 \\
+Displaced & Expanded & 2,046 & 857 & 16 & 14.9 & 178.4 \\%
+}
+\newcommand{\ShiftResult}{%
+The change in post-step retention under displacement was -36.4 points ([-49.5, -21.7]) with the five-direction basis and -0.6 points ([-9.7, 8.5]) with the expanded one. For the displaced source, expanding the space changed retention by +11.9 points ([3.0, 20.6]) and the fraction of false positions by -21.8 points ([-25.8, -17.8]). All differences use percentage points and parentheses give 95\% intervals.%
+}
+\newcommand{\RenewRows}{%
+Linear & Stale & 1,314 & 752 & 2,723 & 37.4 & 180.6 \\
+Linear & Renewed & 3,257 & 2,333 & 2 & 11.6 & 208.6 \\
+First arrival & Stale & 1,073 & 595 & 2,034 & 53.2 & 186.1 \\
+First arrival & Renewed & 2,604 & 1,809 & 1 & 11.5 & 169.4 \\%
+}
+\newcommand{\RenewResult}{%
+Across both detectors, stationary coverage changed from 27.7\% to 85.2\%. The paired difference was +57.5 percentage points ([46.3, 67.3]). False reports changed from 4,757 to 3 in 7,424 negative slots, a difference of -64.0 percentage points ([-78.5, -48.0]). The number of affected empty takes changed from 32 to 0 of 32. Parentheses give 95\% intervals from 10,000 draws of whole blocks. The two conditions had 0 and 0 failed calibrations.%
+}
+\newcommand{\OperatingResult}{%
+Across all positive slots it gave no position in 4,823 cases, including 183 mistaken absences.%
+}
+\newcommand{\QueueResult}{%
+At 25\,Hz the single-worker queue model reduced timely hits from 3,096 to 615 for the default and from 7,857 to 3,555 for trained split.%
+}
+\newcommand{\PulseRows}{%
+Fixed & 1,777 & 8,387 & 4,902 & 25.0 & 49.2 & 12,170 & 10,157 \\
+Expanded & 1,845 & 8,166 & 2,090 & 17.3 & 55.5 & 11,571 & 9,483 \\
+Contrast & 1,930 & 9,522 & 763 & 13.3 & 50.9 & 13,356 & 11,089 \\
+Level, checked & 2,359 & 10,475 & 56 & 11.3 & 57.6 & 14,191 & 11,597 \\
+Contrast, checked & 2,413 & 10,529 & 166 & 11.6 & 57.1 & 14,207 & 11,420 \\%
+}
+\newcommand{\PulseParity}{%
+All 182,400 states, reasons and selected directions agreed. Maximum absolute coordinate or radius difference on shared outputs was below $10^{-7}$\,m.%
+}
+\newcommand{\PulseResult}{%
+Checked contrast identified the pair and delay (within 1.5 bins) on 172 of 180 source takes. It switched prematurely on 4 and never switched on 4. It activated on 3 of 60 lamp-only takes. It emitted a position in 3 of 80 wholly empty controls. Setup averaged 2.83\,s. Modeled latency p95 was 353.7\,ms, including a wait with p95 313.0\,ms. No readout met all three pooled per-update limits.%
+}
+\newcommand{\PulseEffects}{%
+On W, checked contrast changed coverage by +22.1 points [12.2, 31.4] relative to fixed, +19.7 points [12.2, 27.7] relative to expanded, +16.8 points [8.4, 26.1] relative to contrast alone and +1.9 points [-1.6, 5.5] relative to the checked level.%
+}
+\newcommand{\OnsetResult}{%
+At $u=3$, checked contrast identified the source in 62 of 80 occupied takes and checked level in 20. At $u=35$ the counts were 74 and 55. By the end of the recording they were 74 and 73. Of those final successes, the first activation followed departure in 17 cases for checked level and 0 for checked contrast.%
+}
+\newcommand{\OnsetTradeoff}{%
+During $0\le u\le35$, checked contrast emitted 39 false positions in 1,440 empty slots, compared with 3 for checked level. With the queue, the corresponding on-time target hits were 1,774 and 1,775 of 2,880.%
+}
+\newcommand{\OnsetSplit}{%
+Checked contrast localized 2,773 of 2,964 slots before and 7,756 of 9,196 slots from onset onward.%
+}
+\newcommand{\JointPython}{%
+Upstream PF & 15 & 0 & 0 & 0 & 0 & 0 & --- \\
+PF with rejection & 0 & 0 & 0 & 0 & 0 & 0 & --- \\
+Bernoulli particles & 40 & 32 & 32 & 30 & 10 & 1 & --- \\
+Bernoulli grid & 39 & 32 & 32 & 30 & 14 & 3 & --- \\
+Adaptive mean & 0 & 0 & 0 & 0 & 0 & 0 & --- \\
+Gated mean & 11 & 8 & 8 & 8 & 4 & 0 & --- \\
+Temporal CNN & 39 & 37 & 6 & 0 & 0 & 0 & --- \\
+Grid + columns & 39 & 5 & 3 & 3 & 0 & 0 & --- \\
+Particles + columns & 40 & 7 & 6 & 6 & 0 & 0 & --- \\
+\textbf{Motion + columns} & 39 & 39 & 32 & 30 & 0 & 0 & --- \\
+Zone + projection & 39 & 39 & 32 & 30 & 15 & 3 & --- \\
+Global + projection & 34 & 34 & 32 & 24 & 12 & 2 & --- \\
+Zone + fixed & 12 & 12 & 8 & 8 & 4 & 0 & --- \\
+Global + fixed & 8 & 8 & 8 & 7 & 4 & 0 & --- \\%
+}
+\newcommand{\JointNative}{%
+\textbf{Motion + columns} & 39 & 39 & 32 & 30 & 28 & 11 & --- \\
+Grid + columns & 39 & 5 & 3 & 3 & 3 & 0 & --- \\%
+}
+\newcommand{\JointPanel}{%
+Fixed & 85 & 41 & 36 & 33 & 27 & 8 & 2 \\
+Expanded & 81 & 51 & 46 & 30 & 30 & 6 & 3 \\
+Contrast & 99 & 98 & 74 & 49 & 50 & 17 & 7 \\
+Level, checked & 116 & 115 & 106 & 80 & 63 & 21 & 10 \\
+Contrast, checked & 118 & 114 & 110 & 86 & 69 & 11 & 13 \\%
+}
+\newcommand{\JointBlocks}{%
+Checked contrast met the four-way criterion in 1 of 20 dim blocks and 12 of 20 bright blocks.%
+}
+\newcommand{\PairedRows}{%
+Repeat, same pose & 9 & 9 & 9 & 6.54 \\
+Move $-16$\,cm & 277 & 226 & 4 & 20.23 \\
+Move $+16$\,cm & 284 & 268 & 7 & 10.16 \\
+Choose from A & 284 & 268 & 7 & 10.16 \\
+Persistence after moving & 13 & 13 & 4 & 5.11 \\%
+}
+\newcommand{\ToleranceRows}{%
+Persistence & 5 & 3.1 & 3 & 3 & 2 & 5 & 5 \\
+Device alternative & 360 & 4.8 & 9 & 9 & 0 & 290 & 361 \\
+Both alternatives & 828 & 7.8 & 5 & 5 & 1 & 496 & 839 \\%
+}
+\newcommand{\ToleranceResult}{%
+The composite score localized 51.75\% of targets (95\% Wilson interval [49.3, 54.2] in percent) and emitted in 5 of 1,600 null blocks (interval [0.1, 0.7] in percent). The difference in spatial coverage relative to the device-only alternative with the same expanded calibration family was +29.2 percentage points (paired 95\% interval [27.0, 31.5]). All 839 object emissions would also have appeared on the full-shift negative. The benefit of imposing a stronger null can only be evaluated together with its cost in missed localizations.%
+}

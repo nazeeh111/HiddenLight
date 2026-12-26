@@ -1,0 +1,306 @@
+% Compile main.tex twice with pdfLaTeX, or use Tectonic. No shell escape.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.45in,textheight=9.12in,top=0.85in,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+\definecolor{link}{RGB}{15,69,100}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={When Does a Stopped Object Remain Identifiable Around a Corner?},
+ pdfauthor={},pdfsubject={Non-line-of-sight sensing, simulation and replay}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Real}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Expect}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\cmerr}{15\,\mathrm{cm}}
+\newcommand{\stopped}{\mathrm{stop}}
+\newcommand{\given}{\,\middle|\,}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{11pt}
+\renewcommand{\arraystretch}{1.1}
+\raggedbottom
+\input{numbers}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries When Does a Stopped Object Remain\\[3pt]
+Identifiable Around a Corner?\par}
+\end{center}
+\vspace{-0.65em}
+\begin{abstract}
+A stopped object can disappear into an adaptive background. Preserving
+every persistent return risks reporting a position in an empty scene.
+We test these failures with paired synthetic time-of-flight histograms.
+A causal filter requires evidence of entry and current support after
+deleting any one sensor column. \AbstractResult{}
+Under cycling interference, the filter emitted at least once in 283 of
+300 empty takes. Requiring fresh evidence at a previously selected
+location reduced this count to zero. At nominal strength that stricter
+rule localized 87.5\% of the stopped frames but only 2 of 30 one-minute
+holds were uninterrupted. On finite panels, changing from retracing to
+diffuse reflections reduced the original rule's retention from 81.6\%
+to 1.5\%. When a new source appeared during a stop, testing whether the change
+better fit a panel raised post-change coverage from 67.0\% to 83.8\%.
+No tested method in that comparison met the wall-time limit. A second sensor position can distinguish
+a room-fixed return from some sensor-fixed alternatives. A coupling
+argument shows why no sequence of observations can distinguish clutter
+that reproduces the full conditional measurement law of the target.
+All accuracy estimates are simulated. A separate replay of published
+consumer LiDAR measurements lacks independent presence and position labels.
+\end{abstract}
+
+\section{A stop is a test of the background model}
+A moving reflector can produce a sequence of plausible delay peaks. After
+it stops, each new measurement may differ little from the preceding one.
+An estimator must decide which part of the persistent return belongs to the
+object. The decision matters even when the last reported location was accurate.
+If the object has left, continuing to draw that location is itself an error.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{replay.pdf}
+\caption{A paired simulation, chosen for demonstration and excluded from evaluation.
+The blue path in (a) uses a relay spot. The direct path is blocked.
+In (b) the black curve is programmed position and blue is the estimate.
+Dashed lines mark two changes in background level. Blue strips denote positions,
+grey denotes absence, amber insufficient evidence and red lost tracking. Both
+recordings use the same references and programmed lighting changes.}
+\label{fig:example}
+\end{figure}
+
+Our questions concern the fraction of time localized under a false-track
+budget, the duration of uninterrupted retention, and the conditions under
+which another observation changes the answer. We count every missing output
+against positive coverage. An empty scene means that the designated target
+is absent, even when other returns are present. This distinction permits a
+counterexample in which detection of a room-fixed return is correct but
+attribution of that return to the target is impossible.
+
+\newpage
+\section{Which scenes can measurements distinguish?}
+\paragraph{Setting.}
+Active non-line-of-sight sensing uses multiply reflected light.
+Prior work demonstrated moving-object tracking~\cite{gariepy}, confocal
+reconstruction~\cite{lct}, low-cost single-photon sensing~\cite{callenberg}
+and joint background mapping with an active corner camera~\cite{seidel}.
+Motion-induced sampling with consumer LiDAR already includes a scene with
+a static and a moving object~\cite{consumer}. Learned histogram models have
+been benchmarked on several spatial tasks~\cite{denali}. Simulation-driven
+detection has also been demonstrated with a flash LiDAR~\cite{qiu}.
+Here the outcome of interest is sustained localization after motion stops,
+measured jointly with empty-scene errors. Differences in hardware, field of
+view, observations, labels and outcome definitions preclude direct comparison
+of percentages across those studies.
+
+\paragraph{Measurement model.}
+Let $Y_t\in\Real^{16\times48}$ contain timing histograms in 16 zones and let
+$a_t$ encode pose and acquisition settings. A useful decomposition is
+\begin{equation}
+ Y_t=B(a_t)+D_t(a_t)+I_t\,S(a_t,x_t)+\varepsilon_t ,
+ \qquad I_t\in\{0,1\}.
+ \label{eq:sum}
+\end{equation}
+Here $B$ is the initial empty reference in expectation, $D$ is subsequent
+change, $S$ is the target response at location $x_t$, and $\varepsilon$ is
+measurement noise. We observe the sum. If admissible empty changes include
+$D_t+S(a_t,x_t)$ with the same noise law, even a perfect estimate of $B$
+cannot identify $I_t$.
+
+\paragraph{An upper bound for any policy.}
+Write $P_1$ for the law of the observed history in a specified target world
+and $P_0$ for a competing empty world. Include reference exposures, actions
+and algorithmic randomization. Let $E$ be the event of reporting any location
+at a specified decision time and $L\subseteq E$ the event of reporting one
+within a prescribed distance of the target-world position. Then
+\begin{equation}
+ P_1(L)\le P_1(E)\le P_0(E)+\TV(P_1,P_0).
+ \label{eq:tv}
+\end{equation}
+The second inequality is the definition of total variation. If the initial
+laws and conditional measurement kernels coincide at every available action,
+use common random numbers for both policies. Identical prefixes give identical
+actions, which permit another pair of identical observations. Induction gives
+$\TV=0$, including for adaptive stopping. One can apply the inequality at each
+time and average. It also holds for a prespecified event such as ever emitting
+in a take, with the corresponding empty-take risk on the right. In particular,
+a witnessed entry cannot certify survival after a perfectly matched replacement.
+
+\paragraph{A quantitative diagnostic.}
+For $n$ independent repetitions of fixed Poisson bin means $\lambda_j,\mu_j$,
+the affinity $C=\sum_y\sqrt{p(y)q(y)}$ and a bound on total variation are
+\begin{equation}
+ C=\exp\!\left[-\frac n2\sum_j(\sqrt{\lambda_j}-\sqrt{\mu_j})^2\right],
+ \qquad \TV(P,Q)\le\sqrt{1-C^2}.
+ \label{eq:affinity}
+\end{equation}
+Summing the Poisson power series for each bin and multiplying gives the
+first expression~\cite{poisson}. Cauchy--Schwarz applied to
+$|\sqrt p-\sqrt q|(\sqrt p+\sqrt q)/2$ gives the second.
+We evaluate this diagnostic conditional on the simulated nuisance variables
+and a fixed second action. A small affinity allows discrimination in principle.
+It says little about the performance of a particular estimator. The count
+assumption has no established validity for normalized device histograms.
+
+\newpage
+\section{A causal estimator with a separate empty state}
+\paragraph{Reference fit and geometry.}
+The wall is the plane $Z=0$. A sensor near $(X,Z)=(0,0.78)$\,m observes
+a $4\times4$ array of wall spots $u_j$. A vertical screen starts at
+$(0.27,0.54)$\,m. We search a $25\times25$ grid spanning
+$X=0.42$--$1.02$\,m and $Z=0.48$--$1.08$\,m at surveyed height zero.
+A $45^\circ$ square field is a simulation assumption. The fitted time origin
+$b_j$ is a three-sample quadratic interpolation around each mean direct peak
+after correcting for the acquisition window. The nominal one-way bin size
+$d=c\Delta t/2$ is 37.47\,mm at $\Delta t=250$\,ps. The predicted late peak
+for $x$ occurs at $b_j+\|x-u_j\|/d$. We mask paths blocked by the screen,
+apply a distance weight $\max(0.75,\|x-u_j\|)^{-1.5}$ and use a Gaussian of
+width 1.3 bins. The gate starts seven bins beyond the ceiling of the latest
+direct peak. A fresh reference epoch resets all tracking history.
+
+A separate top-view calculation intersects each direct segment with the
+screen from $Z=0.54$ to $1.25$\,m. At nominal standoff all 625 grid
+centres lie behind the screen and retain at least four open paths via
+wall-spot centres. The narrowest direct-ray margin along the screen is
+47\,mm. All 8,040 positive samples in the main simulation also pass, with
+at least eight open paths each. This calculation assumes vertical coverage
+and point rays. It does not establish physical occlusion of an extended
+object.
+
+\paragraph{Common changes.}
+From $m=24$ empty frames estimate the mean $\widehat B$ and per-cell
+sample variance $s^2_{jk}$. Use
+$\widehat\sigma^2_{jk}=(1+1/m)(0.35s^2_{jk}+0.65s_*^2)$, with $s_*$
+the median sample standard deviation over the last 20 bins.
+On a gated matrix $V$ define
+\begin{equation}
+ (\Pi V)_{jk}=V_{jk}-\overline V_{j\cdot}-\overline V_{\cdot k}
+                         +\overline V_{\cdot\cdot}.
+ \label{eq:proj}
+\end{equation}
+This removes any additive zone level plus a shared delay profile. It also
+removes the component of a real signal in that subspace. Let $T_x$ be
+the projected template divided by the larger of its norm and one.
+The score $s_t(x)$ is its inner product with the projected residual divided
+cellwise by $\widehat\sigma$ and clipped to $[-8,8]$.
+
+\paragraph{Filtering.}
+Following the single-object Bernoulli formulation~\cite{ristic}, maintain
+an existence weight $q_t$ and a conditional spatial mass $p_t$. Start
+with $q_0=0$. Put $a=0.9q_{t-1}$, $b=0.05(1-q_{t-1})$, $q^-=a+b$
+and $p^-=(aKp_{t-1}+b/625)/q^-$ for a local random walk $K$.
+A working four-standard-deviation mean shift gives
+\begin{align}
+ w_x&=p^-(x)\exp\{\operatorname{clip}(4s_t(x)-8,-50,50)\},\qquad Z_t=\sum_x w_x,\\
+ q_t&=\frac{q^-Z_t}{1-q^-+q^-Z_t},\qquad p_t(x)=w_x/Z_t .
+\end{align}
+These weights are model scores. The assumptions of a correct Gaussian
+likelihood and independent reference noise are doubtful. Use the mean within
+12\,cm of the modal cell, and measure a 90\% mass radius around that mean
+with a 2.5\,cm floor.
+
+\paragraph{Entry and loss.}
+A proposal requires $q_t\ge0.5$, radius at most 18\,cm and modal support
+at least 2. The default additionally needs displacement between the first
+and last four points among at most 24 recent proposals. Require a span
+$h\le32$ slots, displacement in $[0.09,0.03h]$\,m, and displacement exceeding
+2.25 times the root sum of the two within-group squared scatters, which must
+be below 6.9\,cm. Acquisition faults withhold a position. Three consecutive
+quiet updates ($q_t<0.2$, peak below 4) indicate model-relative absence.
+Loss follows a previously reported track. Unconfirmed evidence and invalid
+calibration are distinguished from absence. A wall shift over 1.75 bins
+or 42\,mm in median absolute discrepancy requires a new calibration.
+
+\newpage
+\section{Testing a proposal against localized interference}
+A disturbance in one physical sensor column can survive~\eqref{eq:proj}.
+It can even push the selected position through a plausible trajectory.
+Let $R_k$ retain the 12 zones outside column $k$. Recompute the projection
+on those zones and form $A_{xk}=\Pi R_k T_x$. The check at the grid point
+nearest the proposed location is
+\begin{equation}
+ z_{tk}(x)=\frac{\langle A_{xk},\,\Pi R_k(Y_t-\widehat B)\rangle}
+                 {\|A_{xk}\odot R_k\widehat\sigma\|_F},
+ \qquad m_t(x)=\min_{k=1}^4 z_{tk}(x).
+ \label{eq:columns}
+\end{equation}
+A small positive denominator floor handles zero templates. The default
+requires $m_t\ge2$ in the current frame. This test only removes proposals.
+It does not replace the underlying filter state or feed back the final
+decision. Reprojection matters because the original column means couple
+all zones. For fixed $x$ and calibration, an arbitrary additive perturbation
+restricted to column $k$ has exactly zero effect on $z_{tk}(x)$.
+Selecting $x$ on the same frame can still exploit noise in the retained
+zones. Thus a threshold of 2 is not a significance level.
+
+\subsection{Prospective comparison at fixed acquisition cost}
+We generated two pilot and eight test room--object--session blocks. The
+test blocks form a balanced incomplete crossing of four rooms and four
+objects with eight session seeds. Pilot identifiers are disjoint along all
+three axes. For each block, five programmed changes (none, ramp, two level
+steps, moving late peak, single-column peak) each have a target and an empty
+take. The generator draws integer Poisson counts and perturbs spot positions,
+zone timing and gain, object height, reflectivity, width and angular response.
+It uses a second, displaced return path, a delayed tail and partial visibility.
+It shares approximate geometry with inference, so this is a structured
+in-model test with mismatch.
+
+Each take includes 24 wall and 24 designated empty frames, costing 1.92\,s
+on the 25\,Hz simulation clock. The 242 scene slots have entry at 12, a
+stop at 46--149 inclusive, departure at 150, absence at 164 and return at
+193. Pairing uses identical nuisance seeds across the two takes. Poisson
+draws can diverge after object entry. Every method receives the same
+samples within each take, checked by a digest. The online estimator sees
+neither labels nor event times.
+
+Let $e_t$ be Euclidean position error, $A_t$ indicate emission and $\ell_t$
+be wall time from inference start. Set the hit indicator to zero whenever
+$A_t=0$. The operating measures are
+\begin{equation}
+ C_{\rm time}=\frac{\sum_t I_t A_t\ind\{e_t\le\cmerr,\ \ell_t\le40\,\mathrm{ms}\}}
+                       {\sum_t I_t},
+ \qquad F=\frac{\sum_t (1-I_t)A_t}{\sum_t(1-I_t)} .
+ \label{eq:metric}
+\end{equation}
+Spatial coverage drops the latency condition. Retention restricts its
+denominator to the first stop. We count late false reports and all positive
+abstentions. Qualification requires $F\le1\%$, a conditional 90th percentile
+error at most 15\,cm and 95th percentile inference time at most 40\,ms.
+Pilots maximize spatial coverage under the first two limits. Infeasible
+pilots prefer fewer false reports. The default confirmation rule additionally
+prefers zero observed pilot false reports. Thresholds are frozen before
+testing. Compute times do not choose the cut.
+
+\paragraph{Acquisition window control.}
+The late timing window changes which returns are observable. In eight
+additional level-step blocks we reran the simulator at start bins 8, 12,
+16 and 30 with shared seeds and newly drawn exposures. At these settings
+the numbers of localized stationary slots out of 832 were 822, 823, 829
+and 0. False positions out of 2,264 negative slots numbered 0, 0, 1 and
+0. Start 30 excluded the required direct peak, so all 16 calibrations
+failed. The zero false reports in that cell came entirely from abstention.
+The upstream live configuration uses that start with a separate calibration
+procedure. The result above concerns our estimator at the simulated
+standoff. No histogram was shifted after capture to mimic another window.
+
+\input{online}
+\input{prediction}
+\input{episodes}
+\input{transport}
+\input{families}
+\input{interference}
+\input{renewal}
+\input{pulses}
+\input{onset}
+\input{joint}
+\input{offline}
+\input{visits}
+\input{limits}
+\clearpage
+\begingroup\small
+\input{refs}
+\endgroup
+\end{document}

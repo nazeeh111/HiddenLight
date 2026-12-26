@@ -1,0 +1,118 @@
+\newpage
+\section{Separate optical hypotheses with a learned background}
+\label{sec:families}
+The optical pilots exposed two problems. Averaging return shapes can favor
+a location that is wrong under either explanation. A column-local or
+spatially varying change need not lie in the subspace removed by
+\eqref{eq:proj}. Before opening the 24 test blocks, we specified the
+following additional comparison on the same recordings. We used the four
+pilot blocks for development, including choices of current support and
+recent-history checks. There are no additional test subjects.
+
+\paragraph{Two paths as latent states.}
+For $a$ equal to diffuse or retracing, approximate the response $T_{xa}$
+of a point on a $13\times24$ grid lying at sensor height. Use four midpoint
+rays per angular cell, a facing direction toward the wall origin, a Gaussian
+width of 1.24 bins and the measured time origin for the receiving zone.
+Normalize each shape by its total in bins 22--47 of the 48-bin input.
+The average control uses $(T_{x1}+T_{x2})/2$ at each position. The split
+filter retains 624 joint states instead. This fits the original cap of
+625 candidates, at reduced spatial resolution. The average control scores
+312 candidates and requires less work.
+
+\paragraph{Two nuisance spaces.}
+For the trained projection, subtract the initial fitted background and
+demean each zone over the late gate. Stack the means of nonoverlapping
+eight-slot windows from the eight pilot empty takes into a matrix of
+size $152\times416$. Let $V$ contain its five leading right singular
+vectors as columns. Apply $P=(I-VV^\top)R$ to a vectorized frame, where $R$
+demeans each zone. This uses 1,216 pilot scene slots and 384 reference
+slots. The other projection uses \eqref{eq:proj}. Apply each operator to
+both the template and residual. Writing $D$ for diagonal calibrated noise,
+the working scores are
+\begin{equation}
+ s_t(x,a)=
+ \left\langle\frac{D^{-1}P T_{xa}}{\max(\|D^{-1}P T_{xa}\|,10^{-12})},
+ \operatorname{clip}_{[-8,8]}\!\left(D^{-1}P(Y_t-\widehat B)\right)\right\rangle .
+ \label{eq:family}
+\end{equation}
+The projection precedes standardization, so this is not a whitened
+orthogonal projection. A signal in the removed space is also attenuated.
+
+\paragraph{A single causal rule.}
+Use the same birth and survival probabilities as before. Conditional on
+survival, retain the state with probability 0.17, otherwise take a reflecting
+walk with probability 0.23 for each vertical neighbor and 0.12 for each
+horizontal neighbor, independently by axis. On that walk the optical mode
+switches with probability 0.002. Use working likelihood factors
+$\exp(\operatorname{clip}_{[-50,50]}(3.5s_t-3.5^2/2))$ and sum
+the conditional joint distribution over the optical mode. Require
+$q_t\ge0.5$, score at the joint mode at least 2, conditional 90\% radius
+at most 18\,cm and the spatial estimate within 12\,cm of the joint mode's
+position. Report the current estimate only if at least three of the
+preceding four slots also met these criteria with estimates within
+12\,cm of it. This rule requires recent support without requiring an
+earlier motion witness. It cannot certify object identity.
+
+\newpage
+\section{Effects of the optical and background models}
+All four combinations in Table~\ref{tab:families} receive the same survey,
+wall and empty slots, use the same coherence criterion and see the same
+recordings as Table~\ref{tab:transport}. The trained background adds prior
+information about the distribution of interference. There is one CPU
+thread per run. We recorded setup time for each combination, including
+construction of the two optical templates. The detector type is visible in
+the profile. The filter ignores it and has no access to true positions,
+illumination schedules or material classes.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Crossed optical and nuisance treatments. C, T and R are spatial,
+per-update timely and stationary coverage in percent. F counts all false positions.
+U is the percentage of emitted positive slots inside the nominal 90\%
+radius. E is conditional error p90 in cm. Wall is inference p95 in ms.
+The upper two rows use the common profile projection.}
+\label{tab:families}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Treatment & C & T & R & F & U & E & Wall \\
+\midrule
+\FamilyRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FamilyResult{}
+
+\paragraph{What changed together?}
+Compute retention contrasts within each independent block before averaging.
+Use the same sampled blocks for all four cells in 10,000 bootstrap draws.
+The interaction is the effect of splitting the two laws under the trained
+projection minus the same effect under the common projection.
+\FamilyContrast{}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Breakdown for the split filter with the pilot background. Each
+condition has 24 target takes. Before and after count stationary
+hits on either side of the illumination change, with 576 and 1,248
+opportunities per row. A single missed or inaccurate estimate breaks an
+uninterrupted hold. Empty controls are pooled only once in the main table.}
+\label{tab:parts}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Detector & Path law & Before & After & Unbroken / 24 & E (cm)\\
+\midrule
+\FamilyParts
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FamilyDetails{} \QueueResult{}
+
+An advantage on the finite-panel suite could reflect the close match
+between training and evaluation interference. The bootstrap varies rooms,
+panels and sessions within the stated design. It cannot quantify unknown
+sensor normalization, exposure changes or new kinds of clutter. This
+experiment is a test of model assumptions. It does not replace the original
+causal decision or erase its failures.

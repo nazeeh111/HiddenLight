@@ -1,0 +1,77 @@
+\newpage
+\section{Replay and requirements for a physical test}
+\label{sec:real}
+\paragraph{What was actually replayed.}
+At the pinned revision of~\cite{consumer}, we ran the authors' tracking,
+camera-localization and offline reconstruction scripts. The two particle
+arrays had shapes $475\times1000\times3$ and $358\times1000\times3$.
+We verified finite outputs and saved numerical digests. The original video
+writers produced no decodable frames on this host despite successful
+process exits. An independent preview of the saved estimates decoded all
+475 and 358 frames. The offline script used files 1 through 36 out of 37
+and yielded a $40\times40\times20$ volume. None of these outcomes is
+independent ground truth.
+
+A separate importer reads the archived $16\times128$ processed histograms
+and archived particle clouds. The processed data lack the original signed
+window, raw reference epochs, acquisition timestamps and independent
+presence sequence. Even their representation differs from the demonstration.
+The 475 recorded arrays have at least one nonzero value at 39 delay indices
+across the sequence. The simulated stop and empty examples each have 25
+after the upstream alignment and masking function. Normalizing each array
+by its absolute sum, the median consecutive $\ell_1$ change was 1.053 in
+the published sequence, 0.628 in the simulated stop and 0.677 in the empty
+simulation. These comparisons conflate scene, window, motion and sampling.
+They do not identify sensor noise or validate transfer.
+
+\paragraph{Hardware boundary.}
+The candidate VL53L8CH exposes compact normalized histograms~\cite{st}.
+These encode return rates after ambient subtraction. The manufacturer
+excludes native photon histograms from the host interface.
+The host adapter targets a particular firmware stream with 16 zones,
+48 signed bins per zone, distance and ambient values. Synthetic serial
+rows matched the pinned configuration format, including a negative test
+value that an upstream conversion clips. An additional virtual serial
+check decoded all 32 simulated frames and skipped a boot acknowledgement
+for 64 zones. It exercised byte transfer only. We had no connected kit.
+A parser test establishes neither access to an individual sensor nor
+optical timing. A host receive timestamp cannot identify an exact sensor
+frame loss. Detecting integer clipping cannot certify freedom from optical
+saturation. Access to time bins on a phone is an additional open question.
+
+\paragraph{A falsifiable indoor protocol.}
+At a 0.78\,m standoff, verify the screen by checking the blocked direct
+segment at every target mark. Survey the wall spots, orientation and
+time origin at two known ranges. Record a cart encoder and a separate
+presence switch with a shared pulse train. Fit an affine clock relation
+from at least three anchors spanning the take. Match samples in order,
+maximizing the number within 12\,ms before minimizing total lag, with no
+reuse. Only pairs shared by every optimum are definite. Keep other labels
+unknown and count unreported positions on known
+positives as misses. With virtual instruments, 238 of 242 science slots
+matched in each demonstration and nine slots per take had unknown truth.
+This exercises synchronization only. The simulated reference channels
+share a latent trajectory with the renderer.
+
+On the stop example 154 of 192 known positives were localized. Seven
+of nine unknowns received positions. With $h$ hits among $p$ known positives
+and $k$ emissions among $u$ unknown slots, the marginal bounds on true
+coverage are $[h/(p+u),(h+k)/(p+k)]$ when the denominators are positive.
+The endpoints treat all unknowns as positive misses or only the emitted
+unknowns as positive hits. Here the resulting range was 76.6--80.9\%.
+Even zero false positions on the 41 known negatives admits a worst-case
+$7/48$ rate if the seven unknown emissions were all false.
+
+Randomize occupied and empty takes, illumination changes and station order.
+Measure time spent surveying, clearing and registering stations, include
+lost packets and hold out rooms, objects and sessions together. Freeze the
+operating point before opening the test labels. Reacquire data at each new
+setting. A usable deployment claim requires independent evidence for empty
+risk as well as error, latency and retention.
+
+\paragraph{Conclusion.}
+The deciding variable is which changes an empty background can produce.
+Spatially restricted clutter can be tested by deleting the affected
+measurements. A known sensor-fixed alternative can be tested by changing
+pose. When both histories are compatible with the same measurements,
+reporting a position cannot establish that the target remains.

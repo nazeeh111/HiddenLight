@@ -1,0 +1,55 @@
+\newpage
+\section{What if the interfering return changes location?}
+\label{sec:move}
+The trained directions may depend on where a source lies in a histogram. To test this, we
+kept the split optical model and its gates fixed and varied the source
+of interference. This experiment uses a separate two-block pilot and
+16 new room--panel draws with the two-column nuisance.
+
+\paragraph{Perturbation.}
+In each block, generate a retracing panel, a diffuse panel and an empty
+control with each detector. Make two branches with identical reference
+samples and the same 76 scene slots preceding the illumination change.
+The first has late peaks of height 24 and 11 in neighboring columns at
+bin 47. The second moves the affected pair one column to the left or right
+and the centre by $-2.75$ or $+2.75$ bins. The target and brightness
+remain unchanged. Draw new noisy measurements at the perturbed mean.
+Cross the two displacement directions, both delay signs and both
+brightness levels with two replicates each. There are 96 pairs.
+Charge the full reference cost to each branch, even when shared.
+Every decision preceding the change must agree within a pair.
+
+\paragraph{Intervention.}
+Compare the original five directions to an enlarged nuisance space.
+Add copies of the leading pilot direction shifted cyclically through
+all four column offsets and by $-4,-2,0,2,4$ bins with zero fill in
+delay. Omit the unchanged copy. Demean each zone again, take an SVD and
+keep singular directions above $10^{-7}$. This gives at most 24 directions.
+No evaluation observation enters the basis. Expanding the space can reduce
+sensitivity to the interference and can remove part of the target.
+
+\begin{table}[!ht]
+\centering\small
+\caption{After the illumination change. Hits are stationary localizations
+out of 3,328. F counts all false positions in 7,424 negative slots.
+Takes counts wholly empty runs with a false position, out of 32. E and
+Wall are 90th percentile error (cm) and 95th percentile inference time
+(ms) over the complete scene.}
+\label{tab:shift}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Source & Nuisance space & Hits & F & Takes & E & Wall \\
+\midrule
+\ShiftRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ShiftResult{}
+
+We report descriptive intervals from 10,000 paired bootstrap draws of
+the 16 blocks. The change of delay and the change of column occur
+together. Their individual effects cannot be recovered from this
+comparison. This is a controlled displacement of a familiar return.
+It gives no bound against interference with arbitrary shape or against
+a reflector that has exactly the motion and delay history of the target.

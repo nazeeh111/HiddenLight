@@ -192,6 +192,41 @@
      <p>Each bar covers 25 frames. Blue shows hits, amber shows positions beyond 15 cm and pink shows false positions in the matched empty scene. Unfilled space indicates no position. The plot covers the hold. The empty score above also includes the 46 earlier frames.</p>
     </div>
   </section>
+  <section id="onsetView" hidden>
+    <div class="panel">
+     <div class="panel-head">
+      <h2>When interference begins</h2>
+      <select id="onsetMetric" aria-label="Choose the timeline measure">
+       <option value="hits">Target localized</option>
+       <option value="timely">Localized on time</option>
+       <option value="identified">Correct source selected</option>
+       <option value="false">False position in control</option>
+      </select>
+     </div>
+     <canvas id="onsetPlot" role="img" aria-label="Aligned simulations. Each bar gives the fraction of cases at one frame. Read the selected frame in the table below."></canvas>
+     <div class="minute-controls">
+      <label>Frame from onset <input type="range" id="offset" min="-8" max="35" step="1" value="3"><strong id="offsetValue"></strong></label>
+      <button id="onsetZero" class="outline">Go to onset</button>
+     </div>
+     <p id="onsetInfo"></p>
+    </div>
+    <div class="study-scroll" role="region" tabindex="0" aria-label="Selected frame at interference onset">
+     <table class="comparison">
+      <thead><tr><th scope="col">Readout</th><th scope="col">Target localized</th>
+       <th scope="col">On time</th><th scope="col">Source identified</th><th scope="col">False in control</th></tr></thead>
+      <tbody id="onsetRows"></tbody>
+     </table>
+    </div>
+    <div class="study-note">
+     <div><h3>Compare the same instant</h3>
+       <p>Each column in the plot lines up 80 holds or their 40 shared empty controls. The gold line marks the first affected observation. The white line marks the selected frame. The first eight columns precede the change. Each row spans 0 to 100%.</p>
+     </div>
+     <div><h3>Which change did it detect?</h3>
+       <p>Source identification checks the current column pair and delay. The first two rules have no selector. The other rules can select only from earlier frames. A plus sign on narrow displays denotes the panel check.</p>
+       <p id="onsetSummary"></p>
+     </div>
+    </div>
+  </section>
   <section id="jointView" hidden>
     <div class="study-scroll" role="region" tabindex="0" aria-label="Paired hold and false position checks">
      <table class="comparison">

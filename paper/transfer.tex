@@ -1,0 +1,58 @@
+\newpage
+\section{Can a location prior explain the result?}
+There is an important weakness in the first split. Across rooms, object
+parameters and sessions, each first stopping position is still within
+4\,cm of $(0.84,0.69)$\,m. A method given an oracle for presence could
+always report that point during the stop and have perfect stationary
+coverage. Holding out object reflectance and room parameters alone does
+not test whether the estimator can locate a stopped target elsewhere.
+
+\paragraph{Paired change of bearing.}
+After identifying this limitation we fixed 20 additional simulation
+blocks with previously unused room, object and session seeds. We froze
+the original estimators. Each block has an empty control and two target
+takes with common references, lighting schedule and motion timing.
+The object enters at a randomized slot from 12 through 25, traverses an
+arc of $10.25^\circ$ over 18--24 slots, holds for 120 slots and retraces
+its path before leaving. The angular interpolation uses $3s^2-2s^3$ for
+$s\in[0,1]$. Each of five backgrounds appears twice in each direction.
+
+For the first trajectory the stop is within 6\,mm of the original centre.
+Rotate the entire second trajectory in the wall frame by a fixed
+angle $\phi$ within the block,
+\begin{equation}
+ \begin{bmatrix} X'_t\\ Z'_t\end{bmatrix} =
+ \begin{bmatrix}\cos\phi & -\sin\phi\\ \sin\phi & \cos\phi\end{bmatrix}
+ \begin{bmatrix}X_t\\ Z_t\end{bmatrix},\qquad
+ \phi\in[-12.5^\circ,-11.5^\circ]\cup[14^\circ,22.5^\circ].
+\end{equation}
+This preserves range from the \emph{wall origin}, speed and timing.
+It changes the distances to individual wall spots, angular gain and
+visibility. Both trajectories use newly rendered counts. All paired
+locations are separated by more than 19\,cm. A ray check tests that the
+direct segment remains blocked and at least one nominal relay path exists.
+The old fixed point would miss every rotated stop.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Position transfer. The first two columns count localizations
+out of 2,400 stationary slots per condition. The next two count positions
+emitted on the rotated hold, and how many of those still lie within
+15\,cm of the old centre. The last column counts false positions in all
+negative slots, including each entirely empty take once.}
+\label{tab:routes}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Readout & Anchor & Rotated & Emitted & Near old centre & False\\
+\midrule
+\RouteRows
+\bottomrule
+\end{tabular}
+\end{table}
+\RouteResult{}
+
+This is a paired spatial stress test. Turning the path also changes the
+return shape, so a difference cannot be attributed exclusively to reliance
+on a position prior. The new inputs contain one target at a fixed height.
+Generalization to other wall materials, occluder shapes, simultaneous
+objects and human motion remains open.

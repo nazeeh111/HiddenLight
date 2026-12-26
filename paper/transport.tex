@@ -1,0 +1,114 @@
+\newpage
+\section{Transfer to finite surfaces and nonlinear readout}
+\label{sec:transport}
+The main simulator shares a point-return approximation with the estimator.
+Light from a diffuse surface can leave and return through different wall
+points~\cite{consumer,tsai}. We therefore implemented a second renderer with
+finite wall pixels, a rectangular panel and a 10\,mm baseline between source
+and receiver. It uses no template-bank code.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{paths.pdf}
+\caption{(a) One outgoing path in blue, with a possible diffuse return
+in red. Retracing would follow the blue path back to the same wall point.
+(b,c) Expected contributions of a stopped panel in pilot block 191 on a
+common scale, darker for larger values. The total incident contribution
+on the full clock is equal. Mixing transmitting wall points changes the
+delay slope and makes the range peak broader.}
+\label{fig:surface}
+\end{figure}
+
+\paragraph{Two optical limits.}
+Write $e,d$ for the emitter and receiver, $u,v$ for wall points and $p$ for a
+panel point. A path has length
+$L=\|e-u\|+\|u-p\|+\|p-v\|+\|v-d\|$. A visible leg has weight
+$G(u,p)=(\cos\theta_u)_+(\cos\theta_p)_+/\|u-p\|^2$, with angles measured
+from the respective surface normals. Let $A_e(u)$ and $A_d(v)$ be the outer
+projected solid angle factors per unit wall area. For diffuse reflection we
+integrate
+\begin{equation}
+ A_e(u) G(u,p)G(v,p)A_d(v) \,
+ h_i(k-L/(c\Delta t)-\delta_i)\,du\,dv\,dp ,
+ \label{eq:transport}
+\end{equation}
+where $v$ falls in receiving pixel $i$, $h_i$ is the pulse response and
+$\delta_i$ the zone delay offset. The ideal retracing law sends incident
+power along a deterministic return direction. Replace $G(v,p)\,dv$ by a
+unit mass at $v=u$. In particular, this leaves a single $G(u,p)$ factor.
+We scale each model once at the stop and retain geometric variation during
+motion. We match total incident signal on the full clock at the stop. The retained
+fraction and detector response can still differ.
+
+For each panel sample clip every angular pixel to the open interval at the
+screen boundary before quadrature. Use $2\times2$ wall nodes per clipped
+pixel and $3\times3$ on the panel, including the wall area Jacobian.
+\QuadratureResult{} This compares discretizations only.
+
+\paragraph{Two detectors.}
+In the linear channel the pre-window bins are independent Poisson draws.
+For a second channel use first-arrival statistics~\cite{gupta}. If
+$\lambda_k$ denotes the per-cycle incident mean, the probability of a
+first count at bin $k$ is
+\begin{equation}
+ \pi_k=(1-e^{-\lambda_k})\exp\!\left(-\sum_{j<k}\lambda_j\right).
+ \label{eq:arrival}
+\end{equation}
+Draw 12,000 independent cycles per pixel using a multinomial including no
+arrival. In both channels subtract a noisy off-pulse ambient reading and
+retain 48 signed bins. These are hypothetical detectors. They do not emulate
+a particular manufacturer's histogram normalization.
+
+\newpage
+\section{Holding position as the return shape changes}
+\paragraph{Paired design.}
+After four pilot blocks we fixed 24 additional independent blocks with
+varying wall distance, gain, timing, panel size, height, orientation and
+trajectory. Within each block, each detector has one empty control, one
+retracing and one diffuse take. Match the background program and initial
+reference samples within a detector. Redraw the scene observations. Each
+target enters at scene slot 16, stops at 52 and disappears at 128 of 152
+slots. At slot 76 a lamp step adds either a sweeping broad return or a
+two-column source. Cross these changes with 600 or 1,200 integrated target
+counts on the full clock before detection, six blocks per cell. Count the
+empty control once per detector. Each method pays 276.48\,s of reference
+sampling including 3,456 empty frames over 144 takes.
+
+\paragraph{Two template interventions.}
+Alongside the original and predictive readouts, replace the original
+templates by a point facing the wall origin, with projected-area attenuation
+and a Gaussian width of 1.55 bins. Use the same zone on both legs
+(diagonal), or average this template and a sum over transmitting zone
+centres after normalizing each to unit gated mass (mixed). Apply the
+receiver delay correction once. Both use the original motion and column
+gates and 625 positions. The difference between these two interventions
+isolates the fixed mixture at this resolution. Neither receives the correct
+optical class.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Finite-surface simulation. Each of the four path columns counts
+stationary hits out of 1,824. F counts false reports in 11,136 empty
+slots. E is conditional 90th percentile error in cm. T is coverage among
+10,752 positives within 40 ms of starting each update, in percent.}
+\label{tab:transport}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Linear} & \multicolumn{2}{c}{First arrival} & & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Readout & Retrace & Diffuse & Retrace & Diffuse & F & E & T \\
+\midrule
+\TransportRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\TransportResult{} \OperatingResult{}
+
+\paragraph{Interpretation.}
+The two leg lengths add and may differ. Only the receiving
+leg is confined to the observed zone in the diffuse model. Consequently
+an apparent delay slope can also fit a different lateral coordinate under
+a same-zone model. Increasing the number of frames may stabilize that
+biased location. Comparing only the number of emitted tracks would miss
+the problem.

@@ -1,0 +1,70 @@
+\newpage
+\section{Can the previous estimate predict the next return?}
+A false report in a long empty control motivated a separate prospective test.
+The original rule and its errors are retained. A new readout asks a stricter
+question. Can a location chosen using only the past explain the \emph{next}
+histogram? This removes the current spatial search from the confirming score.
+It is particularly relevant in a weak scene, where a different noise peak
+may win the search on every frame.
+
+\paragraph{Rule.}
+Before seeing frame $t$, select the previous filter mode $x^-_t$ if the
+previous existence weight was at least 0.5. Apply~\eqref{eq:columns} at
+this fixed location and let $U_t=m_t(x^-_t)/1.5$. Define $h=\log(10^4/0.01)$,
+$\theta=2$ and $G_0=0$. Accumulate
+\begin{equation}
+ G_t=\max\left\{0,\min\left\{h+4,\ G_{t-1}
+            +\min\{6,\theta U_t-\theta^2/2\}\right\}\right\}.
+ \label{eq:cusum}
+\end{equation}
+A missing probe, a bad sample, a new reference, a long timing gap, a low
+current weight or a mode jump above 12\,cm resets the sum. Require the
+original decision, $G_t\ge h$ and a position within 12\,cm of the probe.
+The capped increments require evidence from at least three updates. The
+headroom limits how much past support can shield a subsequent loss of evidence.
+Only the original estimator determines the probe and the candidate location.
+
+\paragraph{Conditional finite-horizon bound.}
+Suppose an entire take is empty. For each predictable probe suppose at least
+one clean leave-out contrast, with its index determined before measurement,
+obeys
+\begin{equation}
+ \Expect\!\left[\exp\{\theta z_{tk}(x^-_t)/1.5\}\given\mathcal F_{t-1}\right]
+ \le \exp(\theta^2/2)
+ \label{eq:mgf}
+\end{equation}
+given the history $\mathcal F_{t-1}$, including the reference fit. An
+unavailable probe can be assigned a zero multiplicative factor. The minimum
+in~\eqref{eq:columns} is no larger than the clean contrast. Hence products
+of $\exp(\theta U_t-\theta^2/2)$ starting at a fixed time form a nonnegative
+supermartingale with initial value one. The maximal inequality bounds the
+probability of ever reaching $\exp(h)$ by $\exp(-h)$ for that start
+time~\cite{howard,shin}. A crossing of the reset and capped sum implies
+that at least one such uncapped product crosses. A union bound over at most
+$10^4$ start times therefore gives a 1\% bound on \emph{any} false emission
+in that empty take. Independence of probes or overlapping products is
+unnecessary.
+
+The condition is strong. A biased empty reference is reused, multiple
+columns can change together and the estimated noise may be too small.
+Neither the factor 1.5 nor the conditional moment bound has been established
+on hardware. Even a correct all-empty bound says nothing about a replacement
+that follows a genuine entry. We use~\eqref{eq:cusum} as a testable decision
+rule and keep its mathematical premise separate from its empirical behavior.
+
+\paragraph{Replication.}
+We checked the fixed analytic choices on two new pilot blocks then froze
+the procedure. Twenty-four additional room--object draws each received
+a long empty take, two long holds at 65\% and 100\% strength, and a short
+entry--stop--exit--return sequence. Both methods process the same inputs.
+We alternate execution order and resample complete blocks for paired
+intervals. \PredictiveResult{}
+On the one-minute holds, retention fell from 89.3\% to 88.2\% at full
+strength and from 57.9\% to 53.5\% at 65\% strength. The short stops
+had 2,489 hits out of 2,496 under either rule. In a secondary count,
+both localized 550 of 552 return-hold slots.
+
+\paragraph{Retrospective exit diagnostic.}
+\ExitResult{} These are the original 80 takes, inspected after seeing
+the failures. They add no independent replication and do not extend the
+empty-take bound to a scene that was previously occupied.

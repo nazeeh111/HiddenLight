@@ -1,0 +1,25 @@
+{
+  "checker": "bf5a26a16f604617824d28cd03b16b8e6c54b066b21fa2ede876222a58d4eca7",
+  "protocol": "e9ddcc935bb8f678aaaa49148ad43f86d6defa326ebf4c4b7a7bfb45635c4786",
+  "pulse": {
+    "adaptive_updates": 109440,
+    "archive_sha256": "0bc9bb02d763af3cd66058ed3bc104f3310ee00ef2a0c68a04ec5a03c5f2d4da",
+    "clipped_components": 7,
+    "largest_difference": 3.197442310920451e-14,
+    "max_panel": 6.394884621840902e-14,
+    "panel_scores": 22763520,
+    "takes": 240,
+    "updates": 182400
+  },
+  "pulse-pilot": {
+    "adaptive_updates": 21888,
+    "archive_sha256": "3737be8be598b98c092bf27249778f22b0ec7dbb44270471a24c9991eee73744",
+    "clipped_components": 0,
+    "largest_difference": 3.197442310920451e-14,
+    "max_panel": 7.460698725481052e-14,
+    "panel_scores": 4552704,
+    "takes": 48,
+    "updates": 36480
+  },
+  "scope": "Direct reanalysis of simulated acquisitions with shared template generator and state filter"
+}

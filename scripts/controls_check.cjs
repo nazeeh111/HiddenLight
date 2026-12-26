@@ -32,7 +32,7 @@ class Control {
   querySelector(q){ assert.equal(q,"path");return new Control(); }
 }
 const ids={}, indexed=[], classes={};
-const sizes = {minutePlot:[965,230],map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
+const sizes = {onsetPlot:[734,276],minutePlot:[965,230],map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
   image:[511,340],initial:[608,216],follow:[608,216]};
 for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|strong|dd|form|tbody)\b([^>]*)>/g)){
   const attr=k=>attrs.match(new RegExp('\\b'+k+'="([^"]+)"'))?.[1];
@@ -227,7 +227,32 @@ async function run(){
   assert(!ids.jointView.hidden&&ids.studyTable.hidden);
   assert.match(ids.jointNote.textContent,/four/);
   assert.match(jCount(0,3),/ \/ 40$/);
+  ids.jointFilter.value="onset";ids.jointFilter.onchange();
+  const selected=(r,c)=>ids.onsetRows.children[r].children[c].textContent;
+  assert(!ids.onsetView.hidden&&ids.jointView.hidden&&ids.studyTable.hidden);
+  ids.onsetZero.onclick();
+  assert.equal(selected(4,1),"74 / 80");
+  assert.equal(selected(4,3),"0 / 80");
+  assert.equal(selected(0,3),"—");
+  ids.offset.value="-8";ids.offset.oninput();
+  assert.equal(selected(4,3),"—");
+  ids.onsetPlot.onclick({offsetX:730});
+  assert.equal(ids.offset.value,"35");
+  assert.equal(selected(4,3),"74 / 80");
+  assert.equal(selected(3,3),"55 / 80");
+  assert.equal(selected(4,2),"62 / 80");
+  assert.equal(selected(0,4),"25 / 40");
+  for(const key of ["hits","identified","false","timely"]){
+    ids.onsetMetric.value=key;ids.onsetMetric.onchange();
+  }
+  ids.backlog.checked=true;ids.backlog.onchange();
+  assert.equal(selected(4,2),"50 / 80");
+  assert.equal(selected(4,3),"74 / 80");
+  ids.backlog.checked=false;ids.backlog.onchange();
+  ids.rates.onclick();assert.equal(selected(3,3),"68.8%");
+  ids.counts.onclick();
   ids.jointFilter.value="13";ids.jointFilter.onchange();
+  assert(ids.onsetView.hidden);
   assert.match(jCount(0,3),/ \/ 5$/);
   ids.study.value="2";ids.study.onchange();
   assert(ids.jointView.hidden&&!ids.studyTable.hidden);

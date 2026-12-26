@@ -1,0 +1,190 @@
+\newpage
+\section{Selecting an interference model before the next sample}
+\label{sec:pulses}
+The displaced-source test suggests that rejecting many possible changes
+can also remove useful signal. Consider a narrower question. Can a
+persistent new source be recognized from its onset even if the occupied
+room cannot be cleared? The following design was developed after the
+displacement comparisons and uses new test inputs.
+
+\paragraph{Cancellation and a competing explanation.}
+Write $r_t=R(Y_t-\widehat B)$ in the late gate and $W=D^{-1}$ as in
+Section~\ref{sec:families}. At slot $t$, form a statistic from the
+preceding twelve observations, initially from the designated empty burst.
+With $\bar r_{a:b}$ an inclusive mean, use
+\begin{equation}
+ d_t=\frac{W(\bar r_{t-4:t-1}-\bar r_{t-12:t-5})}
+             {\sqrt{1/4+1/8}}.
+ \label{eq:contrast}
+\end{equation}
+An additive signal constant across both windows cancels, even when it
+belongs to the target. A change in its strength, location or instrument
+response need not cancel. For a level control, replace the numerator by
+$W\bar r_{t-4:t-1}$ and the denominator by $\sqrt{1/4+1/24}$. These
+normalizations do not confer a Gaussian null law.
+
+Build 51 positive pulse templates for three adjacent column pairs and
+integer centres from full-clock bin 39 through 55. The two columns have
+ratio $2:1$ with the same strength across rows and Gaussian width 2.1
+bins. Let $u_j$ be these templates after $WR$ and normalization and $v_i$
+the 624 panel templates under the same transform. Take
+\begin{equation}
+ J_t=\arg\max_j u_j^\top d_t,\quad
+ L_t=u_{J_t}^\top d_t,\qquad
+ L_t\ge 7,\quad L_t\ge \max_i v_i^\top d_t .
+ \label{eq:compete}
+\end{equation}
+The last test guards against selecting the entering panel as interference.
+At the first eligible update, adopt $J_t$. Allow stronger eligible matches
+over three further updates and then lock the selection. This rule allows
+one persistent change. The selected space for $t$ cannot depend on $Y_t$.
+
+\paragraph{Conditional removal.}
+For each selected pair and delay use a pulse and its delay derivative in
+each column separately. These four vectors pass through $WP$ followed by
+QR factorization. Write $Q$ for the orthonormal columns, $a$ for a unit
+optical template in \eqref{eq:family} and $z$ for the clipped standardized
+sample. Use the matched subspace construction~\cite{scharf}
+\begin{equation}
+ s_t^*=\frac{a^\top z-(Q^\top a)^\top(Q^\top z)}
+                 {\sqrt{1-\|Q^\top a\|^2}}.
+ \label{eq:remove}
+\end{equation}
+Before selection $s_t^*=a^\top z$. All 51 alternatives are precomputed.
+The filter keeps the same optical states, motion model and coherence
+test. A genuine return in the deleted space remains hard to identify.
+
+\paragraph{Reusing the spatial correlations.}
+Let $H=I-VV^\top$, $b=RT_i$ and $r=r_t$. The panel check can
+recover the initial inner product with two low-rank corrections.
+\begin{align}
+ (Wb)^\top Wr={}&(WHb)^\top WHr
+ +(V^\top W^2b)^\top V^\top r
+ +(V^\top b)^\top V^\top W^2Hr .\label{eq:recover}
+\end{align}
+Expand $r=Hr+VV^\top r$, then expand $b$ in the first term.
+Restore any clipped components in the diagnostic dot product, divide
+by $\|Wb\|$ and combine the stored results linearly across time. The
+spatial decision still uses the clipped sample.
+
+\newpage
+\section{When can a pulse be separated from an entry?}
+\paragraph{A sufficient margin.}
+At a step before selection, suppose the normalized lagged statistic can be
+written as $d_t=A u_j+e$, where $\|u_j\|=1$, $A>0$ and $e$ includes
+noise, template error and any uncancelled panel change. Let $\mathcal W$
+contain all the other unit pulse directions and all the unit panel
+directions. Assume that none equals $u_j$. Define
+\begin{equation}
+ \rho=\max_{w\in\mathcal W}\langle u_j,w\rangle,\qquad
+ \eta=\max\left\{|\langle u_j,e\rangle|,
+   \max_{w\in\mathcal W}
+     \frac{|\langle u_j-w,e\rangle|}{\|u_j-w\|}\right\}.
+\end{equation}
+If $A-\eta\ge7$ and $A\sqrt{(1-\rho)/2}>\eta$, the direction $j$ wins
+both comparisons at this update. Indeed its score is at least $A-\eta$,
+and for each competitor
+\begin{equation}
+ \langle u_j-w,d_t\rangle
+ \ge \|u_j-w\|\big(A\sqrt{(1-\langle u_j,w\rangle)/2}-\eta\big)>0 .
+\end{equation}
+The second condition becomes demanding as a panel direction approaches the
+interference direction. This deterministic statement neither supplies a
+probability of success nor protects against an earlier erroneous lock.
+Cancellation in~\eqref{eq:contrast} removes a constant panel term from
+$e$ in an additive model. The level statistic must contend with that term.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{selection.pdf}
+\caption{A development example, block 903, diffuse surface, linear readout.
+Horizontal labels give scene slots. Shading marks the stop. An open dot is
+the first slot that uses the extra projection. For diagnosis both prior-only
+statistics are plotted beyond the point where the implementation stops
+looking for a stronger match.}
+\label{fig:selection}
+\end{figure}
+
+\paragraph{What can go wrong at entry?}
+In Figure~\ref{fig:selection} the unchecked contrast passed its threshold
+at slot 17, one frame after the object entered and long before the source
+appeared at 83. The panel score was higher. Requiring both comparisons
+delayed the first selection to 85 and ultimately located the pulse within one bin.
+The checked level selected only after the target left. The unchecked
+contrast produced 14 false positions in this take, compared with one for
+each checked rule. The example was selected during development to show
+the mechanism and is excluded from the next test.
+
+\paragraph{Selecting a pulse is only part of the task.}
+In the idealized standardized model $z=\beta a+Qb+\varepsilon$ with
+inactive clipping, the signal contribution to~\eqref{eq:remove} is
+$\beta\sqrt{1-\|Q^\top a\|^2}$. Even an exactly removed disturbance can
+leave insufficient signal for a position. This is why we score localization
+and empty reports separately from the accuracy of source selection.
+
+\newpage
+\section{Unannounced changes in occupied and empty scenes}
+\paragraph{Pilot.}
+Eight new development blocks provided 48 takes. An initial detector
+sometimes selected bright entries before the change. We examined 80
+combinations of two temporal statistics, with or without the trained
+projection, thresholds 5 through 9 and either no panel check or required
+margins of 0, 1 or 2. For the unprojected contrast with a panel check,
+exclude premature, lamp-only and incorrectly placed activations, then
+maximize correct selections, breaking ties by total delay, threshold
+and margin. A correct selection requires the correct column pair and
+a centre within 1.5 bins. This exploratory choice gave \eqref{eq:compete}.
+The other adaptive variants use the same cutoff. A single-precision
+pilot disagreed on a radius near the 90\% mass boundary. We used double
+precision for every arm and repeated all pilots before the test.
+
+\paragraph{Test.}
+Forty held-out blocks cross the two strengths with four schedules, five
+blocks per cell. Each has the original two detectors and three scenes.
+The lamp-only control has no new local pulse. The early source begins
+at slot 5--10 before entry. Two further schedules add a pulse during
+the stop, with or without a simultaneous lamp step. Draw the within-stop
+event uniformly from slots 60--91. Vary the adjacent pair, peak height
+(16--30), second-to-first ratio (0.25--0.75), width (1.65--2.55 bins)
+and continuous centre (40--53 bins). The pulse family is known. Its
+realization and timing are hidden. Fit each arm from its own copy of
+the same references. Charge each 460.8\,s of reference sampling,
+including 5,760 empty slots.
+
+The principal window includes the first 36 affected slots in both
+within-stop pulse schedules, counting the detection delay. Rotate readouts
+through all five execution ranks per cell, case and detector. Record one-thread
+compiled processing including dispatch and decision conversion. Separately
+replay all updates in Python with the same fitted coefficients.
+\PulseParity{}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Unknown onset. W counts principal-window hits of 2,880. R counts
+all held hits of 12,160. F counts false positions in 18,560 negative slots.
+E is conditional error p90 in cm and L is per-update wall p95 in ms.
+T and Q give timely hits out of 17,920 positives before and after applying
+the single-worker queue model.}
+\label{tab:pulse}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Readout & W & R & F & E & L & T & Q \\
+\midrule
+\PulseRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\PulseResult{}
+
+\paragraph{Paired comparison.}
+\PulseEffects{}
+The checked level produced fewer false positions and more timely hits
+under the queue model. The comparison with that control gives no clear
+evidence that differencing improves localization. Of the 166 false
+positions for checked contrast, 64 occurred in three empty controls
+and 102 followed exit. Its 90\% radius covered 79.3\% of emitted positives.
+Intervals are descriptive 95\% percentiles from 10,000 draws of whole
+blocks within cells. An improvement on this family would give no guarantee
+for moving sources, simultaneous changes of target and background or
+other angular profiles. We retain the original instrument defaults.

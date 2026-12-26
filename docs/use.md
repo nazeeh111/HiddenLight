@@ -98,6 +98,8 @@ For the timed compiled and optical studies, turn on **Include 25 Hz backlog**. T
 
 For **Short stops**, **Compiled timing** and **Unannounced source**, switch **Score** from **Frames** to **All pairs**. The first three columns show how many settings still qualify as you require a good hold, an empty control with no positions, then a clean exit and pre-entry period. Try **Local interference** on the short course. The panel experiment also offers **All blocks**, requiring all four combinations of detector and panel to pass in each geometry. These are [secondary comparisons](joint.md). The defaults of the tracker never change when you change the score view.
 
+In **Unannounced source**, select **Change timeline** under **Score** and choose **Correct source selected**. Drag the time slider to +3 and +35. The displayed choices use only previous frames. Switch to **Target localized** to see the current measurement’s contribution. A correct interference estimate alone cannot certify the target. The [time-aligned analysis](pulses.md#was-the-change-identified-in-time) also checks whether the first activation occurred after exit.
+
 Choose **Inspect a false position** from the short-stop study to reopen the selected test example at slot 218. An uploaded file cannot affect the study results. To export the actual measurements and decisions, switch back to Replay.
 
 ## Inspect a decision

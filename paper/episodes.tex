@@ -1,0 +1,68 @@
+\newpage
+\section{Risk over an entire empty take}
+\label{sec:episodes}
+A small fraction of false frames can still produce an alarm in every
+recording. Even zero affected takes in 24 independent controls permits
+a one-sided 95\% upper endpoint of 11.7\% for the probability of at least
+one emission. We specified an additional 300 empty takes after the first
+replication, retaining both fixed rules.
+
+\paragraph{Design.}
+Each take has the same cycling illumination program as in the long holds
+and 1,546 scene frames at 25\,Hz. New room and noise draws balance the four
+starting columns, 75 per column. The first 30 blocks also have two occupied
+takes, one at each of 65\% and 100\% strength. Each of these begins empty
+for 12 frames, enters for 34 and holds for 1,500 without leaving. Within
+each block, pair the lighting and reference samples across takes.
+The 360 takes cost 691.2\,s of reference sampling including 8,640 empty
+slots. After detecting a room-only key in the draft analysis, we stopped the
+partial run and checked both strengths separately before computing results.
+The secondary joint event requires at least 90\% of the stationary
+frames localized and no position in the matched empty control.
+
+\paragraph{Upper bound on the average probability.}
+Let $X$ count wholly empty takes with at least one position. Assume
+independent indicators with possibly different probabilities $p_i$ and
+mean $\bar p$. For $q<\bar p$, the exponential moment argument gives
+\begin{equation}
+ \Prob(X/n\le q)\le \exp\{-nD(q\Vert\bar p)\},\qquad
+ D(q\Vert p)=q\log\frac{q}{p}+(1-q)\log\frac{1-q}{1-p}.
+ \label{eq:bound}
+\end{equation}
+For each negative tilt $s$, concavity of $\log(1-p+pe^s)$ bounds the
+log moment by $n\log(1-\bar p+\bar p e^s)$. Apply Markov's inequality
+and minimize over $s<0$. Invert the decreasing lower-tail bound as a
+function of $\bar p$ at level 0.05. At zero events the upper endpoint is
+$1-0.05^{1/n}$, below 1\% for $n=300$. We use a separate pointwise bound
+for each method. No independence of adjacent frames is required.
+
+\paragraph{Implementation and outcome.}
+A compiled loop evaluates both causal decisions in a single sweep for
+simulation throughput. On 12 prespecified prior takes it reproduced
+all 29,280 decision states and 15\,cm hit classifications of the Python
+reference. The maximum discrepancy in position or radius was below
+$6\times10^{-7}$\,m. That check is finite. The following results apply
+to this native implementation and do not supply per-frame latencies.
+\EpisodeResult{}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Paired one-minute holds. Hits count stationary slots within
+15\,cm out of 45,000 per row. Unbroken and joint events count takes out
+of 30. The last column is the median of the longest gap per hold.}
+\label{tab:episodes}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Readout & Strength & Hits & Unbroken & Joint & Gap (s)\\
+\midrule
+\EpisodeRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+We repeated the same 360 takes, recording the confirmation score
+and prior proposal index for each of 80,357 emitted proposals.
+All original inputs, decisions and counts agreed. This adds no new trials.
+The bound concerns only the specified distribution of repeated changes.
+Neither a different interference mechanism nor an empty scene after a
+true entry is covered by this whole-take calculation.

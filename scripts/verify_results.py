@@ -36,7 +36,7 @@ from experiments.paired import study, tolerance, tolerance_report
 from hiddenlight import analyze, content_id, demo, replay
 from hiddenlight.analysis import PUBLISHED_COMMIT, PUBLISHED_DATA
 from hiddenlight.recording import canonical
-from scripts import audit_pilots, check_training, joint, operating, secondary
+from scripts import audit_pilots, check_training, joint, onset, operating, secondary
 from scripts.compare import same
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,9 +211,31 @@ def primary(samples_requested):
 def check_pulse_suite(samples_requested):
     from experiments import pulse_pilot, pulse_scene, pulse_study
 
+    # This checks the archived receipt. Run scripts.check_onset in a new
+    # directory to repeat the full calculation with directly projected matrices.
+    receipt = get("onset-replay")
+    assert receipt["protocol"] == pulse_study.protocol()
+    checker = ROOT / "scripts/check_onset.py"
+    assert receipt["checker"] == hashlib.sha256(checker.read_bytes()).hexdigest()
     groups = []
     for is_pilot in (True, False):
+        name = "pulse-pilot" if is_pilot else "pulse"
+        verification = receipt[name]
+        assert (
+            verification["archive_sha256"]
+            == hashlib.sha256((RESULTS / (name + ".jsonl.gz")).read_bytes()).hexdigest()
+        )
+        n = 48 if is_pilot else 240
+        assert verification["takes"] == n
+        assert verification["updates"] == 152 * 5 * n
+        assert verification["adaptive_updates"] == 152 * 3 * n
+        assert verification["panel_scores"] == 152 * 624 * n
+        assert verification["clipped_components"] == (0 if is_pilot else 7)
+        assert 0 <= verification["largest_difference"] < 1e-4
+        assert 0 <= verification["max_panel"] <= 1e-8
         rows = pulse_study.audit(RESULTS, is_pilot)
+        tag = "pilot" if is_pilot else "test"
+        same(onset.summarize(rows, get("pulse-pilot" if is_pilot else "pulse")), get("onset")[tag])
         groups.append({r["inputs"] for r in rows})
         if not samples_requested:
             continue

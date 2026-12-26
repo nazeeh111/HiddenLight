@@ -1,0 +1,159 @@
+\newpage
+\section{What the comparisons measure}
+\paragraph{Shared resources.}
+Every method has one CPU thread and a 40\,ms inference budget. Grid methods
+use 625 candidate positions. Particle methods use 625 particles. A spatial
+candidate count does not equate arithmetic cost or memory. The default
+column check evaluates four restrictions at a single proposed location.
+We measure wall and process time per frame, starting after reference
+fitting. This excludes acquisition and display. Processes shared a heavily
+loaded machine. The recorded costs measure deadline misses in that
+environment and cannot establish latency on an idle machine or on a sensor.
+The CNN timer ends after prediction and temporal averaging, before
+coordinate conversion, thresholding and radius assignment. The rejection
+variant inherits the upstream time, excluding its last cutoff. Both
+already miss the time limit.
+
+\paragraph{Upstream.}
+We ran the pinned root particle filter and its background subtraction and
+alignment code from~\cite{consumer}. We supply the shared survey, calibrated
+wall peaks, fixed height, search plane, 48-bin inputs and reference budget.
+These settings differ from the publication replay in Section~\ref{sec:real}.
+The original always-localize output is shown separately from a rejection
+variant using $\exp(-r_{90}/0.20)$ at a pilot cutoff of 0.98, where $r_{90}$
+is the particle radius in metres. This score is a spread heuristic. It
+does not estimate presence. The initial particles occupy the common search rectangle. The original
+propagation can leave it. Height is constrained again before each update.
+A failed update counts as a loss. Upstream initialization took 87.1\,s in the first process and 80.9\,s
+on resumption, outside the per-frame timings. We verified completed
+takes before resuming.
+
+\paragraph{Filter and background controls.}
+The Bernoulli grid uses a reflecting local transition and uniform births.
+The particle variant resamples survivors, perturbs both coordinates by at
+most one cell, and samples births uniformly. Both allow disappearance.
+For each we include a variant requiring the four column checks without
+requiring the motion witness. The two adaptive-mean controls update the
+unprojected reference by 5.5\% per frame, either continuously or only when
+$q_t<0.18$. The motion-gated filter without column checks is crossed with
+two choices of timing (individual zone peaks or one rounded mean) and
+two background treatments (projection or fixed subtraction). All four
+cells use the same 0.9999 weight threshold. Timing also affects the start
+of the late window and the pose check. No pose rejection occurred here.
+The column-confirmed variants start at 0.5. Comparing them to the
+unconfirmed rows therefore changes both the proposal and the final check.
+
+\paragraph{Learned comparator.}
+We selected a compatible one-dimensional convolutional design using the
+strong baseline reported in the DENALI supplement~\cite{denali}.
+We adapt the input to 16 aligned late-return channels and a delay
+coordinate. Three convolutional stages feed presence and planar position
+outputs. We average logits and coordinates over the last three frames,
+including the current frame. The network trains on 2,420 labeled pilot
+slots from one session for 60 epochs, using seed 7281, binary cross-entropy
+and squared error on observed positions. A second pilot session selects
+the emission threshold and a fixed 90th percentile error radius.
+\NeuralSetup{} A second fit on the same host with the same seed reproduced
+all 60 logged losses, all 22 parameter arrays and all non-timing validation
+results. We resumed that fit from epoch checkpoints. The replication checks
+implementation stability on the same data. The extra training is
+outside the online budget. We use no external weights or restricted data.
+Neither the original sensor task nor the published benchmark score carries
+over to this experiment.
+
+\paragraph{Uncertainty and denominators.}
+Each method processes 19,360 scene slots, including 8,040 positives and
+11,320 negatives. Of these negatives, 9,680 occur in the 40 wholly empty
+takes. For each method the references cost 153.6\,s, including 1,920 empty
+frames. Each matched pair shares its references and the 12 pre-entry
+frames. These 480 repeated opportunities remain in the denominators.
+We enumerate
+all $4^4$ bootstrap draws of four rooms with replacement and preserve
+paired methods and object assignments within each sampled room. These
+intervals are descriptive. Four simulated rooms with recurrent objects
+cannot support broad population claims.
+
+\newpage
+\section{Matched outcomes and failure modes}
+\begin{table}[!ht]
+\centering\small
+\caption{One-view simulation. Spatial coverage (C), timely coverage (T),
+first-stop retention (R), empty-slot emissions (F) and inclusion within the
+reported radius (U) are percentages. E is 90th percentile error in cm.
+Wall and CPU are 95th percentile inference times in ms. A dash indicates
+an undefined conditional statistic. The bottom four rows form the
+timing and background ablation.}
+\label{tab:online}
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Method & C & T & R & F & E & U & Wall & CPU \\
+\midrule
+\MethodsRows
+\bottomrule
+\end{tabular}
+\end{table}
+\MainResult{}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Default one-view estimator by programmed change. Hits use every
+positive slot. Breaks count even a single missed stationary localization.
+Each condition has eight stops, eight empty takes and 2,264 empty slots
+including entry and exit gaps.}
+\label{tab:background}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Change & Hits / 1,608 & Held / 832 & False / 2,264 & E (cm) & Unbroken / 8\\
+\midrule
+\BackgroundsRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\AblationResult{}
+
+\ResponseResult{}
+
+\paragraph{Return holds.}
+\ReturnResult{}
+
+\input{implementation}
+\input{transfer}
+\newpage
+\section{Long holds and exact counterexamples}
+Six additional draws of room and object parameters each contain three
+60\,s stationary intervals and a wholly empty control. Their illumination
+combines a sinusoid, a recurring step, a traveling delayed peak and a
+column-local source whose location changes every ten seconds. The extra
+counts are independently drawn conditional on the programmed signal.
+We change the object return multiplier across 0.35, 0.65 and 1.00. The
+multipliers refer to a simulated nominal amplitude, not measured albedo.
+The same pilot thresholds apply throughout.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{holds.pdf}
+\caption{Fraction within 15\,cm for each successive ten-second block after
+the stop. Each point includes all 1,500 opportunities across six synthetic
+rooms, including missed detections. The connecting lines guide the eye.}
+\label{fig:long}
+\end{figure}
+
+\LongResult{}
+
+\paragraph{Recovery and invalid measurements.}
+The short failure sequence removes four frames, inserts six frames with
+values at the clip limit, removes two more and later moves the mount.
+At the original survey a remount costs another 24 wall and 24 empty
+samples. We start each recovery clock at the first usable frame and
+censor at the next intervention. \RecoveryResult{}
+
+\paragraph{Changing only the hidden label.}
+One pair begins with a static excess which may be a target or background.
+In a second pair a moving target comes to rest. At scene slot 100 it either
+stays or is replaced with clutter producing exactly its response. In both
+cases the histogram, auxiliary, timestamp and configuration digests agree
+across labels. The estimator receives the same history. \TwinResult{}
+These are direct checks of~\eqref{eq:tv}. They distinguish an inability
+to assign identity from an inability to find a plausible position.

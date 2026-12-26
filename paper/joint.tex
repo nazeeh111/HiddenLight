@@ -1,0 +1,47 @@
+\newpage
+\section{Do the hold and the negative checks pass together?}
+Pooled rates can conceal a short false track in many rooms. We ask a
+stricter question about the \emph{same} setting. Let $H$ be the fraction
+of the first stationary interval within $\cmerr$, $F_0$ the number of
+positions in its matched empty take and $F_1$ the number in all absent
+slots of the occupied take, including after exit. Define
+\begin{equation}
+ J=\ind\{H\ge0.90\}\ind\{F_0=0\}\ind\{F_1=0\}.
+\end{equation}
+This secondary check extends the one-minute criterion to trials with
+exit. We specified it after the short results and during data generation
+for the unknown source, before inspecting those test results. Credit at
+least 94 of 104 held frames on the short course or 69 of 76 for a panel.
+The full panel interval includes the frames before a late source turns on.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Cumulative counts. H requires a good hold, C adds a clear control
+and J adds clear negatives in the occupied take. U requires J and an
+unbroken hold. T and Q require J and 90\% on-time hits, respectively using
+service time and the modeled queue. Negative errors count at any latency.
+B counts geometries satisfying J on both panels and both detector models.}
+\label{tab:joint}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Readout & H & C & J & U & T & Q & B \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Short course, Python, 40 pairs}}\\
+\JointPython
+\midrule
+\multicolumn{8}{@{}l}{\emph{Same 40 pairs, compiled}}\\
+\JointNative
+\midrule
+\multicolumn{8}{@{}l}{\emph{Unknown source, compiled, 160 comparisons in 40 blocks}}\\
+\JointPanel
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two compiled short-course methods both passed the pooled limits,
+yet the grid method lost most settings at the empty check. The motion
+rule passed J in all eight settings each under quiet, ramp and step,
+seven under sweep and one under localized interference. The settings
+reuse four rooms. Each pair of panels shares an empty control under
+one detector, giving 80 controls. \JointBlocks{}
+These descriptive counts cannot establish deployment reliability.

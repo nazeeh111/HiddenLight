@@ -1,0 +1,62 @@
+\newpage
+\section{Offline backprojection and a falsifying control}
+A prespecified stationary interval permits temporal averaging. This costs
+future observations and depends on an external statement about when the
+target could be stationary. We use 49 consecutive frames, numbered 124--172
+including the preceding reference frames in the numbering. The analyst knows
+the schedule. The causal filter has no access to the average or the schedule.
+
+Let $\bar Y$ be the interval mean. Assume common variance
+$\sigma^2$, zero temporal covariance within each burst and independence
+between the scene and reference bursts. Subtracting the same estimated
+background in every frame then gives
+\begin{equation}
+ \operatorname{Var}(\bar Y-\widehat B)=\sigma^2(1/n+1/m),\qquad
+ a_{n,m}=\sqrt{\frac{1+1/m}{1/n+1/m}}.
+\end{equation}
+Thus averaging $n$ observations multiplies a single-frame standardized
+score by $a_{n,m}$ under this model. At $n=49,m=24$ the multiplier is
+about 4.10. This is a model normalization. The gain approaches $\sqrt{m+1}$, even with arbitrarily long
+integration. Correlated reference drift and clipping further limit the
+interpretation of this normalization.
+
+The first estimator maximizes $a_{n,m}s_{\bar Y}(x)$ over the grid, with
+a fixed threshold of 6. In the original 40 positive intervals it localized
+39. It also emitted positions in all eight empty intervals containing
+localized interference. The other 32 empty controls had no emissions.
+The failure was reproducible at high score. A large spatial maximum can
+come from a single delayed stripe.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{columns.pdf}
+\caption{First new local-interference block. Both X (horizontal) and Z
+(vertical) are in metres. All four maps use the same color scale and
+threshold 6. A white cross marks an emitted position and an orange circle
+marks simulated truth. The stronger empty peak lies at the search boundary.
+The column minimum suppresses it while retaining the object.}
+\label{fig:columns}
+\end{figure}
+
+\paragraph{Disjoint follow-up.}
+This failure motivated a second estimator which evaluates the weakest
+column-deleted score at \emph{every} cell before maximizing,
+$\max_x a_{n,m}\min_k z_{\bar Y k}(x)$. We kept the threshold, interval
+and reference cost fixed and acquired new simulations with eight new room
+and object draws. The matched outcomes below include all abstentions.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Offline estimator & Localized / 40 & False / 40 & Conditional error, 90th \\
+\midrule
+Projected mean & 37 & 8 & 9.06\,cm \\
+Column minimum & 38 & 0 & 8.66\,cm \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are separate follow-up results. Forty correlated empty intervals
+with no emissions cannot resolve a 1\% risk. The minimum can also erase
+a genuine return visible in just one column. Figure~\ref{fig:columns}
+tests resistance to a particular failure mechanism. It cannot resolve
+the exact ambiguity in~\eqref{eq:tv}.

@@ -25,7 +25,7 @@ All methods use the same measurements, the [split optical filter](families.md) w
 3. Require a maximum interference score at least 7. For both checked variants, require it to be at least the largest of the 624 unit panel correlations for that same lagged signal. The winning direction is applied to the **next** frame after the evidence was collected. Allow a stronger eligible match in the next three updates and then lock the direction. The detector is designed for one persistent change. It need not recover after a mistaken selection.
 4. Apply the original five-direction projection and noise scaling to four basis vectors for that pair and delay. Each column has a pulse and a delay derivative. QR factorization produces four orthonormal directions. Remove this space from the current residual and from every optical template. Renormalize the remaining templates before computing the scores. Use the unchanged optical filter, including its absence state. No position is copied from a preceding frame.
 
-The [NumPy specification](../experiments/pulse.py) and [compiled loop](../experiments/fast/pulse.cpp) use one full spatial correlation per exposure. Two low-rank corrections recover the pre-projection score for the competing explanation. A separate correction restores clipped components for this diagnostic only. Direct multiplication in [the pilot check](../experiments/pulse_pilot.py) tests this identity on every decision. The approach uses classical [matched subspace detection](https://doi.org/10.1109/78.301849) with a source hypothesis selected from past data. Its thresholds do not imply a false-alarm guarantee.
+The [NumPy specification](../experiments/pulse.py) and [compiled loop](../experiments/fast/pulse.cpp) use one full spatial correlation per exposure. Two low-rank corrections recover the pre-projection score for the competing explanation. A separate correction restores clipped components for this diagnostic only. The [pilot check](../experiments/pulse_pilot.py) recomputes the selected index, first activation and retained peak by direct multiplication. This tests the choices, leaving the other panel scores unchecked. The [direct replay](../scripts/check_onset.py) compares all 624 recovered scores per scene exposure, even after selection locks. A [separate test](../tests/test_pulse.py) injects large positive and negative components to force clipping. The approach uses classical [matched subspace detection](https://doi.org/10.1109/78.301849) with a source hypothesis selected from past data. Its thresholds do not imply a false-alarm guarantee.
 
 ## Development record
 
@@ -41,7 +41,7 @@ The checked contrast recognized the injected pulse in 36 of 36 pilot takes and m
 
 ## Held-out design
 
-The [generator](../experiments/pulse_scene.py) varies survey, pulse, reflectance, height, target path and random draws across 40 new blocks numbered 3216–3255. For each block use the linear and first-arrival readouts, each with an empty control, a retracing panel and a diffuse panel. Initial references are shared between cases within a detector and charged to each take. Each exposure has one timestamp. The conditions below are balanced at both 600 and 1,200 integrated incident counts at the stop. Each of eight cells contains five distinct blocks.
+The [generator](../experiments/pulse_scene.py) varies survey, pulse, scattering law, incident brightness, height, target path and random draws across 40 new blocks numbered 3216–3255. For each block use the linear and first-arrival readouts, each with an empty control, a retracing panel and a diffuse panel. Initial references are shared between cases within a detector and charged to each take. Each exposure has one timestamp. The conditions below are balanced at both 600 and 1,200 integrated incident counts at the stop. Each of eight cells contains five distinct blocks.
 
 - **Lamp only** changes the ambient level during the stop. There is no new local source.
 - **Early** introduces the local source without a lamp at scene slot 5 through 10, before entry at 16.
@@ -70,13 +70,36 @@ Checking the competing panel explanation mattered more here than differencing th
 
 ### What failed
 
-Checked contrast identified the source column pair and delay within 1.5 bins on 172 of 180 source takes. Its first selected direction appeared a median three frames after onset among those successes. It activated prematurely four times, missed four sources and switched on three of 60 lamp-only takes. Contrast alone switched prematurely 65 times. The source is a single persistent change drawn from a known family. These counts cannot predict success on a moving interferer or a simultaneous target entry.
+Checked contrast identified the source column pair and delay within 1.5 bins on 172 of 180 source takes. For these eventual successes the median delay to first activation was three frames. The chosen direction can still change for three updates after that activation. It activated prematurely four times, missed four sources and switched on three of 60 lamp-only takes. Contrast alone switched prematurely 65 times. The source is a single persistent change drawn from a known family. These counts cannot predict success on a moving interferer or a simultaneous target entry.
 
 Of 166 false positions under checked contrast, 64 occurred in three wholly empty takes and 102 followed a departure. None preceded entry in occupied takes. The pulse plus lamp condition contributed 122 of 166 errors. The loss in stationary coverage comprised 1,115 withheld positions and 516 localization errors. Of 160 holds, 92 were uninterrupted. The nominal 90% radius covered just 79.3% of positions on emitted positives.
 
 For checked contrast the median time to first correct position from entry was 0.16 s among successful takes. Of 17,920 positives, 15,292 were localized, 14,207 also met the update deadline, and 11,420 survived the modeled queue. Average setup took 2.83 s per take beyond reference sampling. Per-update CPU p95 was 0.529 ms, while modeled latency including the wait rose to 353.7 ms at p95. The test observed those service times on a heavily shared computer. It cannot establish the acquisition rate of a device.
 
 The [published summary](../results/pulse.json) and [compressed traces](../results/pulse.jsonl.gz) retain all five arms. The native and Python readers agreed on state, reason and selection across all 182,400 updates. Shared outputs differed by less than 0.0000001 m in each coordinate and radius. This checks implementations that share a fitted template builder. It does not validate the optics.
+
+## Was the change identified in time?
+
+Open **Results → Unannounced source** and choose **Change timeline** under **Score**. Eight frames before the change and 36 affected frames line up the same 80 occupied and 40 wholly empty takes. Each offset uses the decision made on that frame, including the direction in force then. False positions here refer to the paired empty recordings alone.
+
+| Checked method | Correct source at +3 | At +35 | Last frame before exit | End of take | False positions in 1,440 affected control slots | Window hits within 40 ms with queue |
+|---|---:|---:|---:|---:|---:|---:|
+| Contrast | 62 / 80 | 74 / 80 | 74 / 80 | 74 / 80 | 39 | 1,774 / 2,880 |
+| Level | 20 / 80 | 55 / 80 | 56 / 80 | 73 / 80 | 3 | 1,775 / 2,880 |
+
+Of the 73 eventual level successes, 17 first activated only after the panel left. The nominally similar final totals mask the difference during the stop. Earlier source identification did not deliver more timely target localizations once the recorded queue was included. At p95, waiting alone took a modeled 313.0 ms and total latency reached 353.7 ms for checked contrast across the complete test. Quantiles of wait and service cannot be added.
+
+### A correction to the time split
+
+The original summary intentionally stays reproducible from its [frozen code](https://github.com/nazeeh111/HiddenLight/commit/45bdc7bb599a7e4e1fe15a7cc4bb23504424398b). Its inherited `before_*` and `after_*` fields split at the prior study's constant scene slot 76. They are fixed-slot diagnostics. **Use [the event-relative file](../results/onset.json) for before and after comparisons in this experiment.** It counts lamp-only trials at lamp onset, early-source holds entirely after onset, and the other two schedules at their actual source onset. This reclassifies 1,852 stationary slots. The 36-frame primary window was already event-relative.
+
+Checked contrast localized 2,773 of 2,964 stationary frames before the scheduled change and 7,756 of 9,196 from the change onward. Restricted to the two schedules with source onset during the hold, those counts are 1,950 of 2,068 and 3,296 of 4,012. The two phases have different durations and background mixtures. These are descriptive comparisons on the same test data.
+
+### Direct numerical replay
+
+The [replay receipt](../results/onset-replay.json) covers all 48 pilot and 240 test recordings. It checks hashes of regenerated measurements, uses the same calibration and template builder, and replaces the optimized selector and projection arithmetic with direct matrix products. All 218,880 updates matched the native states, reasons, direction indices, first activation indices and localization hit classifications. The check includes 131,328 updates to adaptive methods. It uses the same position recursion and coherence rule. Its processing time belongs to verification alone.
+
+Across 27,316,224 optical scores the largest discrepancy in the recovery identity was below 0.000000000001. Seven components of the standardized scene measurements exceeded the ±8 clip limits in the test set and none did in the pilot. The projection check computes every score even where the causal selector would already have locked. The [verifier](../scripts/verify_results.py) checks receipt identity and counts. The optional command below recomputes the numerical comparisons.
 
 ## Reproduction
 
@@ -86,6 +109,9 @@ Use the [one-thread environment](reproduction.md#host-and-dependencies) and a C+
 python -m experiments.pulse_study pilot
 python -m experiments.pulse_study test
 python -m experiments.pulse_study audit
+python -m scripts.onset
+# Full direct reanalysis from generated measurements
+python -m scripts.check_onset work/check-onset
 ```
 
 The [runner](../experiments/pulse_study.py) writes under `work/pulse` and `work/recomputed` by default. It checks the published pilot and method hashes before testing. Compare the results without replacing the release. For a different build, specify new `--trials` and `--out` directories. Use independent samples for changes to the measurement process.

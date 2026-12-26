@@ -1,0 +1,184 @@
+\newpage
+\section{Changing the observation}
+Two worlds share an identical first measurement. In one, a stationary
+patch reflects light in the room. In the other, a nuisance return has the
+same initial shape. For an actual lateral displacement $d_a$, the patch
+moves by $-d_a$ in sensor coordinates. The constructed nuisance moves by
+$-\rho d_a$, including the corresponding change in edge visibility.
+At $\rho=0$ the echo is sensor-fixed. At $\rho=1$ both worlds agree for
+every pose.
+
+\paragraph{Separate forward model.}
+A second simulator integrates a tilted square over nine points, offsets
+the return footprint by 14 and 9\,mm along the wall, and applies angular
+attenuation, range loss, visibility and an asymmetric pulse. The patch
+side ranges from 3.5 to 12\,cm. Independent draws vary the survey, object,
+return strength, tilt, pulse width, drift and late column interference.
+The scoring model uses a point at fixed height and a symmetric pulse.
+Each visit has 12 wall, 12 empty and 8 scene frames. Each action generates
+fresh exposures, including a no-motion repeat. A physical experiment
+would need pre-calibrated stations or reproducible placement after clearing
+the scene. The simulated two-second separation between burst starts does
+not measure setup time.
+
+Let $u_A(x),u_{B,r}(x)$ be projected templates aligned to the direct
+return at displacement fractions zero and $r$. Normalize each by its norm
+floored at $10^{-5}$. A fully blocked template is zero, with zero support
+and zero contribution to the minimum planning utility. Let
+$v_A,v_B$ be the projected, noise-scaled mean residuals on delays 10--34.
+With a separate nonnegative amplitude per visit, define
+\begin{align}
+ a_x&=\langle v_A,u_A(x)\rangle,\qquad b_{xr}=\langle v_B,u_{B,r}(x)\rangle,\\
+ L(r)&=\max_x\{[a_x]_+^2+[b_{xr}]_+^2\},\qquad
+ P=\min\{a_{\hat x},b_{\hat x1}\},
+\end{align}
+where $\hat x$ maximizes the expression for $L(1)$. $P$ measures persistence.
+Let $R(y)=\operatorname{sign}(y)\sqrt{|y|}$. Our first contrast is
+$S_0=\min\{P,R(L(1)-L(0))\}$. Taking the maximum separately for the
+competing echo lets it choose a different position. We use the statistic
+for ranking. Its sampling distribution need not be chi-squared.
+
+\paragraph{Action choice.}
+Use the nine strongest first-view candidates $\mathcal C$. For each
+$d_a=\pm16$\,cm calculate
+\begin{equation}
+ J(d_a)=\min_{x\in\mathcal C}
+ \|\widetilde u_{B,1}(x)\|
+ \sqrt{1-[\langle u_A(x),u_{B,1}(x)\rangle]_+^2}.
+\end{equation}
+The tilde denotes the template before normalization. The expression under
+the minimum is the residual norm after fitting the best nonnegative multiple
+of the sensor-fixed template for nonzero unit vectors. Choose the larger minimum without examining
+any second-view samples. This criterion ignores noise and alternative
+locations. It selected the right station in all 199 calibration and 400
+test episodes for the matched-object first view. The identical fixed choice
+is therefore an essential control.
+
+\paragraph{One decision per episode.}
+For each method, retain the larger score $M_i$ from a plain and a sensor-fixed
+empty scene within calibration block $i$. For a new score $S$ use the
+rank $p=(1+\sum_i\ind\{M_i\ge S\})/200$ and require $p\le0.01$.
+Exchangeability of null blocks makes the rank for a new maximum conservative
+under ties~\cite{bates}. Either component is bounded by that maximum. This is
+a marginal statement over calibration and future blocks, with no control
+over optional retries or unmodeled echoes.
+
+\newpage
+\section{How much does a second station buy?}
+All five policies receive 64 slots per episode and each uses its own frozen
+null ranks. At an unchanged pose the two models coincide, so the repeat
+baseline uses persistence. The persistence-only comparator uses the same
+second exposure as the planner. A false block contains a position in
+either of its two empty controls. Each count below has denominator 400.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Every positive abstention counts as a miss. Error is conditional
+on an emitted positive position. Displacement is relative to the first station.}
+\label{tab:paired}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & Emitted & Within 15\,cm & False blocks & Error, 90th (cm) \\
+\midrule
+\PairedRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The chosen action gained 64.75 percentage points of spatial coverage over
+repeating the original pose (paired episode bootstrap, 95\% interval
+60.0--69.5). It had exactly zero gain over always moving right. Of 284
+emissions, 268 were accurate within 15\,cm. All seven false blocks came
+from the sensor-fixed control. The observed 1.75\% rate (Wilson interval
+0.85--3.57\%) misses the design target. A fixed calibration can yield a
+higher rate than its marginal guarantee. The leftward move met the
+empirical limit with lower coverage. The directional difference depends
+on the screen geometry and the chosen object distribution.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{shifts.pdf}
+\caption{Left, one separate demonstration after wall alignment. Blue is
+positive and orange negative on a shared scale of $-8$ to $8$ working
+noise units. Only the second visit can differentiate the device-fixed
+echo. Right, empty-scene errors for the chosen displacement. Labels are
+counts and bars are 95\% Wilson intervals conditional on the frozen rule.
+The dashed line is the nominal 1\% level.}
+\label{fig:shift}
+\end{figure}
+
+The original rule emitted on 25\% of half-shift echoes and 65\% of
+85\%-shift echoes. At full displacement the nuisance returned the exact
+target measurements and triggered all 284 times that the target did.
+The median conditional affinity of the second burst rose from
+$2.6\times10^{-29}$ at zero shift to $0.082$ at 85\% and one at full
+shift. The mean upper bound on conditional total variation was still 0.93
+at 85\%. Thus many failures precede exact nonidentifiability. A separate
+38\,mm effective displacement perturbation localized 281 targets. This
+single directional perturbation changes the observations and does not
+establish tolerance to arbitrary registration errors.
+
+\newpage
+\section{Expanding the competing family}
+The preceding result suggests a falsifiable explanation. The detector
+may be finding evidence \emph{against a particular echo} while admitting
+nearby explanations it never compared. We fixed the right station, added
+a half-shift alternative and acquired disjoint calibration and test blocks.
+No first-study cutoff changed. All three readouts share the same response
+maps, candidate, observations and spatial budget. They differ in which
+scores they compare.
+\begin{equation}
+ S_{\mathrm{pers}}=P,\qquad S_0=\min\{P,R(L(1)-L(0))\},
+ \qquad S_{\mathrm{both}}=\min\{S_0,R(L(1)-L(1/2))\}.
+ \label{eq:composite}
+\end{equation}
+The same maximizer of $L(1)$ supplies the output of all three rules.
+For each rule the null statistic is now the within-block maximum over
+a blank, a device-fixed echo and a half-shift echo. This joint block is a
+calibration construction. A deployment episode still spends only two visits.
+
+\paragraph{Risk conditional on calibration.}
+Use the second largest of $n=650$ independent calibration block maxima
+as the threshold $T$, with strict exceedance. For a fixed rule let
+$r(T)=\Prob(M_{\rm new}>T\mid T)$ under the same null population.
+By the order-statistic tolerance construction~\cite{wilks},
+\begin{equation}
+ \Prob_{\rm cal}\{r(T)>0.01\}
+ \le 0.99^{650}+650(0.01)0.99^{649}.
+ \label{eq:wilks}
+\end{equation}
+Indeed, if at least two draws reach the population 99th percentile then
+the second largest reaches it. The probability of fewer than two is
+bounded by the displayed binomial tail, also for atoms under strict
+exceedance. A union bound makes the simultaneous failure probability
+for the three prespecified thresholds at most 0.0331. This differs from
+a rank guarantee averaged over calibration draws. It is a population
+statement for independent blocks drawn under the simulation law. It is
+not a bound for a particular room, arbitrary partial shifts or physical data.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Fresh follow-up. Counts over 1,600 independent worlds. The Any
+column includes blank, zero and half-shift negatives. Quarter and 85\%
+shifts were outside calibration. The final column is the exact room-fixed negative.}
+\label{tab:tolerance}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Object} & \multicolumn{5}{c}{Empty emissions}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-8}
+Rule & Within 15\,cm & 90th (cm) & Any & Half & Quarter & 85\% & Full \\
+\midrule
+\ToleranceRows
+\bottomrule
+\end{tabular}
+\end{table}
+\ToleranceResult{}
+
+\paragraph{What additional sensing would resolve.}
+A displacement helps only when the alternatives predict measurably
+different data under it. If the wall timing itself drifts, first reacquire
+wall and empty references. If a nuisance can move coherently in room
+coordinates, the remedy must change the observation law. A controlled
+target removal, a tagged reflector or an independent presence switch
+can do so. A synthetic shift of an existing histogram supplies no new
+information about any of these actions.

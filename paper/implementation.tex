@@ -1,0 +1,66 @@
+\newpage
+\section{A separate check of the computation deadline}
+The process and elapsed times in Table~\ref{tab:online} differ substantially.
+To investigate whether two spatially eligible rules can meet the specified
+compute deadline, we implemented their common deterministic grid step in
+C++17 and repeated the timing experiment on the same recordings. This is a
+secondary implementation comparison. The input labels and thresholds are
+unchanged, and the replays add no independent test observations.
+
+\paragraph{Method.}
+The native kernel takes one complete histogram at a time, using the same
+Python calibration and projected templates. It accumulates dot products
+across 16 lanes, skips the radius calculation when the weight or modal score
+already rules out emission, and sorts only positions within 18\,cm for the
+quantile check. If those positions have mass below 0.9 the radius must fail.
+Otherwise the accepted quantile depends only on their sorted distances.
+The motion and grid readouts differ in their entry rule and confirmation
+threshold. Both use one CPU thread. Execution order alternates across
+backgrounds and scene types. We include Python argument checks, the native
+call and return of the numerical row in each observed service interval.
+
+\paragraph{Equivalence criterion.}
+We required each input digest to match the first study, all four decision
+states to agree on every slot, all 15\,cm hit classifications to agree and
+both coordinate and radius discrepancies to remain below 0.1\,mm. Across
+38,720 decisions there were no state or classification differences. The
+largest Euclidean discrepancy in reported position was below
+$5\times10^{-7}$\,m, as was the largest radius discrepancy. The restricted
+implementation rejects gaps, disturbed poses and non-simulated sources.
+It does not implement the instrument's general recovery logic.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Same 80 simulated takes. T and held T are percentages of all
+positive or stopped slots localized within 15\,cm and serviced within
+40\,ms. F is the number of false positions. Latencies are milliseconds.
+The final column counts takes whose own 95th percentile passed the deadline.}
+\label{tab:fast}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Readout & T & Held T & F & Median & 95th & 99th & Passed / 80\\
+\midrule
+\FastRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both rules passed the three pooled limits in this run. Removing the
+motion requirement and using the grid-specific column threshold increased
+timely coverage by 10.5 percentage points and increased false positions
+from 19 to 100. This is a comparison of two frozen operating policies.
+Their difference cannot be attributed to the motion check alone. Tail
+latency and per-take results caution against a universal timing claim.
+The median setup costs were 1.00 and 1.09\,s, respectively, in addition
+to the common reference exposures.
+
+\paragraph{Sensitivity to a backlog.}
+In a further clock simulation, assume a perfectly periodic 25\,Hz input
+and a first-in first-out worker. Starting each take with zero backlog,
+an observed service interval $w_t$ gives a modeled delay
+$D_t=w_t+\max(0,D_{t-1}-40)$ in milliseconds. Keep all decisions, with
+no dropped input or reordering. Under that assumption 95th percentiles
+rise to 211.9 and 200.7\,ms and timely coverages fall to 72.4\% and 80.8\%.
+A service time within budget is insufficient to certify response time.
+Scheduling under periodic arrival can differ from the measured back-to-back
+run. Establishing actual latency requires clocks on the live pipeline.

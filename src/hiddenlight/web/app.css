@@ -262,3 +262,13 @@ dialog #close{font-size:22px}
 #jointView .comparison td:last-child{text-align:right;color:var(--ink);font-size:inherit;min-width:90px}
 #jointView .comparison td:nth-child(4){font-weight:600}
 #jointNote{color:var(--ink)}
+
+#onsetView .panel{margin-top:16px;padding:17px 19px}
+#onsetView .panel-head{flex-wrap:wrap;gap:8px}
+#onsetMetric{max-width:100%;font-size:14px}
+#onsetPlot{display:block;width:100%;height:276px;margin-top:10px;cursor:crosshair}
+#onsetInfo{color:var(--muted);font-size:13px;line-height:1.55}
+#offset{accent-color:var(--blue);width:clamp(115px,25vw,340px);max-width:100%}
+#onsetView .comparison td:last-child{text-align:right;color:var(--rose);font-size:inherit}
+#onsetView .comparison td:nth-child(4){color:var(--green)}
+@media(max-width:640px){#onsetView .panel{padding:12px}#offsetValue{width:100%}}
