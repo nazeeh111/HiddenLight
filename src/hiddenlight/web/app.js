@@ -109,12 +109,54 @@ function displayNumber(id,val,unit=""){
   node.textContent=val===null?"—":val.toFixed(unit?2:1);
   if(unit && val!==null)node.append(make("small"," "+unit));
 }
+const evidenceText={
+  wall:"The direct return from the wall sets a delay origin for each zone. A position requires a complete wall and empty reference.",
+  empty:"This reference estimates the background and its noise. The target must be removed independently of the tracker.",
+  quiet:"Three or more quiet frames support absence at the current sensitivity. A weak or dark object could still be present.",
+  supported:"The earlier trajectory showed coherent displacement. The current location also passes the support test after removing each sensor column in turn.",
+  unwitnessed:"A return alone could come from an object or from a background change. The tracker has yet to establish coherent displacement.",
+  column:"The proposed position depends too much on a group of zones. Removing one column brought the evidence below the required minimum.",
+  diffuse:"The position distribution is too broad. The tracker requires its 90% mass radius to be at most 18 cm.",
+  weak:"The current observation does not support a location. A position from a previous frame is never carried forward as a measurement.",
+  gap:"There is no measurement in this slot. A gap cannot establish absence.",
+  timeout:"The host received no complete response in time. Check the cable and sensor configuration.",
+  corrupt:"A frame was incomplete or malformed. Damaged samples are excluded from localization.",
+  flat:"The timing bins contain no variation. Check the sensor and exposure before continuing.",
+  saturation:"The values reached the recording's clip limit. The affected frame cannot support a position.",
+  movement:"The wall timing or range changed too far from the fit. Check the mount, then collect new wall and empty references.",
+  recalibrate:"The previous fit is invalid. Additional scene frames cannot replace the required wall and empty references."
+};
+function explain(f,indexed){
+  const availability=f.phase==="track"?"Unavailable":"Reference only";
+  $("decisionAt").textContent="Frame "+f.seq+" · "+names[f.state];
+  $("evidenceValues").hidden=indexed;
+  $("showFit").hidden=indexed;
+  $("showTwin").hidden=indexed||f.phase!=="track";
+  if(indexed){
+    $("evidenceSummary").textContent="These are published particle estimates. Independent presence and position labels are unavailable.";
+    $("caveat").textContent="The original observation clock and raw calibration history are missing.";
+    return;
+  }
+  $("evidenceSummary").textContent=evidenceText[f.reason]||f.action;
+  $("caveat").textContent=f.phase!=="track"?"Each reference belongs to its own acquisition settings and wall geometry.":
+    f.weight==null?"An unavailable score gives no evidence of an empty scene.":
+    "The weight and spread describe the fitted model. Clutter that copies the target's full history can pass the same checks.";
+  const q=f.weight;
+  const weight=q==null?"":q>.999?">0.999":q<.001?"<0.001":q.toFixed(3);
+  $("weightReadout").textContent=q==null?availability:weight+" · "+(q<data.policy.threshold?"below ":"")+"minimum "+data.policy.threshold.toFixed(2);
+  $("columnReadout").textContent=f.column_support==null?"No proposal tested":
+    f.column_support.toFixed(2)+" · "+(f.column_support<data.policy.support?"below ":"")+"minimum "+data.policy.support.toFixed(2);
+  const invalid=f.reason==="movement"||f.reason==="recalibrate";
+  $("fitReadout").textContent=invalid?"Invalid · remeasure both references":
+    f.calibration?"Epoch "+f.epoch+" · "+f.calibration:"Pending";
+}
 function render(){
   if(!data)return;
   if(view==="challenge"){showVisits();return;}
   if(view==="offline"){offlinePlot(off);return;}
   if(view!=="replay")return;
   const f=data.frames[index], indexed=data.clock==="index-only";
+  explain(f,indexed);
   $("state").textContent=names[f.state];
   $("reason").textContent=reasons[f.reason]||"";
   $("action").textContent=f.action;
@@ -323,6 +365,8 @@ async function init(){
   all("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
   all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
   $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
+  $("showFit").onclick=()=>setView("details");
+  $("showTwin").onclick=()=>{pairKey="twin";setView("challenge");};
   $("compare").onclick=guard(compare);
   $("swap").onclick=guard(()=>openRecording(partners[key],true));
   $("presetMethod").onchange=()=>{

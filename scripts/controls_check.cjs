@@ -82,6 +82,13 @@ async function run(){
   assert.equal(ids.recording.value,"stop");
   assert.equal(ids.state.textContent,"Tracking");
   assert.equal(ids.frame.value,150);
+  assert.match(ids.weightReadout.textContent,/minimum 0.50/);
+  assert.match(ids.columnReadout.textContent,/6.94.*minimum 2.00/);
+  assert.match(ids.evidenceSummary.textContent,/coherent displacement/);
+  ids.showFit.onclick();assert.equal(ids.title.textContent,"Acquisition details");
+  one("[data-view=replay]").onclick();
+  ids.showTwin.onclick();assert.match(ids.claim.textContent,/wrong identity/);
+  one("[data-view=replay]").onclick();
   ids.zone.value=11;ids.zone.onchange();
   ids.frame.value=123;ids.frame.onchange();
   await ids.compare.onclick();
@@ -110,8 +117,10 @@ async function run(){
     assert.equal(ids.compare.hidden,!["stop","empty"].includes(key));
     for(const b of ids.events.children)b.onclick();
     if(key==="faults"){
-      ids.frame.value=108;ids.frame.onchange();assert.equal(ids.bin.textContent,"Missing frame");
+      ids.frame.value=108;ids.frame.onchange();assert.equal(ids.bin.textContent,"Missing frame");assert.match(ids.evidenceSummary.textContent,/cannot establish absence/);
       ids.frame.value=137;ids.frame.onchange();assert.equal(ids.reason.textContent,"Clipped return");
+      ids.frame.value=181;ids.frame.onchange();assert.match(ids.fitReadout.textContent,/Invalid/);
+      ids.frame.value=274;ids.frame.onchange();assert.match(ids.fitReadout.textContent,/Epoch 2/);
       assert.equal(ids.history.children.length,2);
     }
     ids.export.onclick();assert(ids.downloads.open);assert.equal(blobs.size,3);

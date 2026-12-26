@@ -57,3 +57,21 @@ def test_no_readout_on_missing_corrupt_or_changed_input(lib):
         model.close()
     with pytest.raises(ValueError):
         model.update(r.frames[49])
+
+
+def test_fifo_accounts_for_previous_service_and_resets_at_take_boundary():
+    from experiments.fast.report import queue_sensitivity
+
+    def one_take(costs):
+        return dict(
+            frames=[
+                [j, "tracking", "native", 0.84, 0.69, 0.1, 1, 9, c, 1] for j, c in enumerate(costs)
+            ],
+            truth=[[j, True, 0.84, 0.69, "stationary"] for j in range(len(costs))],
+        )
+
+    # 90 ms then 5 ms gives a second response at 55 ms even with a fast call.
+    result = queue_sensitivity([one_take([90, 5, 5, 101]), one_take([5])])
+    assert result["fifo_late_slots"] == 3
+    assert result["fifo_timely"] == result["fifo_timely_stationary"] == 2
+    assert result["no_backlog_timely_stationary"] == 3

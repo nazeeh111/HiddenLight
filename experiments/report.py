@@ -211,6 +211,10 @@ def detailed(runs):
             false.append(state == "tracking" and not positive)
             timely.append(bool(localized and wall <= 40))
             tally["on_cpu"] += int(localized and cpu <= 40)
+            tally["post_exit_false"] += int(false[-1] and event == "exit")
+            tally["early_false"] += int(
+                false[-1] and r["trial"]["case"] == "stop" and event == "empty"
+            )
             tally["late_slots"] += int(wall > 40)
             tally["late_tracks"] += int(wall > 40 and state == "tracking")
             tally["still_on_time"] += int(timely[-1] and event == "stationary")

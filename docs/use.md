@@ -68,3 +68,9 @@ From the checkout, `hiddenlight challenge --first src/hiddenlight/examples/regis
 ## Optional sequential confirmation
 
 Use `hiddenlight replay stop --method predictive --frames` or `analyze(rec, method="predictive")`. For direct streaming, construct `PredictiveTracker(rec.settings, rec.geometry)` from `hiddenlight`. This experimental readout keeps the original proposals. It may withhold positions while a point selected from previous frames accumulates support. The export includes the probe coordinates, minimum support and accumulated score. See the [tested assumptions](protocol.md#longer-replication-with-a-predictable-location). The app still uses the default consensus rule.
+
+## Inspect a decision
+
+Expand **Why this decision?** below the timeline. It shows the current model weight, weakest leave-one-column-out check and active reference epoch when available. The weight is an internal score. A large value cannot prove the identity of a reflector. A missing score means the input did not reach that check.
+
+In the stop example, frame 61 has a candidate without an established entry. Frame 150 passes all four column checks. In the fault recording, compare frames 108 (gap), 137 (clip), 181 (invalid calibration) and 274 (new epoch). **Test a simulated alternative** opens a separate, pre-recorded two-visit example. It never reinterprets the selected data as another acquisition.

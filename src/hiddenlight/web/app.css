@@ -176,3 +176,14 @@ dialog #close{font-size:22px}
 #presetMethod{margin-left:6px}
 @media(max-width:900px){.summary-line{justify-content:flex-start;gap:5px 15px}#match{gap:4px 14px}#swap{margin-left:0;padding-left:0}}
 @media(max-width:640px){.summary-line{width:100%;justify-content:space-between}#compare{min-height:40px;padding:5px 7px}#match>div{gap:5px 15px}}
+
+.explain{border-top:1px solid var(--rule);padding-top:6px}
+.explain summary{cursor:pointer;padding:10px 0;font-weight:600}
+.explain summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#decisionAt{margin-left:12px;font-size:13px;color:var(--muted);font-weight:400}
+.explain-body{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);padding:10px 0 18px;align-items:start}
+.explain-body p{max-width:65ch;line-height:1.6;margin-bottom:9px}
+#caveat{color:var(--muted)}
+.explain-body button{font-size:13px;margin:8px 8px 0 0}
+@media(max-width:900px){.explain-body{grid-template-columns:1fr;gap:8px}}
+@media(max-width:640px){#decisionAt{display:block;margin:3px 0 0 16px}.explain-body{font-size:13px}}

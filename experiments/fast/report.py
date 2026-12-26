@@ -33,6 +33,32 @@ def references(folder=None):
     }
 
 
+def queue_sensitivity(cases):
+    """Replay measured service intervals on a 25 Hz FIFO, resetting per take.
+
+    All frames are still processed in sequence. The clock model is exploratory.
+    """
+    delays = []
+    timely = still_timely = held_timely = 0
+    for take in cases:
+        delay = 0.0
+        for obs, truth in zip(take["frames"], take["truth"], strict=True):
+            delay = max(delay - 40, 0) + obs[8]
+            delays.append(delay)
+            if truth[1] and obs[1] == "tracking" and math.dist(obs[3:5], truth[2:4]) <= 0.15:
+                timely += int(delay <= 40)
+                if truth[4] == "stationary":
+                    still_timely += int(delay <= 40)
+                    held_timely += int(obs[8] <= 40)
+    return dict(
+        no_backlog_timely_stationary=held_timely,
+        fifo_p95_ms=float(np.quantile(delays, 0.95)),
+        fifo_timely=timely,
+        fifo_timely_stationary=still_timely,
+        fifo_late_slots=sum(v > 40 for v in delays),
+    )
+
+
 def compare(rows, ref):
     tag = protocol()
     for j, (t, v) in enumerate(zip(trials("test"), rows, strict=True)):
@@ -95,6 +121,7 @@ def compare(rows, ref):
         metrics = evaluate(cases)
         result[m] = dict(
             **metrics,
+            queue_model=queue_sensitivity(cases),
             state_differences=differences,
             emission_differences=emissions,
             shifted_tolerance_class=flipped,

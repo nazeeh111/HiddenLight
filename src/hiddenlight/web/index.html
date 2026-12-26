@@ -73,6 +73,20 @@
    <div id="legend" class="legend"></div>
   </section>
   <section class="event-line"><h2>Jump to</h2><div id="events"></div></section>
+  <details class="explain">
+   <summary>Why this decision? <span id="decisionAt"></span></summary>
+   <div class="explain-body">
+    <div><p id="evidenceSummary"></p><p id="caveat"></p>
+     <button class="outline" id="showFit">View calibration history</button>
+     <button class="outline" id="showTwin">Test a simulated alternative</button>
+    </div>
+    <dl class="fact-list" id="evidenceValues">
+     <div><dt>Existence weight</dt><dd id="weightReadout"></dd></div>
+     <div><dt>Weakest column check</dt><dd id="columnReadout"></dd></div>
+     <div><dt>Reference fit</dt><dd id="fitReadout"></dd></div>
+    </dl>
+   </div>
+  </details>
  </section>
  <section id="capture" data-page hidden>
   <div class="guide"><div><h2 id="mode">Rehearse a capture</h2><p id="modeText"></p><p id="rig"></p><p id="instructions">Use an opaque screen, a flat wall and a test object on a measured rail. Always log position and presence independently.</p></div>

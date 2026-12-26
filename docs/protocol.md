@@ -140,3 +140,16 @@ Compare localized slots of 2,400 in each stop condition, positions still emitted
 python -m experiments.routes
 python -m experiments.route_report --trials work/routes --out work/recomputed
 ```
+
+### Recorded implementation and clock results
+
+On the same 80 simulated takes the two compiled filters matched every one of 38,720 Python states. Each maximum coordinate and radius discrepancy was below 0.000001 m. The [timing summary](../results/fast.json) and [all implementation outputs](../results/fast.jsonl.gz) are separate from the original estimator runs.
+
+| Readout | Timely hits / 8,040 | Stationary hits within deadline / 4,160 | False positions / 11,320 | Error p90 | Service p95 | Takes passing service p95 / 80 |
+|---|---:|---:|---:|---:|---:|---:|
+| Motion + columns | 6,522 | 3,953 | 19 | 7.01 cm | 35.69 ms | 47 |
+| Grid + columns | 7,364 | 3,904 | 100 | 7.23 cm | 39.26 ms | 42 |
+
+Both readouts met the pooled limits in this timing run. All 19 motion-gated false positions occurred after exit. That is 1.64% of the 1,160 post-exit slots, even though there were no positions in the 40 wholly empty takes. For the checked grid, 83 of 100 false positions occurred in wholly empty takes, 15 after exit and two before entry. Zero errors in an empty example cannot certify safe operation.
+
+**Additional queue simulation.** Keep every input. Set the delay at each step to the measured wall service interval plus the positive part of the previous delay minus 40 ms. Reset at take boundaries. With periodic arrivals and a single first-in first-out worker, estimated p95 delays rise to 211.9 and 200.7 ms. Timely localization falls to 5,824 and 6,495 slots respectively. The queue uses measured intervals from back-to-back replay. Scheduling under a live clock, device buffering, data transfer and display remain unmeasured.
