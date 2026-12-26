@@ -71,3 +71,18 @@ for detector, case, rec, truth in synthesize(211):
 ```
 
 Only `decision` contains the emitted location, when supported. Candidate coordinates are internal diagnostics. Their existence cannot establish presence.
+
+## What changed
+
+On the same 7,296 stationary frames, the trained average filter localized 4,197 and the trained split filter localized 6,189. That improvement cost 59 additional false positions, from 62 to 121 in 11,136 negative frames. The split model put a position in 15 of 48 wholly empty takes. Its 90th percentile position error was 11.7 cm, while its 95th percentile latency was 190 ms on the shared host. It failed the false-position and latency limits. See the [summary](../results/families.json) and [four matched readouts](../results/families.jsonl.gz).
+
+The app includes the first two linear diffuse test cases and their empty controls. We chose them for illustration after scoring. Each held panel has 76 stationary frames and each wholly empty take has 152 scene frames.
+
+| Simulation | Standard tracker | Trained split |
+|---|---:|---:|
+| `panel-211` stationary hits | 4 | 76 |
+| `control-211` false positions | 5 | 0 |
+| `panel-212` stationary hits | 0 | 5 |
+| `control-212` false positions | 0 | 4 |
+
+In 212 the split filter actually returned 74 positions during the stop. Only five were accurate. To inspect this distinction, follow the [recording guide](use.md#four-optical-recordings).

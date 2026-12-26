@@ -34,3 +34,14 @@ python -m experiments.generalization audit
 ```
 
 The pilot and test use distinct directories under `work/generalization`. The test checks the exact pilot procedure identifier, including aggregation and the learned model. The audit command rechecks the paired results from the release.
+
+## Result
+
+| Source and projection | Hits after change / 3,328 | False positions / 7,424 |
+|---|---:|---:|
+| Original, fixed | 2,860 | 6 |
+| Original, expanded | 2,066 | 4 |
+| Displaced, fixed | 1,649 | 2,474 |
+| Displaced, expanded | 2,046 | 857 |
+
+Expanding the space reduced the effect of displacement and also removed useful signal in the original condition. Neither rule met the 1% false-position limit on the displaced source. See [paired effects](../results/generalization.json) and [per-frame traces](../results/generalization.jsonl.gz).

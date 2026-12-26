@@ -25,3 +25,7 @@ python -m experiments.refresh audit
 ```
 
 A return that changes again, an incorrect empty attestation or an unsurveyed remount lies outside this comparison. Repeating a reference cannot distinguish an exact target-shaped replacement without independent evidence.
+
+## Result
+
+With a stale reference the filter localized 1,347 of 4,864 stationary frames and produced 4,757 false positions in 7,424 negative slots. With the new reference it localized 4,142 stationary frames and produced three false positions. All 32 empty controls had at least one false position with the stale reference. None did after renewal. The remaining three false positions occurred in takes that also contained a target. The paired improvement in stationary coverage was 57.5 percentage points, with descriptive 95% interval [46.3, 67.3]. This is a calibration intervention under a persistent simulated disturbance. See the [summary](../results/refresh.json) and [matched observations](../results/refresh.jsonl.gz).

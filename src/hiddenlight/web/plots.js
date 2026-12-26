@@ -21,7 +21,7 @@ function panel(id) {
   function rect(x,y,a,b,color){g.fillStyle=color;g.fillRect(x,y,a,b);}
   return {g,w,h,line,label,dot,rect};
 }
-function mapPlot(data,index,zone,ray) {
+function mapPlot(data,index,zone,ray,model=null) {
   const {g,w,h,line,label,dot,rect}=panel("map"), f=data.frames[index];
   const geom=data.geometry, hist=data.history.find(c=>c.id===f.calibration);
   const published=data.clock==="index-only";
@@ -85,9 +85,20 @@ function mapPlot(data,index,zone,ray) {
     dot(x,y,5,blue);dot(x,y,2,"#11151c");
     const ty=y>bottom-30?y-18:y+20;
     label(published?"Recorded":"Track",Math.min(right-26,Math.max(left+30,x)),ty,ink,"center");
-  } else if(!published) {
+  } else if(!published && !model) {
     const x=X((geom.x_min+geom.x_max)/2);
     label("Search area",x,Y((geom.z_min+geom.z_max)/2),muted,"center");
+  }
+  if(model){
+    const alt=model.frames[index],truth=data.simulated_reference.slots[index];
+    if(alt.x_m!==null){
+      const x=X(alt.x_m),y=Y(alt.z_m),amber="#e5b75e";
+      for(const i of [-1,1])for(const j of [-1,1])line(x+i*8,y,x,y+j*8,amber,2.5);
+    }
+    if(truth?.[1]){
+      const x=X(truth[2]),y=Y(truth[3]),green="#66c6a6";
+      line(x-6,y,x+6,y,green,2.5);line(x,y-6,x,y+6,green,2.5);
+    }
   }
   rect(sx-8,sy-3,16,9,ink);rect(sx-4,sy-6,8,4,ink);
   label("Sensor",sx,sy+19,ink,"center");

@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .analysis import analyze, published
-from .catalog import DEMOS, demo
+from .catalog import DEMOS, demo, studies
 from .offline import reconstruct
 from .recording import MAX_BYTES, canonical, load, loads
 
@@ -36,6 +36,9 @@ def payload(run):
     labels = run.simulated_reference
     if labels is not None:
         result["simulated_reference"] = labels
+    alternative = run.optical_readout
+    if alternative is not None:
+        result["optical_readout"] = alternative
     result["backgrounds"] = {c.id: c.background.tolist() for c in run.history}
     return result
 
@@ -299,6 +302,8 @@ class Handler(BaseHTTPRequestHandler):
             from .challenge import exhibit
 
             return self._send(exhibit())
+        elif path == "/api/studies":
+            return self._send(studies())
         elif path == "/api/status":
             return self._send(ws.status())
         elif path == "/api/run":

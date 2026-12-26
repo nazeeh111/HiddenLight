@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .catalog import program
+from .catalog import archived, program
 from .consensus import Tracker
 from .predictive import BOUNDARY, PredictiveTracker
 from .recording import Frame, Geometry, Recording, Settings, canonical
@@ -92,6 +92,31 @@ class Run:
             return None
         return program(self.recording.source, self.content_sha256, len(self.observations))
 
+    @property
+    def optical_readout(self):
+        """An archived alternative on four known simulations. Never used in tracking."""
+        if self.recording.source != "simulation" or self.method != "consensus":
+            return None
+        self.verify()
+        result = archived(self.recording.source, self.content_sha256)
+        if result is None:
+            return None
+        if result["content_sha256"] != self.content_sha256 or result["method"] != "trained-split":
+            raise ValueError("archived optical comparison and input disagree")
+        for f, o in zip(result["frames"], self.observations, strict=True):
+            if (f["seq"], f["t_ns"], f["calibration"]) != (o.seq, str(o.t_ns), o.calibration):
+                raise ValueError("archived optical comparison is out of sync")
+            tracking = f["state"] == "tracking"
+            if f["state"] not in {
+                "tracking",
+                "calibrating",
+                "lost",
+                "absent",
+                "insufficient",
+            } or any((f[k] is not None) != tracking for k in ("x_m", "z_m", "radius_m")):
+                raise ValueError("archived optical state and coordinates disagree")
+        return result
+
     def manifest(self):
         self.verify()
         rec = self.recording
@@ -154,6 +179,9 @@ class Run:
             labels = self.simulated_reference
             if labels is not None:
                 files["simulated-reference.json"] = canonical(labels)
+            readout = self.optical_readout
+            if readout is not None:
+                files["optical-readout.json"] = canonical(readout)
             for cal in self.history:
                 files[f"calibration/{cal.id}.json"] = canonical(
                     dict(

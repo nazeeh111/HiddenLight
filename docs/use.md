@@ -13,11 +13,17 @@ hiddenlight reconstruct stop 124 172 --out image.json
 hiddenlight serve --file captures-new.hlz
 ```
 
-All output paths must be new. The CLI accepts a recording path or one of the six built-in examples. Use arrow keys to step, space to play, or choose a frame by number. For the two built-in step recordings, **Compare empty scene** or **Compare stop and return** overlays the other trace in amber and adds a second decision strip below the first. **Swap recordings** exchanges the roles. The app checks both clocks, profile, fit IDs and policy before comparing. Only the selected recording is exported. The timeline counts every slot including references, losses and gaps. The replay starts paused at an informative frame. Its full-history strip is a navigation aid, unavailable to the online filter.
+All output paths must be new. The CLI accepts a recording path or one of the ten built-in examples. Use arrow keys to step, space to play, or choose a frame by number. For a matching pair, **Compare empty scene** overlays the other trace in amber and adds a second decision strip below the first. **Swap recordings** exchanges the roles. The app checks both clocks, profile, fit IDs and policy before comparing. Only the selected recording is exported. The timeline counts every slot including references, losses and gaps. The replay starts paused at an informative frame. Its full-history strip is a navigation aid, unavailable to the online filter.
 
 **False track after exit** opens at frame 218. The simulated object left at frame 212. The decision passes all four column checks and is wrong. Swap to the matched **Local interference, empty** take and check the same bin without the earlier trajectory. This pair was selected from test session 2011 after scoring. The recordings demonstrate a failure already counted in the results.
 
 A ZIP includes the recording, CSV and JSON Lines decisions, per-fit background, noise, delay origins and survey diagnostics, plus a manifest with SHA-256 checks. For an exact bundled simulation it also includes `simulated-reference.json`, matched by the full input digest after inference. The frame display compares the current position with this programmed truth. Raw HLZ recordings do not contain these labels. Altering a sample or the recording identity removes the match. A completed Python `Run` checks the binding of the settings, frames, fitted arrays, decisions and policy before export or assessment. It detects accidental recombination, without authenticating an operator. To replay an export, reopen the enclosed `recording.hlz`. CSV and JSON Lines alone contain no samples. All tracks and raw slots join on zero-based `seq` and `t_ns`. The interval for offline backprojection is inclusive. Its default column-minimum 25 × 25 map estimates one stationary position across the full interval and can have a strong peak even when the causal tracker abstains. It is excluded from causal metrics.
+
+## Four optical recordings
+
+Choose **Diffuse panel · 211** and inspect frame 150. The blue mark is the standard tracker, the green cross is the true centre and the gold diamond is the archived [two-path filter](families.md). The lower strip follows that alternative. A large error can persist even with a small reported radius. **Next error** advances to the next position more than 15 cm from the programmed centre or a false position in either readout. It wraps at the end and skips abstentions. The score tables count abstentions against coverage.
+
+Try **Empty optics · 212** at frame 196. The standard tracker withholds a position. The other filter puts a location in a scene with no target. Toggle the overlay off, or compare the matched panel recording. Selecting **Compare rules** or the paired scene temporarily replaces the optical comparison. Neither changes the measurement. The four exact simulations include the alternate estimates in `optical-readout.json` in their ZIPs and in `run.optical_readout` in Python. These traces were computed separately and are never input to the default tracker.
 
 ## Streaming Python
 
@@ -70,6 +76,12 @@ From the checkout, `hiddenlight challenge --first src/hiddenlight/examples/regis
 ## Optional sequential confirmation
 
 Use `hiddenlight replay stop --method predictive --frames` or `analyze(rec, method="predictive")`. For direct streaming, construct `PredictiveTracker(rec.settings, rec.geometry)` from `hiddenlight`. This experimental readout keeps the original proposals. It may withhold positions while a point selected from previous frames accumulates support. The export includes the probe coordinates, minimum support and accumulated score. See the [tested assumptions](protocol.md#longer-replication-with-a-predictable-location). In the app, **Compare rules** runs both trackers on the same sequence. It draws the stricter rule in the lower strip. **Next withheld position** jumps to a disagreement. Open **False track after exit** and compare 218 and 229 with the re-entry at 242–245. The map and export retain the usual consensus rule. Use `hiddenlight export post-exit strict.zip --method predictive` to save the sequential decisions. Neither comparison control changes the sensing settings or fits a new background.
+
+## Read the published comparisons
+
+Choose **Results**, then a study. Switch between percentages and counts to see the denominators. For example, the short-stop view reports frames before entry, after exit and throughout empty controls in the false-position denominator. The long-hold comparison uses a different schedule. The finite-panel and two-path tables share a test set and report separate timing runs. Two further pairs of conditions test displaced interference and empty-reference renewal in fresh blocks. The latency column gives host wall time at the 95th percentile. A pass for a pooled run cannot establish a live rate.
+
+Choose **Inspect a false position** from the short-stop study to reopen the selected test example at slot 218. An uploaded file cannot affect the study results. To export the actual measurements and decisions, switch back to Replay.
 
 ## Inspect a decision
 

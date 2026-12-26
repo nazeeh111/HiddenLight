@@ -1,0 +1,245 @@
+{
+  "blocks": 16,
+  "charged_empty_frames": 4608,
+  "charged_reference_s": 368.64,
+  "common_prefix": 76,
+  "effect_fields": [
+    "post_change_retention",
+    "false_fraction"
+  ],
+  "effects": {
+    "expanded_transfer": {
+      "paired_95": [
+        [
+          -0.09705528846153849,
+          0.05697400323275862
+        ],
+        [
+          0.08503605769230768,
+          0.17658943965517246
+        ]
+      ],
+      "point": [
+        -0.0060096153846153945,
+        0.11489762931034485
+      ]
+    },
+    "expanded_under_shift": {
+      "paired_95": [
+        [
+          0.02974759615384615,
+          -0.2582165948275862
+        ],
+        [
+          0.20552884615384615,
+          -0.17766702586206898
+        ]
+      ],
+      "point": [
+        0.1192908653846154,
+        -0.2178071120689655
+      ]
+    },
+    "fixed_transfer": {
+      "paired_95": [
+        [
+          -0.49459134615384615,
+          0.2493231411637931
+        ],
+        [
+          -0.21664663461538464,
+          0.41446996228448274
+        ]
+      ],
+      "point": [
+        -0.36388221153846145,
+        0.3324353448275863
+      ]
+    },
+    "interaction": {
+      "paired_95": [
+        [
+          0.26171875,
+          -0.257947198275862
+        ],
+        [
+          0.45192307692307687,
+          -0.1773976293103448
+        ]
+      ],
+      "point": [
+        0.35787259615384615,
+        -0.21753771551724138
+      ]
+    }
+  },
+  "paired_takes": 96,
+  "profiles": {
+    "displaced": {
+      "expanded": {
+        "after_hits": 2046,
+        "after_total": 3328,
+        "before_hits": 1108,
+        "before_total": 1536,
+        "control_false": 578,
+        "coverage": 0.6612723214285714,
+        "cpu_p95_ms": 1.137,
+        "early_false": 0,
+        "empty": 7424,
+        "empty_takes": 32,
+        "false": 857,
+        "false_empty_takes": 16,
+        "false_fraction": 0.11543642241379311,
+        "localizations": 4740,
+        "median_error_m": 0.04817079685405171,
+        "median_first_hit_s": 0.16,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "missed_stops": {
+          "insufficient": 1259,
+          "mislocalized": 451
+        },
+        "never_localized": 2,
+        "p90_error_m": 0.14892111200486874,
+        "p95_ms": 178.35878344999998,
+        "post_exit_false": 279,
+        "present": 7168,
+        "rejected": 0,
+        "retained": 3154,
+        "retention": 0.6484375,
+        "setup_s": 175.6755832459894,
+        "stationary": 4864,
+        "target_takes": 64,
+        "timely": 4084,
+        "timely_coverage": 0.5697544642857143,
+        "tracks": 6109,
+        "unbroken": 20,
+        "within_radius": 0.678979436405179
+      },
+      "fixed": {
+        "after_hits": 1649,
+        "after_total": 3328,
+        "before_hits": 1410,
+        "before_total": 1536,
+        "control_false": 1601,
+        "coverage": 0.6900111607142857,
+        "cpu_p95_ms": 1.168,
+        "early_false": 0,
+        "empty": 7424,
+        "empty_takes": 32,
+        "false": 2474,
+        "false_empty_takes": 28,
+        "false_fraction": 0.3332435344827586,
+        "localizations": 4946,
+        "median_error_m": 0.05622610597047895,
+        "median_first_hit_s": 0.16,
+        "meets_all_limits": false,
+        "meets_spatial_limits": false,
+        "missed_stops": {
+          "insufficient": 709,
+          "mislocalized": 1096
+        },
+        "never_localized": 0,
+        "p90_error_m": 0.2840461225254437,
+        "p95_ms": 189.56384755,
+        "post_exit_false": 873,
+        "present": 7168,
+        "rejected": 0,
+        "retained": 3059,
+        "retention": 0.62890625,
+        "setup_s": 204.90189112900225,
+        "stationary": 4864,
+        "target_takes": 64,
+        "timely": 4207,
+        "timely_coverage": 0.5869140625,
+        "tracks": 8585,
+        "unbroken": 18,
+        "within_radius": 0.5907380134184258
+      }
+    },
+    "original": {
+      "expanded": {
+        "after_hits": 2066,
+        "after_total": 3328,
+        "before_hits": 1108,
+        "before_total": 1536,
+        "control_false": 1,
+        "coverage": 0.6640625,
+        "cpu_p95_ms": 1.158,
+        "early_false": 0,
+        "empty": 7424,
+        "empty_takes": 32,
+        "false": 4,
+        "false_empty_takes": 1,
+        "false_fraction": 0.0005387931034482759,
+        "localizations": 4760,
+        "median_error_m": 0.038371562420489544,
+        "median_first_hit_s": 0.16,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "missed_stops": {
+          "insufficient": 1481,
+          "mislocalized": 209
+        },
+        "never_localized": 3,
+        "p90_error_m": 0.11544083648103187,
+        "p95_ms": 188.6865478499997,
+        "post_exit_false": 3,
+        "present": 7168,
+        "rejected": 0,
+        "retained": 3174,
+        "retention": 0.6525493421052632,
+        "setup_s": 185.64686245898702,
+        "stationary": 4864,
+        "target_takes": 64,
+        "timely": 4088,
+        "timely_coverage": 0.5703125,
+        "tracks": 5034,
+        "unbroken": 23,
+        "within_radius": 0.7803180914512923
+      },
+      "fixed": {
+        "after_hits": 2860,
+        "after_total": 3328,
+        "before_hits": 1410,
+        "before_total": 1536,
+        "control_false": 0,
+        "coverage": 0.8589564732142857,
+        "cpu_p95_ms": 1.1268999999999978,
+        "early_false": 0,
+        "empty": 7424,
+        "empty_takes": 32,
+        "false": 6,
+        "false_empty_takes": 0,
+        "false_fraction": 0.0008081896551724138,
+        "localizations": 6157,
+        "median_error_m": 0.03628780391036028,
+        "median_first_hit_s": 0.16,
+        "meets_all_limits": false,
+        "meets_spatial_limits": true,
+        "missed_stops": {
+          "insufficient": 462,
+          "mislocalized": 132
+        },
+        "never_localized": 0,
+        "p90_error_m": 0.10486565335070508,
+        "p95_ms": 175.93438764999996,
+        "post_exit_false": 6,
+        "present": 7168,
+        "rejected": 0,
+        "retained": 4270,
+        "retention": 0.8778782894736842,
+        "setup_s": 194.77801945799183,
+        "stationary": 4864,
+        "target_takes": 64,
+        "timely": 5302,
+        "timely_coverage": 0.7396763392857143,
+        "tracks": 6364,
+        "unbroken": 39,
+        "within_radius": 0.8192827933312362
+      }
+    }
+  },
+  "protocol": "03e8e38afe89de24cc26753556a4037a06e68a1c3649ed79cb9faadc465bbc13",
+  "scope": "paired simulated transfer, nuisance varied at scene slot 76"
+}

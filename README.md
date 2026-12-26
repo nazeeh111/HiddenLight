@@ -4,7 +4,7 @@
 
 HiddenLight is a local time-of-flight instrument for inspecting that question one histogram at a time. Play a recording, scrub to a background change and inspect the wall geometry, timing bins, calibration and decision together. A missing position stays missing.
 
-The six replay examples and the two-view experiment are **simulated**. The separate [consumer-nlos](https://github.com/sidsoma/consumer-nlos/tree/15314de422a765a2d1b72ea7037dfafb2f908d7c) replay uses published, preprocessed measurements. No new physical measurements were made. Live acquisition, optical timing and tracking performance on a real kit remain unverified.
+The ten replay examples and the two-view experiment are **simulated**. The separate [consumer-nlos](https://github.com/sidsoma/consumer-nlos/tree/15314de422a765a2d1b72ea7037dfafb2f908d7c) replay uses published, preprocessed measurements. No new physical measurements were made. Live acquisition, optical timing and tracking performance on a real kit remain unverified.
 
 ![Frame 150 from the two simulated recordings. The top timeline retains the stopped object through a level change. The lower timeline withholds positions in the empty control.](docs/replay.png)
 
@@ -21,7 +21,7 @@ hiddenlight replay empty
 hiddenlight serve
 ```
 
-Open [the local instrument](http://127.0.0.1:8765/). The default server does not open a serial port. For a portable demonstration, run `hiddenlight standalone replay.html` and open the resulting file locally. Its six recordings, fonts, plots, preset offline intervals and downloads are self-contained.
+Open [the local instrument](http://127.0.0.1:8765/). The default server does not open a serial port. For a portable demonstration, run `hiddenlight standalone replay.html` and open the resulting file locally. Its ten recordings, fonts, plots, preset offline intervals and downloads are self-contained.
 
 | Recording | What to inspect |
 |---|---|
@@ -31,8 +31,10 @@ Open [the local instrument](http://127.0.0.1:8765/). The default server does not
 | `column-empty` | Same localized change without an earlier entry |
 | `faults` | Gaps, clipped returns, a moved mount and a new calibration |
 | `ambiguous` | A static excess without a witnessed entry. Compare causal abstention with the offline peak. |
+| `panel-211` and `control-211` | Compare the two-path filter with the default tracker on a simulated diffuse surface and an empty room. |
+| `panel-212` and `control-212` | The second filter returns 74 positions during the stop. Five are within 15 cm. See the false position in the empty control at 196. |
 
-**Compare rules** adds the stricter sequential decision in the lower strip. Choose **Next withheld position** to see a disagreement. On the post-exit take, confirmation suppresses both false positions and delays recovery after the return. The two localized-change recordings were selected from the test set to show this failure. The other four demonstrations are outside evaluation.
+**Compare rules** adds the stricter sequential decision in the lower strip. Choose **Next withheld position** to see a disagreement. On the post-exit take, confirmation suppresses both false positions and delays recovery after the return. The two localized-change recordings were selected from the test set to show this failure. The four optical recordings are also test examples selected after scoring. The other four demonstrations are outside evaluation.
 
 Select **Compare empty scene** to align the two traces at the same bin. The upper strip follows the selected recording. The dashed amber line and lower strip show its matched comparison. **Swap recordings** preserves the frame and zone. Switch between raw values and residuals. Select a zone in the heatmap to follow the corresponding wall spot. The 90% radius describes conditional model spread. It needs independent coverage checks before it can be interpreted as an error bound.
 

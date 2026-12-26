@@ -16,6 +16,7 @@
  <button title="Second view" aria-label="Second view" data-view="challenge"><svg viewBox="0 0 24 24"><path d="M3 4h18M4 18 10 4l9 14M4 18h15m-3-3 3 3-3 3"/><circle cx="4" cy="18" r="2"/></svg><span>Two views</span></button>
  <button title="Offline reconstruction" aria-label="Offline reconstruction" data-view="offline"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg><span>Offline</span></button>
  <button title="Acquisition details" aria-label="Acquisition details" data-view="details"><svg viewBox="0 0 24 24"><path d="M4 6h6m5 0h5M4 12h11m5 0h0M4 18h1m5 0h10"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="7.5" cy="18" r="2.5"/></svg><span>Details</span></button>
+ <button title="Simulation results" aria-label="Simulation results" data-view="studies"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 15h5M8 10h10M8 5h8"/></svg><span>Results</span></button>
 </nav>
 <main>
  <header>
@@ -46,6 +47,12 @@
    <div><span id="primaryName"></span><span id="matchedName"></span></div>
    <span id="comparisonReadout"></span>
    <button id="swap" title="Make the comparison the main recording and keep this frame">Swap recordings ⇄</button>
+  </div>
+  <div id="optical" hidden>
+   <label class="toggle"><input type="checkbox" id="opticalToggle" checked> Archived two-path filter</label>
+   <div id="opticalKey"><span>◇ Lower strip</span><span>+ Simulated centre</span></div>
+   <strong id="opticalState"></strong>
+   <button id="nextError" title="Seek the next false position or error over 15 cm in either readout">Next error</button>
   </div>
   <div class="pair">
    <section class="panel geometry">
@@ -140,6 +147,35 @@
  <section id="details" data-page hidden>
   <div class="guide"><div><h2>Acquisition</h2><p>Settings travel with the histograms. Changes to the sensor, exposure, timing window or geometry require a matching recording or a new acquisition.</p><p id="scopeNote"></p></div><dl id="facts" class="panel fact-list"></dl></div>
   <div class="guide"><div><h2>Calibration history</h2><p>Each fit uses only the wall and empty slots that precede it. A moved mount invalidates the current fit.</p></div><div id="history" class="panel steps"></div></div>
+ </section>
+ <section id="studies" data-page hidden>
+  <div class="challenge-head">
+    <div><h2>When does a track survive?</h2>
+     <p>Each missing position costs a possible hit. A false position counts even when it arrives late. Compare methods on the same simulated inputs.</p>
+    </div>
+    <span>Simulation only</span>
+  </div>
+  <div class="study-controls">
+    <select id="study" aria-label="Choose simulation study"></select>
+    <div class="tabs"><button id="rates" aria-pressed="true">Percentages</button><button id="counts" aria-pressed="false">Counts</button></div>
+  </div>
+  <p id="studyScope"></p>
+  <div class="study-scroll" role="region" tabindex="0" aria-label="Simulation comparison">
+    <table class="comparison">
+     <thead><tr><th scope="col">Readout</th><th scope="col">Localized</th><th scope="col">On time</th>
+      <th scope="col">Stationary</th><th scope="col">False</th><th scope="col">Error p90</th>
+      <th scope="col">Time p95</th><th scope="col">Missed limits</th></tr></thead>
+     <tbody id="studyRows"></tbody>
+    </table>
+  </div>
+  <div class="study-note">
+   <div><p id="studyFinding"></p><button id="studyJump" class="outline">Inspect a false position</button></div>
+   <div><h3>Reading the comparison</h3>
+    <p>Localized means within 15 cm. On time adds a 40 ms wall deadline. Stationary counts only stopped frames. False counts positions when the object was absent.</p>
+    <p>A readout passes the pooled limits when at most 1% of empty frames have a position, the 90th percentile of error on emitted positives is at most 15 cm, and the 95th percentile of processing time is at most 40 ms.</p>
+    <p>Processing times come from a shared computer. Compare times within a study only. These experiments cannot certify performance on a device.</p>
+   </div>
+  </div>
  </section>
  <footer><span id="footMode">Local processing</span><span>HiddenLight &nbsp; 0.1.0</span></footer>
 </main>

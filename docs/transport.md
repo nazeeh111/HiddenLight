@@ -66,4 +66,8 @@ for channel, panel, recording, reference in synthesize(211):
         print(run.observations[124], reference[76])
 ```
 
-The programmed truth is returned separately for evaluation. Inspect with `hiddenlight serve --file finite-panel.hlz`. The six illustrative recordings in the app use the original generator.
+The programmed truth is returned separately for evaluation. Inspect with `hiddenlight serve --file finite-panel.hlz`. Six illustrative recordings in the app use the original generator. Four use this second renderer with linear readout.
+
+## Test results
+
+Across both detectors, the default tracker localized 2,975 of 3,648 stationary frames with retracing reflections and 56 of 3,648 with diffuse reflections within 15 cm. Its apparent success with the first simulated path did not transfer to the second. Of 4,265 missed hold frames, 1,601 had a reported position outside tolerance. The sequential rule eliminated 118 false positions but still had a 35.5 cm 90th percentile error. See the [full summary](../results/transport.json) and [per-frame evidence](../results/transport.jsonl.gz).

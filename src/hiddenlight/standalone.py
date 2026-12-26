@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .analysis import analyze
 from .app import WEB, confirmation, payload
-from .catalog import DEMOS, demo
+from .catalog import DEMOS, demo, studies
 from .challenge import exhibit
 from .offline import reconstruct
 from .recording import canonical
@@ -40,7 +40,7 @@ def examples():
             ),
         )
     return (
-        canonical(dict(names=DEMOS, runs=runs, challenge=exhibit()))
+        canonical(dict(names=DEMOS, runs=runs, challenge=exhibit(), studies=studies()))
         .decode("utf8")
         .replace("<", "\\u003c")
     )

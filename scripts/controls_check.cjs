@@ -34,7 +34,7 @@ class Control {
 const ids={}, indexed=[], classes={};
 const sizes = {map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
   image:[511,340],initial:[608,216],follow:[608,216]};
-for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|strong|dd|form)\b([^>]*)>/g)){
+for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|strong|dd|form|tbody)\b([^>]*)>/g)){
   const attr=k=>attrs.match(new RegExp('\\b'+k+'="([^"]+)"'))?.[1];
   const id=attr("id"), el=new Control();
   el.id=id;
@@ -128,12 +128,39 @@ async function run(){
   assert(ids.ruleDisplay.hidden);
   assert.equal(ids.frame.value,218);assert.equal(ids.recording.value,"column-empty");
   assert.equal(ids.referenceState.textContent,"Absent · No position");
-  for(const key of ["stop","empty","post-exit","column-empty","ambiguous","faults"]){
+  const optical=["panel-211","control-211","panel-212","control-212"];
+  for(const key of ["stop","empty","post-exit","column-empty","ambiguous","faults",...optical]){
     ids.recording.value=key;await ids.recording.onchange();clean();
     assert.equal(ids.recording.value,key);
-    assert.equal(ids.compare.hidden,!["stop","empty","post-exit","column-empty"].includes(key));
+    assert.equal(ids.compare.hidden,!["stop","empty","post-exit","column-empty",...optical].includes(key));
+    assert.equal(ids.optical.hidden,!optical.includes(key));
+    if(optical.includes(key)){
+      assert(ids.opticalToggle.checked);
+      if(key==="panel-211"){
+        assert.equal(ids.program.dataset.miss,"true");
+        assert.equal(ids.opticalState.dataset.miss,"false");
+      }
+      if(key==="control-211")assert.match(ids.referenceState.textContent,/False position/);
+      if(key==="control-212"){
+        assert.equal(ids.frame.value,196);
+        assert.match(ids.opticalState.textContent,/False position/);
+        assert.equal(ids.opticalState.dataset.miss,"true");
+      }
+      ids.opticalToggle.checked=false;ids.opticalToggle.onchange();
+      assert(ids.opticalState.hidden&&ids.nextError.hidden);
+      ids.opticalToggle.checked=true;ids.opticalToggle.onchange();
+      ids.nextError.onclick();
+      assert(ids.opticalState.dataset.miss==="true"||ids.program.dataset.miss==="true");
+      if(key==="control-212")assert.equal(ids.frame.value,197);
+      const current=ids.frame.value;
+      await ids.compare.onclick();clean();assert(ids.optical.hidden&&!ids.match.hidden);
+      await ids.swap.onclick();clean();assert.equal(ids.frame.value,current);
+      await ids.swap.onclick();clean();assert.equal(ids.recording.value,key);
+      await ids.compare.onclick();clean();assert(!ids.optical.hidden&&ids.match.hidden);
+    }
     await ids.rule.onclick();clean();
     assert(!ids.ruleDisplay.hidden);
+    assert(ids.optical.hidden);
     if(key==="empty")assert(ids.withheld.disabled);
     for(const b of ids.events.children)b.onclick();
     await ids.rule.onclick();clean();
@@ -145,6 +172,7 @@ async function run(){
       assert.equal(ids.history.children.length,2);
     }
     ids.export.onclick();assert(ids.downloads.open);assert.equal(blobs.size,3);
+    assert.equal(ids.zipNote.textContent.includes("optical-readout.json"),optical.includes(key));
     for(const suffix of ["csv","hlz","zip"]){
       assert.equal(ids[suffix].download,key+"."+suffix);
       assert(blobs.get(ids[suffix].href).size>2000);
@@ -163,6 +191,26 @@ async function run(){
   const claims=new Set();
   for(const c of all("[data-pair]")){c.onclick();claims.add(ids.claim.textContent);}
   assert.equal(claims.size,4);assert.equal(ids.challengeFacts.children.length,6);
+  one("[data-view=studies]").onclick();clean();
+  assert.equal(ids.study.children.length,7);
+  assert.equal(ids.studyRows.children.length,14);
+  ids.counts.onclick();assert.equal(ids.studyRows.children[0].children[3].textContent,"4,144 / 4,160");
+  ids.study.value="1";ids.study.onchange();
+  assert.equal(ids.studyRows.children[1].children[4].textContent,"0 / 38,664");
+  ids.rates.onclick();assert.equal(ids.studyRows.children[0].children[4].textContent,"1.56%");
+  ids.study.value="2";ids.study.onchange();
+  assert.equal(ids.studyRows.children[1].children[7].textContent,"Passed all three");
+  assert(ids.studyJump.hidden);
+  ids.study.value="6";ids.study.onchange();ids.counts.onclick();
+  assert.equal(ids.studyRows.children[0].children[4].textContent,"4,757 / 7,424");
+  assert.equal(ids.studyRows.children[1].children[4].textContent,"3 / 7,424");
+  for(let i=0;i<ids.study.children.length;i++){
+    ids.study.value=String(i);ids.study.onchange();
+    assert(ids.studyRows.children.length>=2);
+  }
+  ids.study.value="0";ids.study.onchange();assert(!ids.studyJump.hidden);
+  await ids.studyJump.onclick();clean();
+  assert.equal(ids.recording.value,"post-exit");assert.equal(ids.frame.value,218);
   one("[data-view=capture]").onclick();
   for(const c of all("[data-stage]")){assert(!c.disabled);await c.onclick();clean();}
   assert(!ids.review.hidden);await ids.review.onclick();clean();

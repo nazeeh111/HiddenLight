@@ -1,0 +1,204 @@
+"""Reduce checked simulation reports to the local app's read-only comparison tables."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from hiddenlight.recording import canonical
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "src/hiddenlight/examples/studies.json"
+LABELS = {
+    "consensus": "Motion + columns",
+    "predictive": "Sequential confirmation",
+    "guarded": "Motion only, projected",
+    "grid-check": "Grid + columns",
+    "particle-check": "Particles + columns",
+    "particle": "Bernoulli particles",
+    "grid": "Bernoulli grid",
+    "ema": "Updating mean",
+    "gated-ema": "Gated mean",
+    "fixed": "Zone timing, fixed",
+    "nominal": "Global timing, projected",
+    "nominal-fixed": "Global timing, fixed",
+    "cnn": "Temporal CNN",
+    "upstream": "Upstream particle filter",
+    "upstream-reject": "Upstream + rejection",
+    "mixed": "Fixed mixture",
+    "diagonal": "Diagonal",
+    "common-average": "Common, average",
+    "common-split": "Common, split",
+    "trained-average": "Trained, average",
+    "trained-split": "Trained, split",
+    "original-fixed": "Original, fixed",
+    "original-expanded": "Original, expanded",
+    "displaced-fixed": "Displaced, fixed",
+    "displaced-expanded": "Displaced, expanded",
+    "stale": "Stale reference",
+    "renewed": "New empty reference",
+}
+
+
+def row(name, v):
+    def value(key, other):
+        return v[key] if key in v else v[other]
+
+    present = value("present", "presence")
+    hits = value("localizations", "hits")
+    timely = value("timely", "timely_hits")
+    error = v["p90_error_m"]
+    ms = value("p95_ms", "wall_p95_ms")
+    failures = []
+    if v["false"] > 0.01 * v["empty"]:
+        failures.append("false positions")
+    if error is None:
+        failures.append("error undefined")
+    elif error > 0.15:
+        failures.append("position error")
+    if ms > 40:
+        failures.append("latency")
+    if (not failures) != value("meets_all_limits", "qualifies"):
+        raise ValueError("table disagrees with recorded limits")
+    if not (
+        0 <= v["retained"] <= v["stationary"] <= present
+        and 0 <= timely <= hits <= present
+        and 0 <= v["false"] <= v["empty"]
+    ):
+        raise ValueError("invalid count")
+    return dict(
+        name=LABELS[name],
+        present=present,
+        hits=hits,
+        timely=timely,
+        stationary=v["stationary"],
+        retained=v["retained"],
+        empty=v["empty"],
+        false=v["false"],
+        p90_m=error,
+        p95_ms=ms,
+        failed=failures,
+    )
+
+
+def group(title, scope, description, observations, methods):
+    values = [row(k, observations[k]) for k in methods]
+    if len({(v["present"], v["stationary"], v["empty"]) for v in values}) != 1:
+        raise ValueError("unpaired comparison")
+    return dict(title=title, scope=scope, description=description, rows=values)
+
+
+def evidence(*, complete=True):
+    files = {}
+
+    def read(key):
+        filename = key + ".json"
+        raw = (ROOT / "results" / filename).read_bytes()
+        files[filename] = hashlib.sha256(raw).hexdigest()
+        return json.loads(raw)
+
+    main = read("online")
+    seq = read("predictive")
+    fast = read("fast")
+    first = group(
+        "Short stops",
+        "80 takes · 40 stops · 40 empty controls · 4 simulated rooms",
+        "Stationary counts the first 4.16 s stop. On the 23-frame return holds the motion and column rule localized 873 of 920 frames. All 19 false positions occurred after exit. The 40 wholly empty controls had none. The upstream row runs the pinned algorithm on these simulations.",
+        main["profiles"],
+        [
+            "consensus",
+            "grid-check",
+            "particle-check",
+            "cnn",
+            "upstream",
+            "upstream-reject",
+            "grid",
+            "particle",
+            "ema",
+            "gated-ema",
+            "guarded",
+            "fixed",
+            "nominal",
+            "nominal-fixed",
+        ],
+    )
+    long = group(
+        "Longer holds",
+        "96 takes · 24 new blocks · changing light and localized interference",
+        "Sequential confirmation checks the previous location against each new sample. The stricter rule cleared all 24 empty takes here, while missing additional positives. The study includes two 60-second holds and one short stop per block.",
+        {k: m["pooled"] for k, m in seq["methods"].items()},
+        ["consensus", "predictive"],
+    )
+    clock = group(
+        "Compiled timing",
+        "80 reused takes · one thread · common 625-position search",
+        "This timing run repeated the same short recordings in C++. Both readouts passed the pooled limits. With an illustrative queue at 25 Hz, delays rose above budget. These times exclude sensor transfer and display.",
+        fast["methods"],
+        ["consensus", "grid-check"],
+    )
+    groups = [first, long, clock]
+    if complete:
+        surface = read("transport")
+        paths = read("families")
+        interference = read("generalization")["profiles"]
+        renewal = read("refresh")["profiles"]["all"]
+        four = {
+            f"{case}-{method}": interference[case][method]
+            for case in ("original", "displaced")
+            for method in ("fixed", "expanded")
+        }
+        groups.extend(
+            [
+                group(
+                    "Finite panels",
+                    "144 takes · 24 blocks · directional and diffuse surfaces",
+                    "This second renderer integrates many possible light paths. The two synthetic detectors draw separate samples. Error is measured against the panel centre.",
+                    surface["profiles"]["all"],
+                    ["consensus", "predictive", "diagonal", "mixed"],
+                ),
+                group(
+                    "Two path models",
+                    "Same 144 finite-panel takes · separate timing run",
+                    "Split filters keep two possible return paths per position. Trained variants remove five patterns learned from eight pilot empty takes. Each cell uses the same confirmation rule.",
+                    paths["profiles"]["all"],
+                    ["common-average", "common-split", "trained-average", "trained-split"],
+                ),
+                group(
+                    "Moved interference",
+                    "96 matched pairs · 16 blocks · shared prefixes",
+                    "The interfering source moves one column and 2.75 bins in the displaced condition. Expanded filters remove translated pilot patterns. Stationary totals include 24 frames before the change and 52 after.",
+                    four,
+                    list(four),
+                ),
+                group(
+                    "New empty reference",
+                    "96 matched pairs · 16 new blocks · one cleared room per calibration",
+                    "Both filters see the same wall and scene. Only their earlier empty frames differ. A new reference measures the persistent interference after the room is cleared. This starts a new session.",
+                    renewal,
+                    ["stale", "renewed"],
+                ),
+            ]
+        )
+    return dict(source="simulation", studies=groups, reports=files)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", type=Path, default=OUT)
+    p.add_argument(
+        "--primary-only",
+        action="store_true",
+        help="development preview without the optical studies",
+    )
+    a = p.parse_args()
+    if a.primary_only and a.out.resolve() == OUT:
+        raise ValueError("use a separate preview location")
+    data = canonical(evidence(complete=not a.primary_only)) + b"\n"
+    if not a.out.exists():
+        with a.out.open("xb") as stream:
+            stream.write(data)
+    if a.out.read_bytes() != data:
+        raise ValueError("report changed. Inspect the comparison and select a new path.")
+    print(hashlib.sha256(data).hexdigest(), a.out)

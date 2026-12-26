@@ -47,3 +47,7 @@ pytest-cache-files-*/
 !results/temporal.npz
 !src/hiddenlight/examples/post-exit.hlz
 !src/hiddenlight/examples/column-empty.hlz
+!src/hiddenlight/examples/panel-211.hlz
+!src/hiddenlight/examples/control-211.hlz
+!src/hiddenlight/examples/panel-212.hlz
+!src/hiddenlight/examples/control-212.hlz

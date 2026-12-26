@@ -20,7 +20,22 @@ import numpy as np
 
 from hiddenlight import analyze, content_id, demo, loads, reconstruct, replay, simulate
 from hiddenlight.app import DEMOS
+from hiddenlight.catalog import studies
 from hiddenlight.challenge import exhibit
+
+
+def optical_scores(frames, labels):
+    hits = emitted = false = 0
+    for row, label in zip(frames, labels, strict=True):
+        if row["x_m"] is None:
+            continue
+        assert label is not None
+        if not label[1]:
+            false += 1
+        if label[0] == "stationary":
+            emitted += 1
+            hits += math.dist([row["x_m"], row["z_m"]], label[2:]) <= 0.15
+    return hits, emitted, false
 
 
 def check_run(name, item):
@@ -44,6 +59,25 @@ def check_run(name, item):
             rec
         )
         assert len(reference["slots"]) == len(rec.frames)
+        expected = {
+            "panel-211": ((4, 58, 2), (76, 76, 0)),
+            "panel-212": ((0, 31, 0), (5, 74, 0)),
+            "control-211": ((0, 0, 5), (0, 0, 0)),
+            "control-212": ((0, 0, 0), (0, 0, 4)),
+        }
+        if name in expected:
+            archived = json.loads(z.read("optical-readout.json"))
+            assert archived == d["optical_readout"]
+            assert archived["content_sha256"] == content_id(rec)
+            assert archived["method"] == "trained-split"
+            for a, b in zip(archived["frames"], d["frames"], strict=True):
+                assert all(a[k] == b[k] for k in ("seq", "t_ns", "calibration"))
+            assert (
+                tuple(optical_scores(item["frames"], reference["slots"]) for item in (d, archived))
+                == expected[name]
+            )
+        else:
+            assert "optical_readout" not in d and "optical-readout.json" not in z.namelist()
         assert z.read("recording.hlz") == files["hlz"] and z.read("tracks.csv") == files["csv"]
         raw = [json.loads(line) for line in z.read("tracks.jsonl").splitlines()]
         for k, background in d["backgrounds"].items():
@@ -111,6 +145,7 @@ def check(path):
     assert html.count(start) == 1
     data = json.loads(html.split(start)[1].split("</script>")[0])
     assert data["names"] == DEMOS and set(data["runs"]) == set(DEMOS)
+    assert data["studies"] == studies()
     results = {k: check_run(k, v) for k, v in data["runs"].items()}
     a, b = results["stop"], results["empty"]
     _, truth = simulate("stop")

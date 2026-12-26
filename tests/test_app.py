@@ -111,6 +111,35 @@ def test_staged_rehearsal():
     assert ws.get(job["source"]).observations == ws.get("stop").observations
 
 
+def test_matched_optical_archive(workspace):
+    import gzip
+    from dataclasses import replace
+
+    from hiddenlight import analyze
+
+    code, a = client(workspace, "/api/run?key=control-212")
+    assert code == 200
+    archive = a["optical_readout"]
+    assert a["simulated_reference"]["slots"][196][1] is False
+    assert archive["frames"][196]["state"] == "tracking"
+    assert a["frames"][196]["x_m"] is None
+    rec = demo("control-212")
+    raw = gzip.decompress(rec.dumps())
+    assert b"trained-split" not in raw and b'"present"' not in raw
+    changed = analyze(replace(rec, session="other-device-test"))
+    assert changed.simulated_reference is None and changed.optical_readout is None
+    assert list(changed.rows()) == list(workspace.get("control-212").rows())
+    # Mutating a copy of a historical overlay cannot change subsequent exports.
+    archive["frames"][196]["state"] = "absent"
+    code, bundle = client(workspace, "/api/export?key=control-212&format=zip")
+    assert code == 200
+    with zipfile.ZipFile(io.BytesIO(bundle)) as z:
+        saved = json.loads(z.read("optical-readout.json"))
+        assert saved["frames"][196]["state"] == "tracking"
+        assert z.read("recording.hlz") == rec.dumps()
+    assert analyze(rec, method="predictive").optical_readout is None
+
+
 def test_snapshot_selection_survives_another_upload(workspace):
     from hiddenlight import analyze
 
@@ -226,3 +255,23 @@ def test_sequential_comparison_requires_identical_input(workspace):
         assert "hist" not in s
     assert run.observations[218].state == ws.get("post-exit").observations[218].state == "tracking"
     assert client(ws, "/api/confirmation?key=missing", {})[0] == 400
+
+
+def test_study_tables_are_read_only_and_never_score_an_upload():
+    from hiddenlight.catalog import studies
+
+    ws = Workspace()
+    status, before = client(ws, "/api/studies")
+    assert status == 200 and before == studies() and before["source"] == "simulation"
+    assert len(before["studies"]) == 7
+    short, long, fast, panels, models, moved, refreshed = before["studies"]
+    for group in (moved, refreshed):
+        assert {r["empty"] for r in group["rows"]} == {7424}
+        assert {r["stationary"] for r in group["rows"]} == {4864}
+    assert short["rows"][0]["empty"] == 11320
+    assert long["rows"][1]["false"] == 0 and long["rows"][1]["empty"] == 38664
+    assert all(not r["failed"] for r in fast["rows"])
+    assert {r["stationary"] for g in (panels, models) for r in g["rows"]} == {7296}
+    assert client(ws, "/api/open", demo().prefix(53).dumps())[0] == 200
+    assert client(ws, "/api/studies")[1] == before
+    assert client(ws, "/api/studies", {"tracking": 42})[0] == 404
