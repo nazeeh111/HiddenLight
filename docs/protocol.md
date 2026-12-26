@@ -91,3 +91,18 @@ python -m experiments.predictive_report --trials work/predictive --out work/reco
 The [representation check](../results/domain.json) compares the 475 published, processed arrays to the two demos passed through the pinned upstream preprocessing function. Run `python -m experiments.domain_check ../consumer-nlos` to repeat it. A nonzero delay index has at least one nonzero zone value somewhere in the series. For each nonzero frame divide the whole array by the sum of its absolute entries, then take the L1 distance between consecutive normalized arrays. This diagnostic cannot identify the cause of any difference. In particular the default in upstream `config.py` is not evidence for the settings used to record the paper data.
 
 This mismatch motivated a separate simulation sweep. Before running it we fixed the acquisition starts at 8, 12, 16 and 30 and the room and object identifiers at 121–128. For each identifier generate an entry–stop–exit–return and an empty level-step control at every setting. The forward simulator draws new count histograms under each timing window with common random seeds to match trajectories. The reference budget, sample clock, delay increment and estimator stay fixed. Report rejections, stationary coverage, total localization counts and empty errors at the released operating point. Keep the full denominators if calibration fails. These tests evaluate compatibility of this estimator with a simulated window. They cannot establish performance of the original upstream tracker on its own hardware. Run `python -m experiments.windows`.
+
+## Reading the long holds
+
+Use `python -m experiments.endurance_report` to check [all 54 traces](../results/endurance.jsonl.gz) against their [summary](../results/endurance.json). To pack your own run add `--trials work/endurance --out work/recomputed`. Each span encodes the state, reason, within-tolerance indicator and run length. An interruption lasting one sample breaks continuity.
+
+| Readout | 35% return | 65% return | 100% return | False positions in six empty takes |
+|---|---:|---:|---:|---:|
+| Motion witness and column checks | 1,966 | 6,064 | 8,731 | 184 |
+| Particle filter and column checks | 2,082 | 6,216 | 8,518 | 223 |
+| Continuously adaptive mean | 82 | 171 | 165 | 1,917 |
+| Opportunities | 9,000 | 9,000 | 9,000 | 9,276 |
+
+These are localized stationary slots under the combined background changes. In the default readout every empty take had at least one false position and each individual false run lasted at most two frames. None of the six holds was uninterrupted even at full strength. The result supports checking both event-level and slot-level risks.
+
+For the identical-input controls, the default emitted 127 times in 1,380 static-onset slots and 852 times in all 852 slots after the matched replacement. If the original target stays, those 852 reports are accurate. If it leaves and its return is reproduced exactly by new clutter, all 852 are false. The labels are different while the input digests and state traces match.

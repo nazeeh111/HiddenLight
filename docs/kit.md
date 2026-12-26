@@ -88,3 +88,16 @@ python -m experiments.virtual_bench work/new-reference
 ```
 
 These sample files are simulated. They use a separately clocked virtual encoder with 5 mm noise, an independent gate with unresolved observations, a 72 ppm clock mismatch, pulse jitter and deliberate missing readings. The encoder and gate sample the simulator's latent scene, never the estimates. The session, settings and exact recording digest must all match. Sensor-file authenticity and physical independence require an external check.
+
+## Why check the timing window first?
+
+The upstream live configuration starts the tracking window at bin 30. The example survey in this repository starts at 12 because the tracker needs both the direct wall return and late energy in each tracking frame. The [paired sweep](../results/windows.json) drew fresh histograms for each requested start while holding the simulated scenes fixed. Each setting used eight new stop and empty pairs with the same level changes. Fit failures count as missed localizations.
+
+| Start bin | Failed fits / 16 | Localized / 1,608 | Stationary / 832 | False / 2,264 |
+|---:|---:|---:|---:|---:|
+| 8 | 0 | 1,328 | 822 | 0 |
+| 12 | 0 | 1,335 | 823 | 0 |
+| 16 | 0 | 1,373 | 829 | 1 |
+| 30 | 16 | 0 | 0 | 0 |
+
+The late window missed the required direct peak for this simulated geometry. That row has no usable calibration. Keep the reference cost visible. Each row spends 384 wall slots and 384 empty slots, or 30.72 seconds in total on the simulated clock. The original upstream algorithm can use a separate wall calibration. These numbers do not score its hardware. Confirm both peaks on the actual kit and recollect for every window change.

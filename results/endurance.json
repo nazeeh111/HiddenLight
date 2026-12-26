@@ -1,0 +1,701 @@
+{
+  "calibration_slots": 2880,
+  "empty_reference_slots": 1440,
+  "hz": 25,
+  "methods": {
+    "consensus": {
+      "empty": {
+        "emitted": 184,
+        "slots": 9276,
+        "states": {
+          "absent": 2806,
+          "insufficient": 6044,
+          "lost": 242,
+          "tracking": 184
+        },
+        "takes_with_emission": 6,
+        "worst_continuous_s": 0.08
+      },
+      "faults": {
+        "emits_in_clip": 0,
+        "emits_in_gaps": 0,
+        "emits_on_moved_mount": 0,
+        "post_remount_empty_emits": 0,
+        "recalibration_slots": 288,
+        "recovery": {
+          "clip": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 0.68,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "entry": {
+            "censored": 0,
+            "conditional_median_s": 0.56,
+            "limit_s": 1.36,
+            "resolved": 6,
+            "times_s": [
+              0.64,
+              0.52,
+              0.6,
+              0.44,
+              0.4,
+              0.68
+            ]
+          },
+          "first_gap": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 1.0,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "return": {
+            "censored": 0,
+            "conditional_median_s": 0.7,
+            "limit_s": 1.96,
+            "resolved": 6,
+            "times_s": [
+              0.68,
+              0.32,
+              0.44,
+              0.72,
+              0.72,
+              0.76
+            ]
+          },
+          "second_gap": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 0.72,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "holds": {
+        "hold-100": {
+          "by_room": [
+            1454,
+            1457,
+            1487,
+            1491,
+            1411,
+            1431
+          ],
+          "fraction": 0.9701111111111111,
+          "mean_unbroken_prefix_s": 9.520000000000001,
+          "median_longest_run_s": 24.380000000000003,
+          "perfect_holds": 0,
+          "retained": 8731,
+          "seconds_to_first_miss": [
+            12.68,
+            2.52,
+            2.84,
+            23.52,
+            13.28,
+            2.28
+          ],
+          "slots": 9000,
+          "states": {
+            "insufficient": 251,
+            "lost": 15,
+            "tracking": 8734
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            1472,
+            1447,
+            1482,
+            1402,
+            1480,
+            1448
+          ],
+          "worst_break_s": 3.4
+        },
+        "hold-35": {
+          "by_room": [
+            303,
+            292,
+            182,
+            311,
+            656,
+            222
+          ],
+          "fraction": 0.21844444444444444,
+          "mean_unbroken_prefix_s": 0.02,
+          "median_longest_run_s": 0.36,
+          "perfect_holds": 0,
+          "retained": 1966,
+          "seconds_to_first_miss": [
+            0.04,
+            0.08,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 77,
+            "insufficient": 4668,
+            "lost": 733,
+            "tracking": 3522
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            363,
+            337,
+            312,
+            398,
+            290,
+            266
+          ],
+          "worst_break_s": 9.56
+        },
+        "hold-65": {
+          "by_room": [
+            896,
+            800,
+            1120,
+            1243,
+            1361,
+            644
+          ],
+          "fraction": 0.6737777777777778,
+          "mean_unbroken_prefix_s": 3.0399999999999996,
+          "median_longest_run_s": 4.76,
+          "perfect_holds": 0,
+          "retained": 6064,
+          "seconds_to_first_miss": [
+            0.96,
+            0.16,
+            0.2,
+            4.6,
+            12.2,
+            0.12
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 1,
+            "insufficient": 1924,
+            "lost": 299,
+            "tracking": 6776
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            1049,
+            983,
+            1050,
+            968,
+            1017,
+            997
+          ],
+          "worst_break_s": 6.04
+        }
+      },
+      "twins": {
+        "replacement": {
+          "emitted": 852,
+          "false_if_empty": 852,
+          "localized": 852,
+          "slots": 852
+        },
+        "static": {
+          "emitted": 127,
+          "false_if_empty": 127,
+          "localized": 127,
+          "slots": 1380
+        }
+      }
+    },
+    "ema": {
+      "empty": {
+        "emitted": 1917,
+        "slots": 9276,
+        "states": {
+          "absent": 4037,
+          "insufficient": 1350,
+          "lost": 1972,
+          "tracking": 1917
+        },
+        "takes_with_emission": 6,
+        "worst_continuous_s": 2.12
+      },
+      "faults": {
+        "emits_in_clip": 0,
+        "emits_in_gaps": 0,
+        "emits_on_moved_mount": 0,
+        "post_remount_empty_emits": 79,
+        "recalibration_slots": 288,
+        "recovery": {
+          "clip": {
+            "censored": 5,
+            "conditional_median_s": 0.04,
+            "limit_s": 0.68,
+            "resolved": 1,
+            "times_s": [
+              null,
+              null,
+              null,
+              0.04,
+              null,
+              null
+            ]
+          },
+          "entry": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 1.36,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "first_gap": {
+            "censored": 6,
+            "conditional_median_s": null,
+            "limit_s": 1.0,
+            "resolved": 0,
+            "times_s": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "return": {
+            "censored": 0,
+            "conditional_median_s": 0.2,
+            "limit_s": 1.96,
+            "resolved": 6,
+            "times_s": [
+              0.12,
+              0.36,
+              0.04,
+              0.16,
+              0.28,
+              0.24
+            ]
+          },
+          "second_gap": {
+            "censored": 5,
+            "conditional_median_s": 0.36,
+            "limit_s": 0.72,
+            "resolved": 1,
+            "times_s": [
+              null,
+              null,
+              0.36,
+              null,
+              null,
+              null
+            ]
+          }
+        }
+      },
+      "holds": {
+        "hold-100": {
+          "by_room": [
+            29,
+            29,
+            15,
+            25,
+            33,
+            34
+          ],
+          "fraction": 0.018333333333333333,
+          "mean_unbroken_prefix_s": 0.58,
+          "median_longest_run_s": 0.5800000000000001,
+          "perfect_holds": 0,
+          "retained": 165,
+          "seconds_to_first_miss": [
+            0.6,
+            0.72,
+            0.32,
+            0.4,
+            0.88,
+            0.56
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 4014,
+            "insufficient": 1364,
+            "lost": 1959,
+            "tracking": 1663
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            144,
+            9,
+            1,
+            3,
+            0,
+            8
+          ],
+          "worst_break_s": 59.0
+        },
+        "hold-35": {
+          "by_room": [
+            16,
+            2,
+            0,
+            27,
+            19,
+            18
+          ],
+          "fraction": 0.009111111111111111,
+          "mean_unbroken_prefix_s": 0.05333333333333334,
+          "median_longest_run_s": 0.2,
+          "perfect_holds": 0,
+          "retained": 82,
+          "seconds_to_first_miss": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.32,
+            0.0
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 4054,
+            "insufficient": 1210,
+            "lost": 2028,
+            "tracking": 1708
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            49,
+            18,
+            0,
+            2,
+            0,
+            13
+          ],
+          "worst_break_s": 60.0
+        },
+        "hold-65": {
+          "by_room": [
+            19,
+            20,
+            15,
+            32,
+            51,
+            34
+          ],
+          "fraction": 0.019,
+          "mean_unbroken_prefix_s": 0.25333333333333335,
+          "median_longest_run_s": 0.56,
+          "perfect_holds": 0,
+          "retained": 171,
+          "seconds_to_first_miss": [
+            0.24,
+            0.08,
+            0.0,
+            0.52,
+            0.6,
+            0.08
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 4061,
+            "insufficient": 1299,
+            "lost": 1941,
+            "tracking": 1699
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            125,
+            12,
+            0,
+            14,
+            0,
+            20
+          ],
+          "worst_break_s": 59.12
+        }
+      },
+      "twins": {
+        "replacement": {
+          "emitted": 69,
+          "false_if_empty": 69,
+          "localized": 0,
+          "slots": 852
+        },
+        "static": {
+          "emitted": 262,
+          "false_if_empty": 262,
+          "localized": 135,
+          "slots": 1380
+        }
+      }
+    },
+    "particle-check": {
+      "empty": {
+        "emitted": 223,
+        "slots": 9276,
+        "states": {
+          "absent": 2827,
+          "insufficient": 5690,
+          "lost": 536,
+          "tracking": 223
+        },
+        "takes_with_emission": 6,
+        "worst_continuous_s": 0.08
+      },
+      "faults": {
+        "emits_in_clip": 0,
+        "emits_in_gaps": 0,
+        "emits_on_moved_mount": 0,
+        "post_remount_empty_emits": 0,
+        "recalibration_slots": 288,
+        "recovery": {
+          "clip": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 0.68,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "entry": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 1.36,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.12
+            ]
+          },
+          "first_gap": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 1.0,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "return": {
+            "censored": 0,
+            "conditional_median_s": 0.02,
+            "limit_s": 1.96,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.04,
+              0.04,
+              0.04,
+              0.0
+            ]
+          },
+          "second_gap": {
+            "censored": 0,
+            "conditional_median_s": 0.0,
+            "limit_s": 0.72,
+            "resolved": 6,
+            "times_s": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "holds": {
+        "hold-100": {
+          "by_room": [
+            1406,
+            1421,
+            1475,
+            1472,
+            1388,
+            1356
+          ],
+          "fraction": 0.9464444444444444,
+          "mean_unbroken_prefix_s": 9.22,
+          "median_longest_run_s": 23.16,
+          "perfect_holds": 0,
+          "retained": 8518,
+          "seconds_to_first_miss": [
+            12.2,
+            2.52,
+            2.84,
+            22.2,
+            13.28,
+            2.28
+          ],
+          "slots": 9000,
+          "states": {
+            "insufficient": 357,
+            "lost": 30,
+            "tracking": 8613
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            1447,
+            1395,
+            1459,
+            1363,
+            1460,
+            1394
+          ],
+          "worst_break_s": 3.0
+        },
+        "hold-35": {
+          "by_room": [
+            294,
+            229,
+            155,
+            405,
+            807,
+            192
+          ],
+          "fraction": 0.23133333333333334,
+          "mean_unbroken_prefix_s": 0.006666666666666667,
+          "median_longest_run_s": 0.42000000000000004,
+          "perfect_holds": 0,
+          "retained": 2082,
+          "seconds_to_first_miss": [
+            0.04,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 97,
+            "insufficient": 5131,
+            "lost": 874,
+            "tracking": 2898
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            415,
+            321,
+            296,
+            352,
+            394,
+            304
+          ],
+          "worst_break_s": 7.08
+        },
+        "hold-65": {
+          "by_room": [
+            1047,
+            875,
+            1017,
+            1168,
+            1283,
+            826
+          ],
+          "fraction": 0.6906666666666667,
+          "mean_unbroken_prefix_s": 2.78,
+          "median_longest_run_s": 3.6399999999999997,
+          "perfect_holds": 0,
+          "retained": 6216,
+          "seconds_to_first_miss": [
+            0.96,
+            0.16,
+            0.2,
+            3.12,
+            12.16,
+            0.08
+          ],
+          "slots": 9000,
+          "states": {
+            "absent": 1,
+            "insufficient": 2294,
+            "lost": 214,
+            "tracking": 6491
+          },
+          "ten_second_denominator": 1500,
+          "ten_second_hits": [
+            1093,
+            919,
+            1085,
+            1142,
+            1069,
+            908
+          ],
+          "worst_break_s": 6.0
+        }
+      },
+      "twins": {
+        "replacement": {
+          "emitted": 852,
+          "false_if_empty": 852,
+          "localized": 852,
+          "slots": 852
+        },
+        "static": {
+          "emitted": 1375,
+          "false_if_empty": 1375,
+          "localized": 1375,
+          "slots": 1380
+        }
+      }
+    }
+  },
+  "rooms": [
+    41,
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "source": "simulation"
+}
