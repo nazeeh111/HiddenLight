@@ -45,3 +45,5 @@ pytest-cache-files-*/
 !examples/bench/empty-reference.csv
 !examples/bench/stop-reference.csv
 !results/temporal.npz
+!src/hiddenlight/examples/post-exit.hlz
+!src/hiddenlight/examples/column-empty.hlz

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from hiddenlight import content_id, demo, loads, reconstruct, replay, simulate
+from hiddenlight import analyze, content_id, demo, loads, reconstruct, replay, simulate
 from hiddenlight.app import DEMOS
 from hiddenlight.challenge import exhibit
 
@@ -39,12 +39,33 @@ def check_run(name, item):
         assert set(z.namelist()) == set(manifest["sha256"]) | {"manifest.json"}
         for key, digest in manifest["sha256"].items():
             assert hashlib.sha256(z.read(key)).hexdigest() == digest
+        reference = json.loads(z.read("simulated-reference.json"))
+        assert reference == d["simulated_reference"] and reference["content_sha256"] == content_id(
+            rec
+        )
+        assert len(reference["slots"]) == len(rec.frames)
         assert z.read("recording.hlz") == files["hlz"] and z.read("tracks.csv") == files["csv"]
         raw = [json.loads(line) for line in z.read("tracks.jsonl").splitlines()]
         for k, background in d["backgrounds"].items():
             fit = json.loads(z.read(f"calibration/{k}.json"))
             assert fit["background"] == background and len(fit["noise"]) == 16
+    comparison = item["confirmation"]
+    strict = analyze(rec, method="predictive")
+    assert comparison["method"] == "predictive" and comparison["policy"] == strict.policy
+    assert comparison["content_sha256"] == content_id(rec)
+    assert comparison["base_policy"] == d["policy"]["id"]
     decisions = replay(rec)
+    assert comparison["withheld"] == [
+        o.seq
+        for o, q in zip(decisions, strict.observations, strict=True)
+        if o.state == "tracking" and q.state != "tracking"
+    ]
+    for a, b in zip(comparison["frames"], strict.observations, strict=True):
+        for k, v in a.items():
+            if isinstance(v, float):
+                assert math.isclose(getattr(b, k), v, abs_tol=1e-5, rel_tol=1e-5)
+            else:
+                assert (str(b.t_ns) if k == "t_ns" else getattr(b, k)) == v
     table = list(csv.DictReader(io.StringIO(files["csv"].decode())))
     assert len(rec.frames) == d["slots"]
     for i, (f, o, t, row, s) in enumerate(
@@ -103,6 +124,12 @@ def check(path):
         (x.seq, x.t_ns, x.calibration) == (y.seq, y.t_ns, y.calibration)
         for x, y in zip(a, b, strict=True)
     )
+    for i in [218, 229]:
+        assert (
+            results["post-exit"][i].state == "tracking" and results["column-empty"][i].x_m is None
+        )
+        for k in ("post-exit", "column-empty"):
+            assert data["runs"][k]["run"]["simulated_reference"]["slots"][i][1] is False
     visits = exhibit()
     for k, s in data["challenge"]["cases"].items():
         assert visits["cases"][k]["decision"]["state"] == s["decision"]["state"]

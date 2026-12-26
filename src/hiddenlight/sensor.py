@@ -9,11 +9,12 @@ from __future__ import annotations
 import struct
 import time
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 
 from .calibration import MIN_REFERENCE, quality
-from .recording import MAX_FRAMES, Frame, Geometry, Recording, Settings
+from .recording import MAX_FRAMES, Frame, Geometry, Recording, Settings, load
 
 ACK = b"Sensor configuration applied and ranging started."
 BAUD = 2_250_000
@@ -159,6 +160,8 @@ def incomplete_stage(frames, phase, count, settings):
 def check_previous(previous, session, settings, geometry):
     """Validate the last completed reference before opening a port."""
     previous.require(settings, geometry)
+    if previous.origin.startswith("Diagnostic"):
+        raise ValueError("A diagnostic burst cannot replace a wall reference")
     if previous.origin.startswith("Incomplete"):
         raise ValueError("Inspect the incomplete file and start a new session")
     if previous.source != "device" or previous.session != session:
@@ -186,6 +189,8 @@ def capture(
     """One stage, new immutable snapshot. The caller must explicitly select a board."""
     if previous is not None:
         check_previous(previous, session, settings, geometry)
+        if previous.origin.startswith("Recalibration") and phase != "wall":
+            raise ValueError("Mount moved. Repeat wall and empty references.")
     old = previous.frames if previous else ()
     last = old[-1] if old else None
     if phase == "wall" and last and last.phase == "wall":
@@ -220,9 +225,37 @@ def capture(
     )
 
 
-def probe(port, settings=Settings()):
-    """Request a real wall burst. Passing establishes wire access only."""
-    rec = capture(port, "wall", 8, session="probe", settings=settings)
+def probe(port, settings=Settings(), *, geometry=Geometry(), out=None):
+    """Inspect the actual signed UART values. Optionally archive the evidence.
+
+    A diagnostic does not commission a survey or establish optical performance.
+    Check the destination before issuing a device configuration.
+    """
+    if out is not None:
+        out = Path(out)
+        if out.suffix != ".hlz":
+            raise ValueError("use a new .hlz file for probe evidence")
+        if out.exists() or out.is_symlink():
+            raise FileExistsError(f"inspect {out.name} before repeating the probe")
+        out.parent.mkdir(exist_ok=True, parents=True)
+    rec = capture(port, "wall", 8, session="probe", settings=settings, geometry=geometry)
+    rec = replace(rec, origin="Diagnostic wire probe. " + rec.origin)
+    if out is not None:
+        rec.save(out)
+        saved = load(out)
+        if saved.dumps() != rec.dumps():
+            raise OSError(f"probe readback mismatch at {out.name}")
+        rec = saved
+    return inspect_probe(rec)
+
+
+def inspect_probe(rec):
+    """Summarize observed slots, independent of the live port or the sender's identity."""
+    from .analysis import content_id
+
+    if len(rec.frames) > 8 or any(f.phase != "wall" for f in rec.frames):
+        raise ValueError("expected a wall probe of at most eight slots")
+    settings = rec.settings
     usable = [f for f in rec.frames if f.hist is not None]
     if len(usable) < 4:
         raise RuntimeError("insufficient complete frames to verify CNH access")
@@ -234,11 +267,19 @@ def probe(port, settings=Settings()):
     seconds = (usable[-1].t_ns - usable[0].t_ns) * 1e-9
     return dict(
         complete=len(usable),
+        requested_slots=8,
+        source=rec.source,
+        profile=rec.profile,
+        content_sha256=content_id(rec),
+        clock=rec.clock,
+        incomplete=len(usable) != 8,
+        negative_bins=int(np.count_nonzero(hist < 0)),
+        per_zone_span=np.ptp(hist.astype(np.int64), axis=(0, 2)).tolist(),
         shape=list(hist.shape[1:]),
         unit=settings.unit,
         minimum=int(hist.min()),
         maximum=int(hist.max()),
         observed_hz=round((len(usable) - 1) / seconds, 2),
         requested_hz=settings.hz,
-        scope="host wire access only",
+        scope="host wire data only" if rec.source == "device" else "fixture or simulation only",
     )

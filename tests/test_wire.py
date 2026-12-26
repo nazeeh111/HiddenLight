@@ -200,3 +200,56 @@ def test_partial_low_level_take_is_not_resumable(monkeypatch):
     too_short = replace(prior, origin="transport fixture", frames=prior.frames[:6])
     with pytest.raises(ValueError, match="Bad wall"):
         sensor.capture("test-board", "empty", 12, "fixture", Settings(), rec.geometry, too_short)
+
+
+def test_probe_archive_reads_signed_evidence_and_never_becomes_a_fit(tmp_path, monkeypatch, capsys):
+    import json
+    from itertools import count
+
+    import serial
+
+    from hiddenlight import content_id, inspect_probe
+    from hiddenlight.cli import main
+
+    frames = list(demo().frames[:8])
+    raw = frames[2].hist.copy()
+    raw[2, 0] = -123
+    frames[2] = replace(frames[2], hist=raw)
+    ticks = count(1000000000, 40000000)
+    monkeypatch.setattr(sensor.time, "monotonic_ns", lambda: next(ticks))
+    monkeypatch.setattr(sensor, "ports", lambda: ["test-board"])
+    monkeypatch.setattr(serial, "Serial", lambda *a, **kw: Port(frames))
+    path = tmp_path / "private" / "first.hlz"
+    command = ["probe", "--port", "test-board", "--out", str(path)]
+    assert main(command) is None
+    summary = json.loads(capsys.readouterr().out)
+    rec = load(path)
+    assert summary["observed_hz"] == 25 and not summary["incomplete"]
+    assert summary["negative_bins"] == 1 and summary["complete"] == 8
+    assert summary["content_sha256"] == content_id(rec)
+    assert summary == inspect_probe(rec) and rec.frames[2].hist[2, 0] == -123
+    assert main(["inspect", str(path)]) is None
+    assert json.loads(capsys.readouterr().out)["diagnostic"] == summary
+    monkeypatch.setattr(sensor, "ports", lambda: pytest.fail("attempted to access USB"))
+    assert main(command) == 2 and "inspect" in capsys.readouterr().err
+    with pytest.raises(ValueError, match="diagnostic"):
+        sensor.capture("test-board", "empty", 24, "probe", Settings(), rec.geometry, rec)
+
+
+def test_bad_burst_can_be_reviewed_after_probe_failure(tmp_path, monkeypatch, capsys):
+    import json
+
+    from hiddenlight.cli import main
+
+    rec = demo().prefix(8)
+    h = np.ones((16, 48), dtype=int)
+    flat = replace(rec, frames=tuple(replace(f, hist=h) for f in rec.frames))
+    monkeypatch.setattr(sensor, "capture", lambda *a, **kw: flat)
+    path = tmp_path / "rejected.hlz"
+    assert main(["probe", "--port", "test-board", "--out", str(path)]) == 2
+    assert "flat" in capsys.readouterr().err
+    assert main(["inspect", str(path)]) is None
+    report = json.loads(capsys.readouterr().out)
+    assert report["source"] == "simulation"
+    assert "flat" in report["diagnostic"]["error"]
+    assert np.array_equal(load(path).frames[-1].hist, h)

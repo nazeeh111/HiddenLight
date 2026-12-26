@@ -7,6 +7,7 @@
   "clock_scale": 0.9999049970030399,
   "tolerance_ms": 12.0,
   "matched": 238,
+  "ambiguous_matches": 0,
   "scene_slots": 242,
   "unknown": 9,
   "present": 0,

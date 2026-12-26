@@ -9,12 +9,13 @@ from pathlib import Path
 
 from . import __version__
 from .analysis import analyze, content_id, published
+from .catalog import DEMOS, demo
 from .consensus import METHODS
 from .guided import GUIDE, Instrument
 from .offline import reconstruct
-from .recording import Geometry, Settings, demo, load
+from .recording import Geometry, Settings, load
 from .reference import evaluate_reference, read_csv
-from .sensor import ports, probe
+from .sensor import inspect_probe, ports, probe
 from .simulate import CASES, DRIFTS, simulate
 
 
@@ -32,7 +33,7 @@ def _profile(path):
 
 
 def _source(name):
-    if name in ("stop", "empty", "faults", "ambiguous"):
+    if name in DEMOS:
         return demo(name)
     return load(name)
 
@@ -55,6 +56,9 @@ def parser():
     probe_p = sub.add_parser("probe", help="request and validate an eight-slot USB wall burst")
     probe_p.add_argument("--port", required=True)
     probe_p.add_argument("--profile", type=Path)
+    probe_p.add_argument(
+        "--out", type=Path, help="archive and read back the diagnostic burst (.hlz)"
+    )
     cal = sub.add_parser("calibrate", help="guided wall and empty reference acquisition")
     _device(cal)
     cal.add_argument("--slots", type=int, default=50)
@@ -79,7 +83,7 @@ def parser():
         ("assess", "score a device recording against independent observations"),
     ):
         a = sub.add_parser(cmd, help=help_text)
-        a.add_argument("source", help="file.hlz or stop, empty, faults, ambiguous")
+        a.add_argument("source", help="file.hlz or " + ", ".join(DEMOS))
         if cmd in ("export", "replay", "assess"):
             a.add_argument("--method", choices=(*METHODS, "predictive"), default="consensus")
             a.add_argument("--require-profile", type=Path)
@@ -141,7 +145,8 @@ def execute(args):
     if cmd == "devices":
         return _json(dict(st_usb_candidates=ports(), histogram_access="unverified until probe"))
     if cmd == "probe":
-        return _json(probe(args.port, _profile(args.profile)[0]))
+        settings, geometry = _profile(args.profile)
+        return _json(probe(args.port, settings, geometry=geometry, out=args.out))
     if cmd == "simulate":
         rec, _ = simulate(args.case, args.seed, drift=args.drift, signal=args.signal)
         rec.save(args.out)
@@ -181,6 +186,10 @@ def execute(args):
                 input(GUIDE[phase] + " Press Enter to acquire. ")
             path, run = instrument.take(phase, args.slots, stream)
             print(f"Verified {path}", file=sys.stderr)
+        if run.calibration_issue:
+            _json(run.manifest())
+            print(run.calibration_issue, file=sys.stderr)
+            return 2
         return _json(run.manifest())
     if cmd == "published":
         run = published(args.root)
@@ -189,7 +198,13 @@ def execute(args):
         return _json(run.manifest())
     rec = _source(args.source)
     if cmd == "inspect":
-        return _json({**rec.header(), "content_sha256": content_id(rec)})
+        info = {**rec.header(), "content_sha256": content_id(rec)}
+        if rec.origin.startswith("Diagnostic wire probe."):
+            try:
+                info["diagnostic"] = inspect_probe(rec)
+            except (ValueError, RuntimeError) as exc:
+                info["diagnostic"] = {"error": str(exc)}
+        return _json(info)
     if cmd == "reconstruct":
         result = reconstruct(rec, args.first, args.last, estimator=args.estimator)
         if args.out:
@@ -223,7 +238,8 @@ def execute(args):
     else:
         manifest = run.manifest()
         _json(
-            {
+            ({"calibration_issue": run.calibration_issue} if run.calibration_issue else {})
+            | {
                 k: manifest[k]
                 for k in (
                     "session",

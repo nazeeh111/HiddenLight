@@ -167,15 +167,15 @@ dialog #close{font-size:22px}
 #choices{gap:15px}#choices button{font-size:13px}nav span{font-size:11px}}
 .summary-line,#match,#match>div{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .summary-line{justify-content:flex-end}
-#compare{font-size:13px}
-#compare[aria-pressed=true]{color:var(--blue);border-color:#45648a}
+#rule,#compare{font-size:13px}
+#rule[aria-pressed=true],#compare[aria-pressed=true]{color:var(--blue);border-color:#45648a}
 #match{font-size:13px;gap:8px 24px;margin:-3px 0 13px;color:#c4c7d0}
 #primaryName:before,#matchedName:before{content:"";display:inline-block;width:17px;margin:0 7px 4px 0;border-top:2px solid var(--blue)}
 #matchedName:before{border-top:2px dashed var(--amber)}
 #swap{color:var(--blue);font-weight:500;margin-left:auto}
 #presetMethod{margin-left:6px}
 @media(max-width:900px){.summary-line{justify-content:flex-start;gap:5px 15px}#match{gap:4px 14px}#swap{margin-left:0;padding-left:0}}
-@media(max-width:640px){.summary-line{width:100%;justify-content:space-between}#compare{min-height:40px;padding:5px 7px}#match>div{gap:5px 15px}}
+@media(max-width:640px){.summary-line{width:100%;justify-content:space-between}#rule,#compare{min-height:40px;padding:5px 7px}#match>div{gap:5px 15px}}
 
 .explain{border-top:1px solid var(--rule);padding-top:6px}
 .explain summary{cursor:pointer;padding:10px 0;font-weight:600}
@@ -187,3 +187,16 @@ dialog #close{font-size:22px}
 .explain-body button{font-size:13px;margin:8px 8px 0 0}
 @media(max-width:900px){.explain-body{grid-template-columns:1fr;gap:8px}}
 @media(max-width:640px){#decisionAt{display:block;margin:3px 0 0 16px}.explain-body{font-size:13px}}
+
+#program{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px;font-size:13px}
+#program span{color:var(--muted)}
+#program strong{font-weight:600;color:var(--ink)}
+#program[data-miss=true] strong{color:var(--rose)}
+
+#ruleDisplay{padding:12px 18px;background:var(--panel);border:1px solid var(--rule);border-top:none;font-size:13px}
+#ruleDisplay>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+#ruleDisplay p{margin-top:5px}
+#ruleDisplay p:last-child{color:var(--muted)}
+#ruleState{font-weight:600;color:var(--blue)}
+#withheld{margin-left:auto;color:var(--ink)}
+@media(max-width:640px){#withheld{margin:4px 0}#ruleDisplay{padding:10px 12px}}

@@ -7,12 +7,13 @@ import hashlib
 import io
 import zipfile
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
 import numpy as np
 
+from .catalog import program
 from .consensus import Tracker
 from .predictive import BOUNDARY, PredictiveTracker
 from .recording import Frame, Geometry, Recording, Settings, canonical
@@ -37,6 +38,33 @@ class Run:
     history: tuple
     method: str
     policy: dict
+    calibration_issue: str | None = None
+    _binding: str | None = field(default=None, repr=False)
+
+    def _digest(self):
+        """Bind a completed inference to inputs and outputs, including fits.
+
+        This local consistency check is not proof of acquisition provenance.
+        """
+        h = hashlib.sha256(
+            canonical([self.recording.header(), self.method, self.policy, self.calibration_issue])
+        )
+        for f, o in zip(self.recording.frames, self.observations, strict=True):
+            h.update(canonical([f.seq, f.t_ns, f.phase, f.issue, vars(o)]))
+            for a in (f.hist, f.ambient, f.distance_mm, f.spots_m):
+                if a is not None:
+                    h.update(a.astype("<f8" if self.indexed else "<i4", copy=False).tobytes())
+        for fit in self.history:
+            h.update(canonical(fit.summary()))
+            h.update(fit.background.astype("<f8", copy=False).tobytes())
+            h.update(fit.noise.astype("<f8", copy=False).tobytes())
+        return h.hexdigest()
+
+    def verify(self):
+        if self._digest() != self._binding:
+            raise ValueError(
+                "Input or decisions changed since inference. Replay before export or assessment."
+            )
 
     def __post_init__(self):
         if any(
@@ -44,6 +72,10 @@ class Run:
             for f, o in zip(self.recording.frames, self.observations, strict=True)
         ):
             raise ValueError("track and histogram timestamps differ")
+        if self._binding is None:
+            object.__setattr__(self, "_binding", self._digest())
+        else:
+            self.verify()
 
     @property
     def indexed(self):
@@ -53,10 +85,20 @@ class Run:
     def content_sha256(self):
         return self.policy["inputs_sha256"] if self.indexed else content_id(self.recording)
 
+    @property
+    def simulated_reference(self):
+        """Display-only reference joined to a completed run by recording content."""
+        if self.recording.source != "simulation":
+            return None
+        return program(self.recording.source, self.content_sha256, len(self.observations))
+
     def manifest(self):
+        self.verify()
         rec = self.recording
         header = rec.header()
         header["content_sha256"] = self.content_sha256
+        if self.calibration_issue:
+            header["calibration_issue"] = self.calibration_issue
         if self.indexed:
             header.update(
                 profile=None,
@@ -79,6 +121,7 @@ class Run:
         )
 
     def rows(self):
+        self.verify()
         for f, o in zip(self.recording.frames, self.observations, strict=True):
             row = o.row()
             if self.indexed:
@@ -108,6 +151,9 @@ class Run:
             )
         else:
             files["recording.hlz"] = self.recording.dumps()
+            labels = self.simulated_reference
+            if labels is not None:
+                files["simulated-reference.json"] = canonical(labels)
             for cal in self.history:
                 files[f"calibration/{cal.id}.json"] = canonical(
                     dict(
@@ -158,8 +204,16 @@ def analyze(
             recording.settings, recording.geometry, method=method, threshold=threshold, seed=seed
         )
     decisions = tuple(tracker.update(f) for f in recording.frames)
-    if recording.frames[-1].phase == "empty":
-        tracker.finish_calibration()
+    issue = tracker.invalid
+    if recording.origin.startswith("Incomplete"):
+        issue = "Interrupted acquisition. Inspect the prefix and start a new session."
+    elif recording.frames[-1].phase == "empty":
+        try:
+            tracker.finish_calibration()
+        except ValueError as exc:
+            issue = str(exc)
+    if recording.origin.startswith("Recalibration"):
+        issue = "Mount moved. Repeat wall and empty references."
     return Run(
         recording,
         decisions,
@@ -174,6 +228,7 @@ def analyze(
             mode="causal",
             version="0.1.0",
         ),
+        calibration_issue=issue,
     )
 
 

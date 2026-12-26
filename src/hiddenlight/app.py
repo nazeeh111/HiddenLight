@@ -12,16 +12,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .analysis import analyze, published
+from .catalog import DEMOS, demo
 from .offline import reconstruct
-from .recording import MAX_BYTES, canonical, demo, load, loads
+from .recording import MAX_BYTES, canonical, load, loads
 
 WEB = Path(__file__).with_name("web")
-DEMOS = {
-    "stop": "Stop and return",
-    "empty": "Empty scene",
-    "faults": "Dropouts and remount",
-    "ambiguous": "Static onset",
-}
 
 
 def payload(run):
@@ -38,8 +33,47 @@ def payload(run):
             row[k] = raw.get(k)
         rows.append(row)
     result["frames"] = rows
+    labels = run.simulated_reference
+    if labels is not None:
+        result["simulated_reference"] = labels
     result["backgrounds"] = {c.id: c.background.tolist() for c in run.history}
     return result
+
+
+def confirmation(run):
+    """Compare two causal decisions on exactly the same recorded measurements."""
+    run.verify()
+    if run.indexed or run.method != "consensus":
+        raise ValueError("use an original raw recording for rule comparison")
+    strict = analyze(run.recording, method="predictive")
+    withheld = []
+    frames = []
+    for a, b in zip(run.observations, strict.observations, strict=True):
+        if a.calibration != b.calibration or (
+            b.state == "tracking" and (a.state != "tracking" or (a.x_m, a.z_m) != (b.x_m, b.z_m))
+        ):
+            raise ValueError("the sequential rule changed a proposal")
+        if a.state == "tracking" and b.state != "tracking":
+            withheld.append(a.seq)
+        frames.append(
+            dict(
+                seq=b.seq,
+                t_ns=str(b.t_ns),
+                calibration=b.calibration,
+                state=b.state,
+                reason=b.reason,
+                accumulated=b.accumulated,
+                probe_support=b.probe_support,
+            )
+        )
+    return dict(
+        content_sha256=strict.content_sha256,
+        base_policy=run.policy["id"],
+        method=strict.method,
+        policy=strict.policy,
+        withheld=withheld,
+        frames=frames,
+    )
 
 
 class Workspace:
@@ -56,12 +90,15 @@ class Workspace:
         self.capture = {"busy": False, "done": 0, "stage": None}
         if instrument and instrument.previous:
             rec = instrument.previous
-            self.initial = self.put("capture", rec.session, analyze(rec))
+            resumed = analyze(rec)
+            self.initial = self.put("capture", rec.session, resumed)
             phase = rec.frames[-1].phase
             last = next(
                 (i for i, f in enumerate(reversed(rec.frames)) if f.phase != phase), len(rec.frames)
             )
             self.capture.update(stage=phase, done=last, source=self.initial, name=rec.session)
+            if resumed.calibration_issue:
+                self.capture.update(stage="recalibrate", error=resumed.calibration_issue)
         if file:
             self.put("local", "Local recording", analyze(load(file)))
             self.initial = "local"
@@ -116,6 +153,8 @@ class Workspace:
             or not 1 <= slots <= 3000
         ):
             raise ValueError("invalid capture stage or length")
+        if self.capture.get("stage") == "recalibrate" and stage != "wall":
+            raise ValueError("Repeat the wall and empty references before tracking")
         if not self.jobs.acquire(blocking=False):
             raise ValueError("a stage is already active")
         if not self.instrument:
@@ -148,6 +187,10 @@ class Workspace:
                 key = self.put(key, label, run)
                 with self.lock:
                     self.capture.update(busy=False, source=key, name=label)
+                    if run.calibration_issue:
+                        self.capture.update(
+                            stage="recalibrate", error=f"{run.calibration_issue} Saved {label}"
+                        )
             except Exception as exc:
                 with self.lock:
                     unchanged = self.instrument and self.instrument.previous is before
@@ -221,6 +264,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/capture":
                 ws.start(args["stage"], args["slots"])
                 return self._send(ws.status(), code=202)
+            if path == "/api/confirmation":
+                return self._send(confirmation(ws.get(key)))
             if path == "/api/offline":
                 result = reconstruct(
                     ws.get(key).recording,

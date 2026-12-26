@@ -141,3 +141,75 @@ def test_survey_perturbation_keeps_abstentions_in_denominator():
     assert result["coverage_over_unknown_labels"] == [0.4, 0.4]
     assert result["known_coverage_one_sigma_disk"] == [0.2, 0.6]
     assert result["false_fraction_over_unknown_labels"] is None
+
+
+def test_opposite_labels_tied_in_time_are_unknown():
+    from hiddenlight.reference import Reference
+
+    r = demo().prefix(49)
+    row = r.frames[-1]
+    t = row.t_ns
+    run = analyze(r)
+    sync = dict(
+        session=r.session,
+        profile=r.profile,
+        content_sha256=run.content_sha256,
+        source="simulation",
+        independent=True,
+        position_source="encoder",
+        presence_source="gate",
+        anchors=[[t - 20000000, t - 20000000], [t, t], [t + 20000000, t + 20000000]],
+    )
+    for reverse in (True, False):
+        neg = Reference(t + (-1 if reverse else 1) * 10000000, False, None, None, None)
+        pos = Reference(t + (1 if reverse else -1) * 10000000, True, 0.84, 0.69, 0.005)
+        data = evaluate_reference(run, sorted([pos, neg], key=lambda f: f.time_ns), sync)
+        assert data["ambiguous_matches"] == data["unknown"] == 1
+        assert data["matched"] == data["present"] == data["empty"] == 0
+        assert data["rows"][0]["ambiguous_match"]
+        closer = replace(pos, time_ns=t)
+        fixed = evaluate_reference(run, sorted([closer, neg], key=lambda f: f.time_ns), sync)
+        assert fixed["present"] == 1 and fixed["unknown"] == 0
+
+
+def test_clock_assignment_intersection_matches_exhaustive_search():
+    from itertools import combinations
+
+    import numpy as np
+
+    from hiddenlight.reference import _ordered_join
+
+    rng = np.random.default_rng(132)
+    for _ in range(125):
+        times = sorted(rng.choice(14, 4, replace=False).tolist())
+        stamps = np.sort(rng.choice(14, 5, replace=False))
+        solutions = []
+        for n in range(5):
+            for a in combinations(range(4), n):
+                for b in combinations(range(5), n):
+                    edges = list(zip(a, b, strict=True))
+                    lags = [abs(times[i] - stamps[j]) for i, j in edges]
+                    if max(lags, default=0) <= 3:
+                        solutions.append(((n, -sum(lags)), set(edges)))
+        best = max(k for k, s in solutions)
+        optimum = [s for k, s in solutions if k == best]
+        common = set.intersection(*optimum)
+        variable = set.union(*optimum) - common
+        ambiguous = set()
+        got = _ordered_join(times, stamps, 3, ambiguous)
+        assert {i for i, j in variable} == ambiguous
+        assert {(i, j) for i, j in enumerate(got) if j is not None} == common
+
+
+def test_python_api_rejects_contradictory_and_nonfinite_reference_rows():
+    from hiddenlight import Reference
+
+    for fields in [
+        (1, 1, 0.5, 0.2, 0.001),
+        (-1, True, 0.5, 0.2, 0.001),
+        (1, None, 0.5, 0.2, None),
+        (1, True, float("nan"), 0.2, 0.001),
+        (1, True, 0.5, 0.2, -0.01),
+    ]:
+        with pytest.raises(ValueError):
+            Reference(*fields)

@@ -35,9 +35,12 @@ hiddenlight devices
 3. Replace DEVICE with the confirmed serial device. A successful probe requires a configuration acknowledgement, at least four complete frames, 16 unique ordered rows, 48 bins per row, and variation within and across frames in every zone. Check the observed and requested rate separately. Inspect the wall trace before saving a new calibration.
 
 ```sh
-hiddenlight probe --port DEVICE --profile docs/survey.json
+hiddenlight probe --port DEVICE --profile docs/survey.json --out captures/diagnostic.hlz
+hiddenlight inspect captures/diagnostic.hlz
 hiddenlight serve --port DEVICE --session room01 --profile docs/survey.json
 ```
+
+The optional `--out` keeps the signed burst for inspection, even if the subsequent flatness check fails. Compare the printed content identity, negative bin count, per-zone span, completeness and observed rate with the readback. Retain the operator's independent record of board model, firmware revision and setup privately. This snapshot cannot be used as a calibration. An acknowledgement alone cannot verify requested settings, sensor identity or the mapping from bins to range. Section 8 of [the data sheet](https://www.st.com/resource/en/datasheet/vl53l8ch.pdf) describes compact normalized histograms, including ambient subtraction. “Raw” in the app means the original signed numbers received from the configured firmware, before subtraction of our empty reference. No photon timestamps are available.
 
 4. Use **Guided capture**, or use the CLI below. Leave the wall visible, remove the target for the independent empty reference, then start the synchronized reference log and acquire the scene. With 50 frames per reference, the second snapshot below starts at slot 50. Follow the exact filenames printed on your machine.
 
@@ -52,6 +55,8 @@ The firmware protocol sends 13 little-endian 16-bit settings at 2,250,000 baud. 
 
 The acquisition request uses 25 Hz, 48 bins, a wall window starting at 1, a scene and reference window starting at 12 and continuous mode. The 10 ms integration field is a request, not a measured exposure. The demo deliberately uses a different start bin from the upstream live demo to keep the direct peak visible as a motion check. Reacquire both references after a changed profile or rig. Monotonic times are local to one host boot. On interruption inspect the last snapshot before retrying. Output files are exclusive. Start a new session for an incomplete or uncertain calibration. If a cable error or keyboard interruption occurs after receiving samples, the guided interface verifies a separate `.incomplete.hlz` prefix. It never treats a partial stage as a new calibration. A power failure or hard process kill can still lose an in-progress stage.
 
+A detected mount shift during guided tracking stops acquisition at the first invalidating sample. The new `.remount.hlz` file includes that slot. The CLI exits with code 2. Review that file, restore and verify the original survey and resume **that file** with both wall and empty references. For a changed survey, start a new session instead. The low-level serial reader only decodes the wire. Use `Instrument.take` for this stop and recovery behavior.
+
 ## Independent labels
 
 Survey at least nine points using a ruler or second independent check. Fit the transform into the wall frame on a subset, report residuals on the remainder and preserve the survey separately. Log a shared pulse before, during and after the scene. Record USB delay and its variability with a known switched return. Do not estimate time alignment by maximizing agreement with predictions.
@@ -62,7 +67,7 @@ Provide a private CSV with header `time_ns,present,x_m,z_m,sigma_m`. Use the ref
 hiddenlight assess captures/room01-00100-track.hlz reference.csv sync.json --tolerance-ms 12
 ```
 
-The join fits an affine clock map and rejects excessive drift or residuals. It first maximizes the number of ordered one-to-one matches, then minimizes their total absolute time difference. It prohibits reference reuse, reports unmatched slots as unknown and counts abstention as a miss for confirmed positives. Inspect timing bias and the unknown fraction alongside coverage. This single-session check does not qualify the instrument.
+The join fits an affine clock map and rejects excessive drift or residuals. It first maximizes the number of ordered one-to-one matches, then minimizes their total absolute time difference. Only pairs shared by every optimal alignment receive a match. Equally good alternatives count toward `ambiguous_matches` and remain unknown, even when their labels agree. No reference can be reused. Unmatched slots are unknown and abstention counts as a miss for confirmed positives. Inspect timing bias and the unknown fraction alongside coverage. This single-session check does not qualify the instrument.
 
 ## Collection plan
 

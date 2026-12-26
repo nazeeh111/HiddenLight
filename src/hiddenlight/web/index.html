@@ -30,13 +30,15 @@
   <div class="select-row"><select id="recording" aria-label="Recording"><option>Opening recording…</option></select>
   <span id="origin">Local workspace</span></div>
   <div class="summary-line"><div class="metadata" id="meta">Reading frames…</div>
+    <button id="rule" class="outline" aria-pressed="false" aria-controls="ruleDisplay" hidden>Compare rules</button>
     <button id="compare" class="outline" aria-pressed="false" aria-controls="match" hidden>Compare empty scene</button></div>
  </div>
  <div role="alert" id="error" hidden></div>
  <section id="replay" data-page>
   <div class="readout">
    <div class="decision"><div class="state-line"><b id="state">Loading</b><span id="reason"></span></div>
-   <div id="action">Checking calibration and frame order…</div></div>
+   <div id="action">Checking calibration and frame order…</div>
+   <div id="program" hidden><span>Simulated reference</span><strong id="referenceState"></strong></div></div>
    <dl><div><dt>Position X</dt><dd id="x">—</dd></div><div><dt>Depth Z</dt><dd id="z">—</dd></div>
    <div><dt>90% spread</dt><dd id="radius">—</dd></div><div><dt>Peak score</dt><dd id="score">—</dd></div></dl>
   </div>
@@ -72,6 +74,13 @@
    <div class="scrub"><canvas id="strip" role="img" aria-label="Decision timeline"></canvas><input type="range" id="seek" min="0" max="0" value="0" aria-label="Seek frame"></div>
    <div id="legend" class="legend"></div>
   </section>
+  <div id="ruleDisplay" hidden>
+    <div><strong id="ruleState"></strong><span id="support"></span>
+     <button id="withheld" class="outline">Next withheld position</button>
+    </div>
+    <p id="ruleScore"></p>
+    <p>The upper strip shows the usual track. The lower strip requires repeated support at a location chosen before each frame. This can delay or suppress a real position. The histogram, map and export still show the usual rule.</p>
+  </div>
   <section class="event-line"><h2>Jump to</h2><div id="events"></div></section>
   <details class="explain">
    <summary>Why this decision? <span id="decisionAt"></span></summary>

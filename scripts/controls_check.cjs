@@ -34,7 +34,7 @@ class Control {
 const ids={}, indexed=[], classes={};
 const sizes = {map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
   image:[511,340],initial:[608,216],follow:[608,216]};
-for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|dd|form)\b([^>]*)>/g)){
+for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|strong|dd|form)\b([^>]*)>/g)){
   const attr=k=>attrs.match(new RegExp('\\b'+k+'="([^"]+)"'))?.[1];
   const id=attr("id"), el=new Control();
   el.id=id;
@@ -111,11 +111,32 @@ async function run(){
   assert.equal(ids.frame.value,133);
   ids.next.onclick();assert.equal(ids.frame.value,134);
   ids.prev.onclick();assert.equal(ids.frame.value,133);
-  for(const key of ["stop","empty","ambiguous","faults"]){
+  ids.recording.value="post-exit";await ids.recording.onchange();clean();
+  assert.equal(ids.frame.value,218);assert.equal(ids.state.textContent,"Tracking");
+  assert.equal(ids.referenceState.textContent,"Absent · False position");
+  await ids.rule.onclick();clean();
+  assert.equal(ids.ruleDisplay.hidden,false);
+  assert.match(ids.ruleState.textContent,/Withheld/);
+  assert.match(ids.ruleScore.textContent,/empty errors removed/);
+  assert.match(ids.support.textContent,/Evidence.*13\.82/);
+  ids.withheld.onclick();assert.equal(ids.frame.value,229);
+  assert.match(ids.ruleState.textContent,/Withheld/);
+  ids.frame.value=218;ids.frame.onchange();
+  await ids.rule.onclick();assert(ids.ruleDisplay.hidden);
+  await ids.rule.onclick();clean();
+  await ids.compare.onclick();await ids.swap.onclick();clean();
+  assert(ids.ruleDisplay.hidden);
+  assert.equal(ids.frame.value,218);assert.equal(ids.recording.value,"column-empty");
+  assert.equal(ids.referenceState.textContent,"Absent · No position");
+  for(const key of ["stop","empty","post-exit","column-empty","ambiguous","faults"]){
     ids.recording.value=key;await ids.recording.onchange();clean();
     assert.equal(ids.recording.value,key);
-    assert.equal(ids.compare.hidden,!["stop","empty"].includes(key));
+    assert.equal(ids.compare.hidden,!["stop","empty","post-exit","column-empty"].includes(key));
+    await ids.rule.onclick();clean();
+    assert(!ids.ruleDisplay.hidden);
+    if(key==="empty")assert(ids.withheld.disabled);
     for(const b of ids.events.children)b.onclick();
+    await ids.rule.onclick();clean();
     if(key==="faults"){
       ids.frame.value=108;ids.frame.onchange();assert.equal(ids.bin.textContent,"Missing frame");assert.match(ids.evidenceSummary.textContent,/cannot establish absence/);
       ids.frame.value=137;ids.frame.onchange();assert.equal(ids.reason.textContent,"Clipped return");

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from .analysis import Run
+from .analysis import Run, analyze
 from .consensus import Tracker
 from .recording import Geometry, Recording, Settings, load
 from .sensor import capture, check_previous, incomplete_stage
@@ -15,6 +15,10 @@ GUIDE = {
     "empty": "Keep the mount fixed. Remove the target and independently confirm absence.",
     "track": "Start the independent log and sync pulses. Then run the scene.",
 }
+
+
+class _MountShift(Exception):
+    """End the current acquisition on the first invalidating observation."""
 
 
 @dataclass
@@ -45,6 +49,9 @@ class Instrument:
         done = len(self.previous.frames) if self.previous else 0
         path = self.directory / f"{self.session}-{done:05d}-{phase}.hlz"
         partial = self.directory / f"{self.session}-{done:05d}-{phase}.incomplete.hlz"
+        stopped = self.directory / f"{self.session}-{done:05d}-{phase}.remount.hlz"
+        if stopped.exists():
+            raise FileExistsError(f"Inspect {stopped.name} and resume it with new references.")
         if partial.exists():
             raise FileExistsError(f"Inspect {partial.name} and use a new session for a retake")
         if path.exists():
@@ -65,6 +72,8 @@ class Instrument:
             observations.append(obs)
             if callback:
                 callback(frame, obs)
+            if phase == "track" and obs.reason in {"movement", "recalibrate"}:
+                raise _MountShift
 
         def persist(rec, target):
             rec.save(target)
@@ -84,6 +93,20 @@ class Instrument:
                 self.previous,
                 consume,
             )
+        except _MountShift:
+            old = self.previous.frames if self.previous else ()
+            prefix = Recording(
+                self.session,
+                "device",
+                self.settings,
+                self.geometry,
+                old + tuple(received),
+                "host-monotonic",
+                "Recalibration required. Mount moved during capture.",
+            )
+            saved = persist(prefix, stopped)
+            self.previous = saved
+            return stopped, analyze(saved)
         except (Exception, KeyboardInterrupt) as exc:
             if not received:
                 raise

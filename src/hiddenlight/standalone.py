@@ -6,10 +6,11 @@ import base64
 from pathlib import Path
 
 from .analysis import analyze
-from .app import DEMOS, WEB, payload
+from .app import WEB, confirmation, payload
+from .catalog import DEMOS, demo
 from .challenge import exhibit
 from .offline import reconstruct
-from .recording import canonical, demo
+from .recording import canonical
 
 
 def _encode(data):
@@ -30,6 +31,7 @@ def examples():
                 image=projected.image.tolist(),
             ),
             run=payload(run),
+            confirmation=confirmation(run),
             offline=dict(
                 **offline.summary(), grid_m=offline.grid.tolist(), image=offline.image.tolist()
             ),

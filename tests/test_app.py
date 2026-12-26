@@ -207,3 +207,22 @@ def test_interrupted_stage_does_not_restore_retry_controls(monkeypatch, tmp_path
     ws.jobs.release()
     job = ws.status()["job"]
     assert job["stage"] is None and job["done"] == 1 and "partial" in job["error"]
+
+
+def test_sequential_comparison_requires_identical_input(workspace):
+    ws = workspace
+    run = ws.get("post-exit")
+    route = "/api/confirmation?key=post-exit"
+    assert client(ws, route, {}, token=False)[0] == 403
+    code, confirmation = client(ws, route, {})
+    assert code == 200 and confirmation["content_sha256"] == run.content_sha256
+    assert confirmation["base_policy"] == run.policy["id"]
+    assert confirmation["method"] == "predictive"
+    assert confirmation["withheld"] == [218, 229, 242, 243, 244, 245]
+    for s, obs in zip(confirmation["frames"], run.observations, strict=True):
+        assert s["seq"] == obs.seq and s["t_ns"] == str(obs.t_ns)
+        assert s["calibration"] == obs.calibration
+        assert (s["state"] != "tracking") or obs.state == "tracking"
+        assert "hist" not in s
+    assert run.observations[218].state == ws.get("post-exit").observations[218].state == "tracking"
+    assert client(ws, "/api/confirmation?key=missing", {})[0] == 400

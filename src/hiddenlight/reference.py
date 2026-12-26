@@ -20,6 +20,21 @@ class Reference:
     z_m: float | None
     sigma_m: float | None
 
+    def __post_init__(self):
+        if type(self.time_ns) is not int or not 0 <= self.time_ns < 2**63:
+            raise ValueError("use a nonnegative nanosecond timestamp")
+        if self.present is not None and type(self.present) is not bool:
+            raise ValueError("presence must be True, False or None")
+        pos = self.x_m, self.z_m, self.sigma_m
+        if self.present:
+            if (
+                any(type(x) not in (int, float) or not math.isfinite(x) for x in pos)
+                or self.sigma_m < 0
+            ):
+                raise ValueError("positive labels require a finite position and uncertainty")
+        elif any(x is not None for x in pos):
+            raise ValueError("absent and unknown labels cannot have a position")
+
 
 def read_csv(path):
     with Path(path).open(newline="", encoding="utf-8") as f:
@@ -36,13 +51,6 @@ def read_csv(path):
             if t < 0 or (refs and t <= refs[-1].time_ns):
                 raise ValueError("reference times must increase")
             pos = [float(row[k]) if row[k] else None for k in ("x_m", "z_m", "sigma_m")]
-            if any(x is not None and not math.isfinite(x) for x in pos):
-                raise ValueError("nonfinite reference")
-            if row["present"] == "1":
-                if any(x is None for x in pos) or pos[-1] < 0:
-                    raise ValueError("positive labels require a surveyed position and uncertainty")
-            elif any(x is not None for x in pos):
-                raise ValueError("absent and unknown labels cannot have a position")
             refs.append(Reference(t, {"?": None, "1": True, "0": False}[row["present"]], *pos))
     if not refs:
         raise ValueError("no reference data")
@@ -51,7 +59,7 @@ def read_csv(path):
 
 def _register(anchors, frames, tolerance_ns):
     if len(anchors) < 3 or any(
-        len(a) != 2 or any(type(t) is not int or t < 0 for t in a) for a in anchors
+        len(a) != 2 or any(type(t) is not int or not 0 <= t < 2**63 for t in a) for a in anchors
     ):
         raise ValueError("at least three (reference_ns, host_ns) pulse pairs required")
     if any(a[0] >= b[0] or a[1] >= b[1] for a, b in zip(anchors, anchors[1:], strict=False)):
@@ -69,40 +77,57 @@ def _register(anchors, frames, tolerance_ns):
     return lambda t: h0 + round(delta + slope * (t - t0)), residual, slope
 
 
-def _ordered_join(times, stamps, tolerance):
-    """Maximum cardinality monotone matching, then minimum total absolute lag.
+def _ordered_join(times, stamps, tolerance, ambiguous=None):
+    """Return only pairs shared by every optimal monotone clock alignment.
 
-    Each feasible edge extends the best sequence ending at an earlier reference.
-    A prefix-maximum tree avoids allocating a full frame by sample matrix.
+    Maximize count, then minimize total absolute lag. Forward and backward
+    prefix maxima give the best path through each edge. Every optimal path
+    contains one edge of each rank. A pair is compulsory exactly when it is
+    the sole optimal edge at its rank. Ties are never settled by the labels.
     """
     size = len(stamps)
-    best = [(0, 0, -1)] * (size + 1)
-    links = []
-
-    def prefix(k):
-        result = (0, 0, -1)
-        while k:
-            result = max(result, best[k])
-            k -= k & -k
-        return result
-
+    edges = []
     for i, t in enumerate(times):
         start = int(np.searchsorted(stamps, t - tolerance, side="left"))
         end = int(np.searchsorted(stamps, t + tolerance, side="right"))
-        # Descending order prohibits using this frame as its own predecessor.
+        # Reference indices decrease within a row so a frame cannot be reused.
         for j in range(end - 1, start - 1, -1):
-            n, score, parent = prefix(j)
-            entry = (n + 1, score - abs(int(stamps[j]) - t), len(links))
-            links.append((i, j, parent))
+            edges.append((i, j, abs(int(stamps[j]) - t)))
+
+    def sweep(reverse):
+        best = [(0, 0)] * (size + 1)
+        scores = []
+        for _, column, lag in reversed(edges) if reverse else edges:
+            j = size - 1 - column if reverse else column
+            optimum = (0, 0)
+            k = j
+            while k:
+                optimum = max(optimum, best[k])
+                k -= k & -k
+            value = (optimum[0] + 1, optimum[1] - lag)
+            scores.append(value)
             k = j + 1
             while k <= size:
-                best[k] = max(best[k], entry)
+                best[k] = max(best[k], value)
                 k += k & -k
+        if reverse:
+            scores.reverse()
+        return scores
+
+    left = sweep(False)
+    right = sweep(True)
+    optimum = max(left, default=(0, 0))
+    ranks = [[] for _ in range(optimum[0])]
+    for (i, j, lag), a, b in zip(edges, left, right, strict=True):
+        if (a[0] + b[0] - 1, a[1] + b[1] + lag) == optimum:
+            ranks[a[0] - 1].append((i, j))
     out = [None] * len(times)
-    cursor = prefix(size)[2]
-    while cursor >= 0:
-        i, j, cursor = links[cursor]
-        out[i] = j
+    for possible in ranks:
+        if len(possible) == 1:
+            i, j = possible[0]
+            out[i] = j
+        elif ambiguous is not None:
+            ambiguous.update(i for i, _ in possible)
     return out
 
 
@@ -141,6 +166,7 @@ def _sensitivity(rows, hits, present, empty, false):
 
 def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
     """Join independent samples in acquisition order. Abstentions remain in coverage."""
+    run.verify()
     rec = run.recording
     virtual = rec.source == "simulation" and sync.get("source") == "simulation"
     if (rec.source != "device" and not virtual) or run.indexed:
@@ -167,16 +193,20 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
     frames = [f for f in rec.frames if f.phase == "track"]
     if not refs or not frames:
         raise ValueError("both streams need data")
+    if any(not isinstance(r, Reference) for r in refs):
+        raise ValueError("expected independently timed Reference rows")
     convert, residual, slope = _register(sync["anchors"], frames, tolerance_ms * 1e6)
     stamp = np.array([convert(r.time_ns) for r in refs], dtype=np.int64)
     if np.any(np.diff(stamp) <= 0):
         raise ValueError("reference timestamps must be unique and ordered")
-    indices = _ordered_join([f.t_ns for f in frames], stamp, round(tolerance_ms * 1e6))
+    ambiguous = set()
+    indices = _ordered_join([f.t_ns for f in frames], stamp, round(tolerance_ms * 1e6), ambiguous)
     rows = []
     errors, empty, false, present = [], 0, 0, 0
-    for f, idx in zip(frames, indices, strict=True):
+    for slot, (f, idx) in enumerate(zip(frames, indices, strict=True)):
         o = run.observations[f.seq]
         row = dict(seq=f.seq, matched=False, known=False, emitted=o.state == "tracking")
+        row["ambiguous_match"] = slot in ambiguous
         if idx is not None:
             r = refs[idx]
             row.update(
@@ -211,6 +241,7 @@ def evaluate_reference(run: Run, refs, sync, *, tolerance_ms=12.0):
         clock_scale=slope,
         tolerance_ms=tolerance_ms,
         matched=sum(k is not None for k in indices),
+        ambiguous_matches=len(ambiguous),
         scene_slots=len(frames),
         unknown=len(frames) - empty - present,
         present=present,

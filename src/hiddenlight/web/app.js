@@ -9,12 +9,15 @@ const sourceNames={simulation:"Simulation",device:"Device recording","serial-fix
 const markers={
  stop:[[0,"Wall"],[24,"Empty reference"],[60,"Entry"],[94,"Stop"],[122,"Background step"],[212,"Exit"],[241,"Return"]],
  empty:[[0,"Wall"],[24,"Empty reference"],[48,"Empty scene"],[122,"Background step"],[185,"Second change"]],
+ "post-exit":[[60,"Entry"],[94,"Stop"],[122,"Column change"],[212,"Exit"],[218,"False report"],[229,"Second error"],[241,"Return"]],
+ "column-empty":[[48,"Empty scene"],[122,"Column change"],[218,"Matched slot"],[229,"Second check"]],
  faults:[[60,"Entry"],[108,"Dropped frames"],[137,"Saturation"],[180,"Mount shift"],[225,"New calibration"],[289,"Return"]],
  ambiguous:[[24,"Empty reference"],[60,"Static onset"],[122,"Background step"]]
 };
 let statusData,data,key="",index=0,zone=6,hover=null,signal="delta",view="replay",playing=false,serial=0,off=null;
 let start,startingFrame,urls=[],other=null,intervalRevision=0;
-const partners={stop:"empty",empty:"stop"};
+let strict=null,matching=false;
+const partners={stop:"empty",empty:"stop","post-exit":"column-empty","column-empty":"post-exit"};
 // Only bundled matched simulations can be overlaid. Decisions are already final.
 function checkPair(a,b){
   if(a.source!=="simulation"||b.source!=="simulation"||a.profile!==b.profile||
@@ -28,9 +31,14 @@ function checkPair(a,b){
 function pairControls(){
   const toggle=$("compare");
   toggle.hidden=view!=="replay"||!partners[key];
-  toggle.disabled=$("recording").disabled;
+  toggle.disabled=matching||$("recording").disabled;
+  $("rule").hidden=view!=="replay"||!data||data.clock==="index-only"||data.method!=="consensus";
+  $("rule").disabled=toggle.disabled;
+  $("rule").setAttribute("aria-pressed",String(!!strict));
+  $("rule").textContent=strict?"Close rule comparison":"Compare rules";
+  $("ruleDisplay").hidden=!strict;
   toggle.setAttribute("aria-pressed",String(!!other));
-  toggle.textContent=other?"Close comparison":key==="stop"?"Compare empty scene":"Compare stop and return";
+  toggle.textContent=other?"Close comparison":key==="column-empty"?"Compare exit":key==="empty"?"Compare stop and return":"Compare empty scene";
   $("match").hidden=!other;
   if(other){
     $("primaryName").textContent=statusData.names[key];
@@ -41,12 +49,47 @@ async function compare(){
   if(other){other=null;pairControls();render();return;}
   const partner=partners[key],rev=serial;
   if(!partner)return;
-  $("compare").disabled=true;$("compare").textContent="Matching frames…";
+  matching=true;pairControls();$("compare").textContent="Matching frames…";
   try{
     const b=offlineData?offlineData.runs[partner].run:await request("/api/run?key="+partner);
     if(rev!==serial)return;
-    checkPair(data,b);other=b;
-  }finally{if(rev===serial){pairControls();render();}}
+    checkPair(data,b);other=b;strict=null;
+  }finally{if(rev===serial){matching=false;pairControls();render();}}
+}
+function summaryForRules(bundle){
+  const n=bundle.withheld.length;
+  const total=data.counts.tracking||0;
+  const truth=data.simulated_reference;
+  let summary=n+" of "+total+" reported positions withheld.";
+  if(!truth)return summary+" No independent reference loaded.";
+  let removed=0,lost=0;
+  for(const i of bundle.withheld){
+    const t=truth.slots[i],f=data.frames[i];
+    if(!t)continue;
+    if(!t[1])removed++;
+    else if(Math.hypot(t[2]-f.x_m,t[3]-f.z_m)<=.15)lost++;
+  }
+  return summary+" Against the simulation, "+removed+" empty errors removed and "+lost+" hits within 15 cm lost.";
+}
+async function compareRules(){
+  if(strict){strict=null;pairControls();render();return;}
+  const rev=serial;
+  matching=true;pairControls();$("rule").textContent="Replaying…";
+  try{
+    const row=offlineData?offlineData.runs[key].confirmation:
+      await request("/api/confirmation?key="+encodeURIComponent(key),{});
+    if(rev!==serial)return;
+    if(row.method!=="predictive"||row.content_sha256!==data.content_sha256||
+      row.base_policy!==data.policy.id||row.frames.length!==data.frames.length||
+      row.frames.some((g,i)=>{
+        const f=data.frames[i];
+        return f.seq!==g.seq||g.t_ns!==f.t_ns||g.calibration!==f.calibration||
+          (g.state==="tracking"&&f.state!=="tracking");
+      }))throw new Error("Rule comparison requires the same samples and reference history.");
+    $("ruleScore").textContent=summaryForRules(row);
+    $("withheld").disabled=!row.withheld.length;
+    strict=row;other=null;
+  }finally{if(rev===serial){matching=false;pairControls();render();}}
 }
 function alertMessage(message=""){$("error").textContent=message;$("error").hidden=!message;}
 async function request(url,body=null){
@@ -126,6 +169,19 @@ const evidenceText={
   movement:"The wall timing or range changed too far from the fit. Check the mount, then collect new wall and empty references.",
   recalibrate:"The previous fit is invalid. Additional scene frames cannot replace the required wall and empty references."
 };
+function referenceLine(f){
+  const v=data.simulated_reference?.slots[f.seq];
+  $("program").hidden=!v;
+  if(!v)return;
+  const [event,present,x,z]=v;
+  const emitted=f.x_m!==null;
+  const error=present&&emitted?Math.hypot(x-f.x_m,z-f.z_m):null;
+  const label={stationary:"Stopped",entry:"Entering",leaving:"Leaving",return:"Returning",restop:"Stopped",static_onset:"Stationary"}[event]||"Present";
+  const description=present?label+(emitted?" · "+(100*error).toFixed(1)+" cm error":" · No position"):
+    emitted?"Absent · False position":"Absent · No position";
+  $("program").dataset.miss=String((!present&&emitted)||(error!==null&&error>0.15));
+  $("referenceState").textContent=description;
+}
 function explain(f,indexed){
   const availability=f.phase==="track"?"Unavailable":"Reference only";
   $("decisionAt").textContent="Frame "+f.seq+" · "+names[f.state];
@@ -137,7 +193,9 @@ function explain(f,indexed){
     $("caveat").textContent="The original observation clock and raw calibration history are missing.";
     return;
   }
-  $("evidenceSummary").textContent=evidenceText[f.reason]||f.action;
+  const interrupted=data.origin?.startsWith("Incomplete");
+  $("evidenceSummary").textContent=interrupted&&f.phase!=="track"&&f.epoch===data.frames.at(-1).epoch?
+    data.calibration_issue:evidenceText[f.reason]||f.action;
   $("caveat").textContent=f.phase!=="track"?"Each reference belongs to its own acquisition settings and wall geometry.":
     f.weight==null?"An unavailable score gives no evidence of an empty scene.":
     "The weight and spread describe the fitted model. Clutter that copies the target's full history can pass the same checks.";
@@ -146,7 +204,8 @@ function explain(f,indexed){
   $("weightReadout").textContent=q==null?availability:weight+" · "+(q<data.policy.threshold?"below ":"")+"minimum "+data.policy.threshold.toFixed(2);
   $("columnReadout").textContent=f.column_support==null?"No proposal tested":
     f.column_support.toFixed(2)+" · "+(f.column_support<data.policy.support?"below ":"")+"minimum "+data.policy.support.toFixed(2);
-  const invalid=f.reason==="movement"||f.reason==="recalibrate";
+  const invalid=f.reason==="movement"||f.reason==="recalibrate"||
+    (f.phase!=="track"&&f.epoch===data.frames.at(-1).epoch&&!!data.calibration_issue);
   $("fitReadout").textContent=invalid?"Invalid · remeasure both references":
     f.calibration?"Epoch "+f.epoch+" · "+f.calibration:"Pending";
 }
@@ -157,6 +216,7 @@ function render(){
   if(view!=="replay")return;
   const f=data.frames[index], indexed=data.clock==="index-only";
   explain(f,indexed);
+  referenceLine(f);
   $("state").textContent=names[f.state];
   $("reason").textContent=reasons[f.reason]||"";
   $("action").textContent=f.action;
@@ -182,7 +242,13 @@ function render(){
   $("bin").textContent=values.value;
   $("unit").textContent=values.caption;
   $("gate").textContent=f.hist?"Color max "+values.limit:"Gap";
-  stripPlot(data,index,other);
+  if(strict){
+    const g=strict.frames[index];
+    $("ruleState").textContent="Lower strip · "+names[g.state]+(g.reason==="prediction"?" · Withheld":"");
+    $("support").textContent=(g.probe_support===null?"No prior probe":"Prior location support "+g.probe_support.toFixed(2))+
+      " · Evidence "+g.accumulated.toFixed(2)+" / "+strict.policy.boundary.toFixed(2);
+  }
+  stripPlot(data,index,other||strict);
 }
 function seek(n){index=Math.max(0,Math.min(data.frames.length-1,Math.round(n)||0));render();}
 function pause(){
@@ -225,7 +291,7 @@ function details(){
     ["Requested rate",m.hz+" Hz"],["Integration setting",m.integration_ms+" ms"],
     ["First bin","Wall "+m.wall_start+", scene "+m.start],["Acquisition profile",data.profile]);
   else rows.push(["Input digest",data.policy.inputs_sha256]);
-  $("scopeNote").textContent=data.origin+(published?" · Acquisition times and independent labels are unavailable. Replay uses 14 frames per second for display only.":"");
+  $("scopeNote").textContent=data.origin+(data.calibration_issue?" · "+data.calibration_issue:"")+(data.simulated_reference?" · "+data.simulated_reference.selection:"")+(published?" · Acquisition times and independent labels are unavailable. Replay uses 14 frames per second for display only.":"");
   $("facts").replaceChildren();
   for(const [label,value] of rows){const row=make("div","");row.append(make("dt",label),make("dd",value));$("facts").append(row);}
   $("history").replaceChildren();
@@ -248,13 +314,13 @@ async function openRecording(next,swap=false){
   const revision=++serial;pause();alertMessage();
   const prior=data;const paired=swap&&other&&partners[key]===next;
   ++intervalRevision;
-  $("compare").disabled=true;
+  matching=false;$("rule").disabled=true;$("compare").disabled=true;
   $("recording").disabled=true;$("play").disabled=true;$("export").disabled=true;
   $("meta").textContent="Reading frames…";
   try{
     const item=paired?other:offlineData?offlineData.runs[next].run:await request("/api/run?key="+encodeURIComponent(next));
     if(revision!==serial)return;
-    data=item;key=next;other=paired?prior:null;
+    data=item;key=next;other=paired?prior:null;strict=null;
   }finally{
     if(revision===serial){
       $("recording").disabled=false;$("play").disabled=!data;$("export").disabled=!data;
@@ -292,7 +358,7 @@ async function openRecording(next,swap=false){
   if(offlineBlocked)$("offResult").textContent="No calibrated interval available.";
   if(!paired){
     zone=6;$("zone").value=zone;hover=null;signal="delta";
-    index=markers[key]? (key==="faults"?138:150):Math.max(0,Math.round(last/2));
+    index=markers[key]? (key==="faults"?138:key==="post-exit"||key==="column-empty"?218:150):Math.max(0,Math.round(last/2));
   }
   render();
 }
@@ -312,7 +378,7 @@ function jobState(job){
     b.disabled=job.busy|| (live&&b.dataset.stage==="wall"&&job.stage==="wall")|| (b.dataset.stage==="empty"&&job.stage!=="wall") ||
       (b.dataset.stage==="track"&&job.stage!=="empty"&&!(live&&job.stage==="track"));
   });
-  $("review").hidden=job.busy||!job.source||job.stage!=="track";
+  $("review").hidden=job.busy||!job.source||!["track","recalibrate"].includes(job.stage);
   $("job").textContent=job.error|| (job.busy?"Acquiring "+job.stage+" · "+job.done+" slots"+(job.last?" · "+names[job.last.state]:""):
     job.stage?job.stage[0].toUpperCase()+job.stage.slice(1)+" complete · "+job.done+" slots"+(live?" · "+job.name:" · simulation"):"Ready for the wall reference.");
 }
@@ -353,6 +419,7 @@ function exportDialog(){
     }else a.href="/api/export?key="+encodeURIComponent(key)+"&format="+ext;
   }
   $("zipNote").textContent=data.clock==="index-only"?"Processed histograms and recorded estimates only.":"The bundle includes histograms, settings, calibration history and frame decisions.";
+  if(data.simulated_reference)$("zipNote").textContent+=" The programmed simulation labels are in a separate file.";
   $("downloads").showModal();
 }
 async function init(){
@@ -368,6 +435,11 @@ async function init(){
   $("showFit").onclick=()=>setView("details");
   $("showTwin").onclick=()=>{pairKey="twin";setView("challenge");};
   $("compare").onclick=guard(compare);
+  $("rule").onclick=guard(compareRules);
+  $("withheld").onclick=()=>{
+    if(!strict?.withheld.length)return;
+    pause();seek(strict.withheld.find(i=>i>index)??strict.withheld[0]);
+  };
   $("swap").onclick=guard(()=>openRecording(partners[key],true));
   $("presetMethod").onchange=()=>{
     const sample=offlineData.runs[key];
