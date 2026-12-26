@@ -1,0 +1,28 @@
+{
+  "alpha": 0.01,
+  "calibration_n": 650,
+  "coverage_null": [
+    "blank",
+    "device",
+    "half"
+  ],
+  "failure_limit_one": 0.011008372367285267,
+  "failure_limit_simultaneous": 0.0330251171018558,
+  "order": 649,
+  "procedure": "699584dca0d9ee01f2e118c9f305c1a63a772ab68117d2bad02cfb066fe6f616",
+  "rules": {
+    "composite": {
+      "maxima_sha256": "b3f009d1b6de527336564caaaa174c39d4dca6cf17fa7406100288b8ac3486ce",
+      "threshold": 4.810522332650418
+    },
+    "fixed": {
+      "maxima_sha256": "87bf601c8cf37305a01e365749a3098631197969420c1bdf79fb076248973096",
+      "threshold": 18.764449389985497
+    },
+    "persistence": {
+      "maxima_sha256": "979d7ca657c688201f5510ca53846f244530660453a494abd431501b8d1c5ec6",
+      "threshold": 64.34758758544922
+    }
+  },
+  "strict": true
+}
