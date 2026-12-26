@@ -1,0 +1,320 @@
+{
+  "comparison": [
+    {
+      "block": 190,
+      "diffuse": {
+        "delta_bins": 0.0013367234139202641,
+        "relative_mass": -4.166032247332474e-05,
+        "tv": 0.005338279597240022
+      },
+      "point": "entry",
+      "retrace": {
+        "delta_bins": 0.0019052905309699872,
+        "relative_mass": -7.179456290029584e-05,
+        "tv": 0.008415907510615479
+      }
+    },
+    {
+      "block": 190,
+      "diffuse": {
+        "delta_bins": -1.0156820922800104e-05,
+        "relative_mass": 9.028619126105752e-06,
+        "tv": 0.0006867979723742803
+      },
+      "point": "hold",
+      "retrace": {
+        "delta_bins": 8.704872955783965e-05,
+        "relative_mass": -1.73856890458568e-05,
+        "tv": 0.011430266676635976
+      }
+    },
+    {
+      "block": 191,
+      "diffuse": {
+        "delta_bins": 0.00026798674215068423,
+        "relative_mass": -0.00014637173864329167,
+        "tv": 0.0016742558432520822
+      },
+      "point": "entry",
+      "retrace": {
+        "delta_bins": 0.0005212470135992353,
+        "relative_mass": -0.0002731356422626119,
+        "tv": 0.004504088730622534
+      }
+    },
+    {
+      "block": 191,
+      "diffuse": {
+        "delta_bins": -7.447455055759023e-06,
+        "relative_mass": 6.230235645388049e-06,
+        "tv": 0.0008381087006602898
+      },
+      "point": "hold",
+      "retrace": {
+        "delta_bins": 4.5495212239803203e-05,
+        "relative_mass": -1.547409815205736e-05,
+        "tv": 0.014027813301030355
+      }
+    },
+    {
+      "block": 192,
+      "diffuse": {
+        "delta_bins": 0.00031583210498350653,
+        "relative_mass": 9.55074232107389e-05,
+        "tv": 0.001911363274089297
+      },
+      "point": "entry",
+      "retrace": {
+        "delta_bins": 0.0006880515450710806,
+        "relative_mass": 3.7856906429212245e-05,
+        "tv": 0.0031943806925339192
+      }
+    },
+    {
+      "block": 192,
+      "diffuse": {
+        "delta_bins": -8.919723718696704e-05,
+        "relative_mass": 1.6824570251428028e-05,
+        "tv": 0.0005481954152012158
+      },
+      "point": "hold",
+      "retrace": {
+        "delta_bins": -9.144046413220698e-06,
+        "relative_mass": -1.0226929911372196e-05,
+        "tv": 0.007012280295254989
+      }
+    },
+    {
+      "block": 193,
+      "diffuse": {
+        "delta_bins": 0.0005217744563936473,
+        "relative_mass": 0.00017823604613909083,
+        "tv": 0.003633368297547953
+      },
+      "point": "entry",
+      "retrace": {
+        "delta_bins": 0.0009798307995526438,
+        "relative_mass": 0.00011393098586887085,
+        "tv": 0.005902405858554555
+      }
+    },
+    {
+      "block": 193,
+      "diffuse": {
+        "delta_bins": -8.231198383007292e-05,
+        "relative_mass": 2.802021900483176e-05,
+        "tv": 0.001056564082753122
+      },
+      "point": "hold",
+      "retrace": {
+        "delta_bins": 6.585035459970388e-06,
+        "relative_mass": -1.215496429185503e-05,
+        "tv": 0.01432503564021082
+      }
+    }
+  ],
+  "fixed": "No tuning. Original thresholds, mixture 0.5, width 1.55 bins.",
+  "pilot": [
+    190,
+    191,
+    192,
+    193
+  ],
+  "pilot_results": {
+    "consensus": {
+      "after_hits": 237,
+      "after_total": 832,
+      "before_hits": 174,
+      "before_total": 384,
+      "control_false": 5,
+      "coverage": 0.2924107142857143,
+      "cpu_p95_ms": 1.2336499999999997,
+      "early_false": 0,
+      "empty": 1856,
+      "empty_takes": 8,
+      "false": 12,
+      "false_empty_takes": 1,
+      "false_fraction": 0.00646551724137931,
+      "localizations": 524,
+      "median_error_m": 0.11049825111492073,
+      "median_first_hit_s": 0.76,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "missed_stops": {
+        "absent": 16,
+        "insufficient": 442,
+        "lost": 57,
+        "mislocalized": 290
+      },
+      "never_localized": 5,
+      "p90_error_m": 0.35014962895206575,
+      "p95_ms": 137.21443959999988,
+      "post_exit_false": 7,
+      "present": 1792,
+      "rejected": 0,
+      "retained": 411,
+      "retention": 0.3379934210526316,
+      "setup_s": 12.285968880000837,
+      "stationary": 1216,
+      "target_takes": 16,
+      "timely": 452,
+      "timely_coverage": 0.25223214285714285,
+      "tracks": 862,
+      "unbroken": 2,
+      "within_radius": 0.3905882352941176
+    },
+    "diagonal": {
+      "after_hits": 188,
+      "after_total": 832,
+      "before_hits": 177,
+      "before_total": 384,
+      "control_false": 3,
+      "coverage": 0.2767857142857143,
+      "cpu_p95_ms": 1.191949999999999,
+      "early_false": 0,
+      "empty": 1856,
+      "empty_takes": 8,
+      "false": 9,
+      "false_empty_takes": 1,
+      "false_fraction": 0.004849137931034483,
+      "localizations": 496,
+      "median_error_m": 0.1614871344027011,
+      "median_first_hit_s": 0.76,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "missed_stops": {
+        "absent": 13,
+        "insufficient": 315,
+        "lost": 49,
+        "mislocalized": 474
+      },
+      "never_localized": 3,
+      "p90_error_m": 0.39393519634299584,
+      "p95_ms": 127.5155873999999,
+      "post_exit_false": 6,
+      "present": 1792,
+      "rejected": 0,
+      "retained": 365,
+      "retention": 0.3001644736842105,
+      "setup_s": 50.34023137499935,
+      "stationary": 1216,
+      "target_takes": 16,
+      "timely": 422,
+      "timely_coverage": 0.23549107142857142,
+      "tracks": 1035,
+      "unbroken": 2,
+      "within_radius": 0.2982456140350877
+    },
+    "mixed": {
+      "after_hits": 238,
+      "after_total": 832,
+      "before_hits": 183,
+      "before_total": 384,
+      "control_false": 0,
+      "coverage": 0.32979910714285715,
+      "cpu_p95_ms": 1.2162499999999983,
+      "early_false": 0,
+      "empty": 1856,
+      "empty_takes": 8,
+      "false": 1,
+      "false_empty_takes": 0,
+      "false_fraction": 0.0005387931034482759,
+      "localizations": 591,
+      "median_error_m": 0.12327611548734416,
+      "median_first_hit_s": 0.76,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "missed_stops": {
+        "absent": 9,
+        "insufficient": 310,
+        "lost": 75,
+        "mislocalized": 401
+      },
+      "never_localized": 1,
+      "p90_error_m": 0.30817804949426264,
+      "p95_ms": 129.6552328999999,
+      "post_exit_false": 1,
+      "present": 1792,
+      "rejected": 0,
+      "retained": 421,
+      "retention": 0.3462171052631579,
+      "setup_s": 50.8686670839993,
+      "stationary": 1216,
+      "target_takes": 16,
+      "timely": 517,
+      "timely_coverage": 0.2885044642857143,
+      "tracks": 1038,
+      "unbroken": 2,
+      "within_radius": 0.3837994214079074
+    },
+    "predictive": {
+      "after_hits": 227,
+      "after_total": 832,
+      "before_hits": 160,
+      "before_total": 384,
+      "control_false": 0,
+      "coverage": 0.27176339285714285,
+      "cpu_p95_ms": 1.411949999999999,
+      "early_false": 0,
+      "empty": 1856,
+      "empty_takes": 8,
+      "false": 0,
+      "false_empty_takes": 0,
+      "false_fraction": 0.0,
+      "localizations": 487,
+      "median_error_m": 0.08364342844998754,
+      "median_first_hit_s": 0.76,
+      "meets_all_limits": false,
+      "meets_spatial_limits": false,
+      "missed_stops": {
+        "absent": 16,
+        "insufficient": 500,
+        "lost": 128,
+        "mislocalized": 185
+      },
+      "never_localized": 7,
+      "p90_error_m": 0.2739075842485466,
+      "p95_ms": 149.66624594999976,
+      "post_exit_false": 0,
+      "present": 1792,
+      "rejected": 0,
+      "retained": 387,
+      "retention": 0.3182565789473684,
+      "setup_s": 10.931635582998297,
+      "stationary": 1216,
+      "target_takes": 16,
+      "timely": 400,
+      "timely_coverage": 0.22321428571428573,
+      "tracks": 700,
+      "unbroken": 2,
+      "within_radius": 0.43714285714285717
+    }
+  },
+  "protocol": "4fe107288d998cc270d04be38e30549dd68644d3d79740947a4e765ae964850c",
+  "test": [
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234
+  ]
+}
