@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from ..report import BASE, pack, save_report, unpack
-from .report import _fraction
+from .report import _fraction, check_truth
 from .tolerance import CAL, ECHO, FROZEN, METHODS, NULLS, TEST, gates, read, signature
 
 
@@ -33,6 +33,8 @@ def summarize(cal, test):
         raise ValueError("frozen thresholds changed")
     if [r["seed"] for r in test] != list(TEST) or set(TEST) & set(CAL):
         raise ValueError("invalid evaluation blocks")
+    for r in test:
+        check_truth(r)
     unique = set()
     for rows, labels in ((cal, NULLS), (test, ["blank", *ECHO])):
         for r in rows:

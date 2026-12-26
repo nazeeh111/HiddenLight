@@ -14,6 +14,7 @@ from hiddenlight.recording import digest
 
 from ..bench import ROOT
 from ..report import pack, save_report, unpack
+from .scene import clean_truth, world
 from .study import ALPHA, CALIBRATION, METHODS, TEST, freeze, procedure
 
 
@@ -38,25 +39,61 @@ def _joint(draws):
     return dict(difference=float(x.mean()), paired_95=np.quantile(d, [0.025, 0.975]).tolist())
 
 
+def check_truth(row):
+    expected = clean_truth(world(row["seed"]))
+    actual = np.asarray(row["truth"], dtype=float)
+    if actual.shape != (2,) or not np.allclose(actual, expected, rtol=0, atol=1e-12):
+        raise ValueError("visit truth differs from the seeded scene")
+
+
+def check_action(row):
+    utility = {float(dx): u for dx, u in row["utilities"].items()}
+    if set(utility) != {-0.16, 0.16} or not all(
+        np.isfinite(v) and v >= 0 for v in utility.values()
+    ):
+        raise ValueError("invalid planning utilities")
+    # For equal utility, visit -16 cm was considered first.
+    proposed = 0.16 if utility[0.16] > utility[-0.16] else -0.16
+    if proposed != row["selected"]:
+        raise ValueError("selected action differs from the first-view plan")
+    for name in ("plain", "device", "target"):
+        if name not in row:
+            continue
+        v = row[name]
+        a = v["adaptive"]
+        if (
+            v["left"]["dx"] != -0.16
+            or v["right"]["dx"] != 0.16
+            or v["repeat"]["dx"] != 0
+            or a["dx"] not in utility
+            or a != v["right" if a["dx"] > 0 else "left"]
+            or any(a[k] != v["confirm-only"][k] for k in ("dx", "view", "candidate"))
+            or (name != "plain" and a["dx"] != proposed)
+        ):
+            raise ValueError("different exposure or contradictory selected action")
+    if "target" in row and any(
+        row[key]["dx"] != proposed for key in ("partial", "near", "world", "pose_error")
+    ):
+        raise ValueError("stress exposure differs from the proposed action")
+
+
 def summarize(calibration, rows):
     config = json.loads(POLICY.read_text())
     if config != json.loads(json.dumps(freeze(calibration))):
         raise ValueError("frozen calibration does not reproduce")
     if [r["seed"] for r in rows] != list(TEST) or set(TEST) & set(CALIBRATION):
         raise ValueError("incomplete or contaminated split")
+    for r in calibration:
+        check_action(r)
     for r in rows:
+        check_truth(r)
+        check_action(r)
         if (
             r["world"] != r["target"]["adaptive"]
             or r["device"]["repeat"] != r["target"]["repeat"]
             or r["overlap"]["1.0"] != 1.0
         ):
             raise ValueError("indistinguishable controls do not match")
-        for hyp in ("target", "plain", "device"):
-            a = r[hyp]["adaptive"]
-            if a != r[hyp]["right" if a["dx"] > 0 else "left"]:
-                raise ValueError("adaptive choice has inconsistent exposure")
-            if a["view"] != r[hyp]["confirm-only"]["view"]:
-                raise ValueError("proposal and comparator received different follow-up exposures")
 
     def supports(data, m="adaptive"):
         rule = config["rules"][m]

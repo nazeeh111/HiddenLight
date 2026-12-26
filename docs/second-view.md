@@ -74,3 +74,10 @@ python -m experiments.paired.tolerance_report --trials work/tolerance --out work
 A different time, session name or calibration ID cannot by itself establish a new measurement. Before planning or scoring a registered pair, compare every 16 by 48 histogram in both visits, including both references. Convert integer widths to signed 32-bit for this check. Reject any repeated sample. This deliberately conservative check is limited to this simulation design. It cannot prove physical provenance or detect every form of data reuse.
 
 After [the original archives](https://github.com/nazeeh111/HiddenLight/commit/9b48228686871a120ea4fd554fac102781c544cc), the stronger check changed the procedure fingerprint. We regenerated the complete 599-record and 2,250-record studies. Both calibrations were unchanged numerically. Every measurement hash, score and decision in the decompressed archives matched byte for byte. The [comparison receipt](../results/exposure-check.json) lists the original and updated identifiers and both trace digests. No ranks, thresholds or labels were adjusted.
+
+
+## Checks on the evaluation
+
+The two report builders reconstruct the programmed position from every test seed before calculating errors. The first checks that the recorded station maximizes the logged utility and that every selected observation agrees with the corresponding fixed-station run. The blank first visit can produce a different choice. The source of its evidence remains distinct.
+
+At a blocked grid cell the predicted second-view template can vanish. Normalization uses a floor of 0.00001 on the norm. A fully hidden cell contributes zero support in that view and zero to the minimum planning utility. The calibration example with seed 810022 has two such candidates among the nine proposals at the left station. The planner selects the right station. The [regression tests](../tests/test_visit_integrity.py) also check that conflicting station choices or swapped target coordinates invalidate the analysis.
