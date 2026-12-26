@@ -178,10 +178,14 @@ def detailed(runs):
     states = {"present": Counter(), "empty": Counter()}
     durations = {"entry": [], "return": [], "exit": []}
     gaps = []
+    false_runs = []
+    radius = []
+    exposure_slots = 0
     rooms = {i: Counter() for i in sorted({r["trial"]["room"] for r in runs})}
     for r in runs:
         labels = r["truth"]
         rows = r["frames"]
+        exposure_slots += len(rows) + round(r["ref_s"] * r["hz"])
         room = rooms[r["trial"]["room"]]
         correct = []
         false = []
@@ -190,6 +194,8 @@ def detailed(runs):
             _, state, reason, x, z, _, _, _, wall, cpu = row
             _, positive, tx, tz, event = label
             states["present" if positive else "empty"][state] += 1
+            if positive and state == "tracking":
+                radius.append(row[5])
             localized = state == "tracking" and positive and np.hypot(x - tx, z - tz) <= 0.15
             correct.append(bool(localized))
             false.append(state == "tracking" and not positive)
@@ -207,6 +213,7 @@ def detailed(runs):
             room["still_hits"] += int(event == "stationary" and localized)
             room["still"] += int(event == "stationary")
         tally["false_episodes"] += _starts(false)
+        false_runs.extend(len(list(g)) / r["hz"] for flag, g in itertools.groupby(false) if flag)
         if r["trial"]["case"] == "empty":
             tally["empty_takes"] += 1
             tally["empty_takes_with_emission"] += int(any(false))
@@ -245,6 +252,14 @@ def detailed(runs):
         counts=dict(tally),
         states={k: dict(v) for k, v in states.items()},
         max_break_s=max(gaps, default=None),
+        longest_false_s=max(false_runs, default=0),
+        median_false_duration_s=_quant(false_runs),
+        median_radius_m=_quant(radius),
+        acquisition_slots=exposure_slots,
+        timely_per_thousand_acquired=1000 * metrics["timely"] / exposure_slots,
+        stationary_timely_coverage=tally["still_on_time"] / metrics["stationary"]
+        if metrics["stationary"]
+        else None,
         median_max_break_s=_quant(gaps),
         response={
             k: dict(
@@ -292,6 +307,32 @@ def summarize(rows):
             false_change=raw["consensus"]["false_fraction"] - v["false_fraction"],
         )
     result["paired_coverage_difference"] = effects
+    # Pre-specified two-by-two design. Contrast counts within each room at
+    # the shared motion threshold and input cost. All effects are proportions.
+    crossed = {}
+    for contrast, factors in {
+        "zone_minus_global_projected": {"guarded": 1, "nominal": -1},
+        "zone_minus_global_fixed": {"fixed": 1, "nominal-fixed": -1},
+        "projection_minus_fixed_zone": {"guarded": 1, "fixed": -1},
+        "projection_minus_fixed_global": {"nominal": 1, "nominal-fixed": -1},
+        "interaction": {"guarded": 1, "nominal": -1, "fixed": -1, "nominal-fixed": 1},
+    }.items():
+        stats = {}
+        for q, num, den in (
+            ("coverage", "correct", "present"),
+            ("retention", "still_hits", "still"),
+            ("false", "false", "empty"),
+        ):
+            counts = []
+            for i, b in primary.items():
+                numerator = sum(a * raw[k]["by_room"][i][num] for k, a in factors.items())
+                counts.append([numerator, b[den]])
+            stats[q] = dict(
+                difference=sum(c[0] for c in counts) / sum(c[1] for c in counts),
+                room_bootstrap_95=_cuts(counts),
+            )
+        crossed[contrast] = stats
+    result["crossed_ablation"] = crossed
     return result
 
 

@@ -138,7 +138,7 @@ def predict(net, trial):
                 round(0.72 + 0.2 * float(x), 7),
                 round(0.78 + 0.2 * float(z), 7),
                 None,
-                round(q, 7),
+                float(round(q, 7)),
                 None,
                 round(wall, 6),
                 round(cost, 6),
@@ -173,13 +173,8 @@ def predict(net, trial):
     )
 
 
-def pilot(destination):
-    destination.mkdir(exist_ok=True, parents=True)
-    weights = destination / WEIGHTS.name
-    config = destination / CONFIG.name
-    if weights.exists() or config.exists():
-        raise ValueError("choose an empty training destination")
-    net, stats = fit()
+def score_pilot(net):
+    """Evaluate only the independent pilot validation session."""
     validation = [predict(net, t) for t in trials("pilot") if t.session == 1002]
     errors = [
         np.hypot(r[3] - y[2], r[4] - y[3])
@@ -202,6 +197,17 @@ def pilot(destination):
         )
 
     gate = float(max(metrics, key=key))
+    return gate, radius, metrics
+
+
+def pilot(destination):
+    destination.mkdir(exist_ok=True, parents=True)
+    weights = destination / WEIGHTS.name
+    config = destination / CONFIG.name
+    if weights.exists() or config.exists():
+        raise ValueError("choose an empty training destination")
+    net, stats = fit()
+    gate, radius, metrics = score_pilot(net)
     np.savez_compressed(weights, **{k: v.detach().numpy() for k, v in net.state_dict().items()})
     receipt = dict(
         fit_session=1001,
@@ -215,13 +221,20 @@ def pilot(destination):
         threshold=gate,
         **stats,
     )
+    payload = json.dumps(receipt, sort_keys=True, indent=2, allow_nan=False)
     with config.open("x") as out:
-        json.dump(receipt, out, sort_keys=True, indent=2, allow_nan=False)
-        out.write("\n")
+        out.write(payload + "\n")
     print("Selected threshold", gate)
 
 
-def test_runs(directory):
+def load_network(path):
+    net = TemporalCNN()
+    with np.load(path, allow_pickle=False) as z:
+        net.load_state_dict({k: torch.from_numpy(z[k]) for k in z.files})
+    return net.eval()
+
+
+def load_frozen():
     frozen()
     cfg = json.loads(CONFIG.read_text())
     if (
@@ -230,10 +243,23 @@ def test_runs(directory):
         or cfg["architecture_sha256"] != hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     ):
         raise ValueError("frozen network or code changed")
-    net = TemporalCNN()
-    with np.load(WEIGHTS, allow_pickle=False) as z:
-        net.load_state_dict({k: torch.from_numpy(z[k]) for k in z.files})
-    net.eval()
+    return load_network(WEIGHTS), cfg
+
+
+def validate():
+    net, cfg = load_frozen()
+    gate, radius, metrics = score_pilot(net)
+    if (gate, radius) != (cfg["threshold"], cfg["radius_m"]):
+        raise ValueError("pilot decision did not reproduce")
+    for key, m in metrics.items():
+        for count in ("localizations", "empty", "present", "false", "retained"):
+            if m[count] != cfg["validation_scores"][key][count]:
+                raise ValueError(f"validation counts differ for {key}, {count}")
+    print("Pilot validation matched. Cut", gate, "radius", radius)
+
+
+def test_runs(directory):
+    net, cfg = load_frozen()
     directory.mkdir(exist_ok=True, parents=True)
     for trial in trials("test"):
         path = directory / (trial.key + "-cnn.json.gz")
@@ -257,12 +283,14 @@ def test_runs(directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("pilot", "test"))
+    parser.add_argument("stage", choices=("pilot", "validate", "test"))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
     torch.manual_seed(SEED)
     if args.stage == "pilot":
         pilot(args.out or Path("work/learned"))
+    elif args.stage == "validate":
+        validate()
     else:
         test_runs(args.out or Path("work/trials"))

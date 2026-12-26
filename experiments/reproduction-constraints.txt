@@ -1,0 +1,10 @@
+# Reference environment for the full study on Python 3.12, macOS arm64.
+numpy==2.5.5
+torch==2.15.0
+scipy==1.18.1
+opencv-python-headless==5.1.0.95
+pyyaml==6.0.4
+tqdm==4.70.1
+matplotlib==3.11.2
+pyserial==3.5
+pytest==9.2.0

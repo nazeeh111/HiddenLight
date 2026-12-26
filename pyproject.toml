@@ -14,7 +14,7 @@ dependencies = ["numpy>=1.26,<3"]
 [project.optional-dependencies]
 sensor = ["pyserial>=3.5,<4"]
 test = ["pytest>=8,<10", "pyserial>=3.5,<4"]
-upstream = ["torch>=2.6", "scipy>=1.12", "tqdm", "pyyaml", "opencv-python-headless", "matplotlib", "pyserial>=3.5,<4"]
+upstream = ["numpy>=2,<3", "torch>=2.6", "scipy>=1.12", "tqdm", "pyyaml", "opencv-python-headless", "matplotlib", "pyserial>=3.5,<4"]
 
 [project.scripts]
 hiddenlight = "hiddenlight.cli:main"

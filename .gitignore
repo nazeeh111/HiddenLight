@@ -44,3 +44,4 @@ pytest-cache-files-*/
 !src/hiddenlight/examples/registered/target.hlz
 !examples/bench/empty-reference.csv
 !examples/bench/stop-reference.csv
+!results/temporal.npz
