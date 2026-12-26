@@ -20,7 +20,11 @@ def wire(f):
 class Port(io.BytesIO):
     def __init__(self, frames, ack=True):
         super().__init__(
-            (b"Applying sensor configuration...\n" + sensor.ACK + b"\n" if ack else b"")
+            (
+                b"Applying sensor configuration...\nResolution: 16\n" + sensor.ACK + b"\n"
+                if ack
+                else b""
+            )
             + b"".join(wire(f) for f in frames)
         )
         self.sent = []
@@ -216,7 +220,7 @@ def test_probe_archive_reads_signed_evidence_and_never_becomes_a_fit(tmp_path, m
     raw[2, 0] = -123
     frames[2] = replace(frames[2], hist=raw)
     ticks = count(1000000000, 40000000)
-    monkeypatch.setattr(sensor.time, "monotonic_ns", lambda: next(ticks))
+    monkeypatch.setattr(sensor.time, "monotonic_ns", ticks.__next__)
     monkeypatch.setattr(sensor, "ports", lambda: ["test-board"])
     monkeypatch.setattr(serial, "Serial", lambda *a, **kw: Port(frames))
     path = tmp_path / "private" / "first.hlz"
@@ -253,3 +257,79 @@ def test_bad_burst_can_be_reviewed_after_probe_failure(tmp_path, monkeypatch, ca
     assert report["source"] == "simulation"
     assert "flat" in report["diagnostic"]["error"]
     assert np.array_equal(load(path).frames[-1].hist, h)
+
+
+class Fragments:
+    """Serial-like bursts. An empty block simulates a read timeout."""
+
+    def __init__(self, chunks):
+        self.chunks = list(chunks)
+        self.commands = []
+
+    @property
+    def in_waiting(self):
+        return len(self.chunks[0]) if self.chunks else 0
+
+    def reset_input_buffer(self):
+        pass
+
+    def write(self, b):
+        self.commands.append(b)
+        return len(b)
+
+    def read(self, n):
+        if not self.chunks:
+            return b""
+        b = self.chunks.pop(0)
+        if len(b) > n:
+            self.chunks.insert(0, b[n:])
+        return b[:n]
+
+
+def test_skip_boot_profile_and_reject_midstream_reset():
+    frame = demo().frames[48]
+    stale = replace(frame, hist=frame.hist + 23)
+    stream = b"\n".join(
+        [
+            sensor.APPLY,
+            b"Resolution: 64",
+            sensor.ACK,
+            wire(stale),
+            sensor.APPLY,
+            b"Resolution: 16",
+            sensor.ACK,
+            wire(frame),
+            sensor.APPLY,
+            b"Resolution: 16",
+            sensor.ACK,
+            wire(frame),
+        ]
+    )
+    for width in [3, 157, 4096, len(stream)]:
+        raw = Fragments([stream[i : i + width] for i in range(0, len(stream), width)])
+        port = sensor.BufferedLines(raw)
+        sensor.configure(port, Settings(), "track")
+        assert raw.commands == [sensor.packet(Settings(), "track")]
+        assert np.array_equal(sensor.read_wire(port)[0], frame.hist)
+        with pytest.raises(RuntimeError, match="restarted"):
+            sensor.read_wire(port)
+
+
+def test_buffer_does_not_promote_a_fragment_to_a_marker():
+    frame = demo().frames[1]
+    wrong = replace(frame, hist=frame.hist + 409)
+    for prefix in [[b"corrupt", b""], [b"x" * 2048], [b"z" * 55555]]:
+        # The D here ends an already invalid, unterminated line.
+        port = sensor.BufferedLines(Fragments([*prefix, wire(wrong) + wire(frame)]))
+        assert np.array_equal(sensor.read_wire(port)[0], frame.hist)
+
+
+def test_ack_without_matching_resolution_cannot_start_recording(monkeypatch):
+    for resolution in (b"", b"Resolution: 64", b"Resolution: 16x"):
+        stream = sensor.APPLY + b"\n" + resolution + b"\n" + sensor.ACK + b"\n"
+        port = sensor.BufferedLines(Fragments([stream]))
+        with monkeypatch.context() as m:
+            ticks = iter(range(15))
+            m.setattr(sensor.time, "monotonic", ticks.__next__)
+            with pytest.raises(TimeoutError, match="16-zone"):
+                sensor.configure(port, Settings(), "track")

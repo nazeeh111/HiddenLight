@@ -38,7 +38,7 @@ def test_shift_aborts_preserves_and_rearms_only_after_new_references(
 
     class Port(io.BytesIO):
         def __init__(self, *a, **kw):
-            rows = [b"Applying sensor configuration...", sensor.ACK]
+            rows = [b"Applying sensor configuration...", b"Resolution: 16", sensor.ACK]
             for f in next(batches):
                 rows.append(b"D")
                 for i in range(16):

@@ -22,6 +22,10 @@ Set a normal wall distance of 0.78 m. Extend the screen from (0.27, 0.54) to (0.
 
 Record actual survey values in a local copy of [survey.json](survey.json). The forward model assumes perpendicular mounting and approximate 45° square field of view. It projects the 4 × 4 zone centres onto the plane with column 0 at positive X. Check direction with an asymmetric visible test card. If the map is flipped, correct registration and repeat the survey. Confirm per-zone delay with two measured ranges before treating the nominal 250 ps spacing as metrology. Use 0.03747 m of one-way range per nominal round-trip bin. Never infer bin timing from the rate of arriving serial lines.
 
+## Exercise the host driver without a board
+
+On a POSIX host with the sensor extra installed, run `python -m experiments.virtual_uart --out work/virtual-uart.json` from the checkout. Compare with [the expected result](../results/virtual-uart.json). This opens a fresh terminal pair, sends the real configuration bytes through pySerial and decodes four bursts of eight simulated frames. It checks a stale boot acknowledgement and a signed test value. The virtual terminal uses a conventional port setting because custom USB speed controls need hardware. No baud rate, USB throughput or sensor access is established.
+
 ## Commission and record
 
 1. Use the pinned [upstream setup](https://github.com/sidsoma/consumer-nlos/blob/15314de422a765a2d1b72ea7037dfafb2f908d7c/README.md). Preserve current firmware and settings first. The project does not flash hardware. Use an isolated USB setup with only the intended ST board enabled.
@@ -32,7 +36,7 @@ python -m pip install '.[sensor]'
 hiddenlight devices
 ```
 
-3. Replace DEVICE with the confirmed serial device. A successful probe requires a configuration acknowledgement, at least four complete frames, 16 unique ordered rows, 48 bins per row, and variation within and across frames in every zone. Check the observed and requested rate separately. Inspect the wall trace before saving a new calibration.
+3. Replace DEVICE with the confirmed serial device. A successful probe requires the requested 16-zone resolution echo followed by its configuration acknowledgement, at least four complete frames, 16 unique ordered rows, 48 bins per row, and variation within and across frames in every zone. Check the observed and requested rate separately. Inspect the wall trace before saving a new calibration.
 
 ```sh
 hiddenlight probe --port DEVICE --profile docs/survey.json --out captures/diagnostic.hlz
@@ -40,7 +44,9 @@ hiddenlight inspect captures/diagnostic.hlz
 hiddenlight serve --port DEVICE --session room01 --profile docs/survey.json
 ```
 
-The optional `--out` keeps the signed burst for inspection, even if the subsequent flatness check fails. Compare the printed content identity, negative bin count, per-zone span, completeness and observed rate with the readback. Retain the operator's independent record of board model, firmware revision and setup privately. This snapshot cannot be used as a calibration. An acknowledgement alone cannot verify requested settings, sensor identity or the mapping from bins to range. Section 8 of [the data sheet](https://www.st.com/resource/en/datasheet/vl53l8ch.pdf) describes compact normalized histograms, including ambient subtraction. “Raw” in the app means the original signed numbers received from the configured firmware, before subtraction of our empty reference. No photon timestamps are available.
+The optional `--out` keeps the signed burst for inspection, even if the subsequent flatness check fails. Compare the printed content identity, negative bin count, per-zone span, completeness and observed rate with the readback. Retain the operator's independent record of board model, firmware revision and setup privately. This snapshot cannot be used as a calibration. An acknowledgement alone cannot verify requested settings, sensor identity or the mapping from bins to range. Section 8 of [the data sheet](https://www.st.com/resource/en/datasheet/vl53l8ch.pdf) describes compact normalized histograms, including ambient subtraction. The **Signed CNH** view shows the original numbers received from the firmware before subtracting our empty reference. [ST's technical note TN1527, page 2](https://www.st.com/resource/en/technical_note/tn1527-frequently-asked-questions-on-compact-and-normalized-histograms-cnh--stmicroelectronics.pdf#page=2) explains that the VL53L8CH exposes normalized return rates with ambient subtraction. Native photon histograms and individual arrival times are unavailable through this interface.
+
+The [pinned firmware](https://github.com/sidsoma/consumer-nlos/blob/15314de422a765a2d1b72ea7037dfafb2f908d7c/firmware/vl53l8ch/Core/Src/app.c) starts with a 64-zone profile. The host skips an acknowledgement for that profile, checks the 16-zone echo and stops if the board reconfigures during a burst. The firmware prints signed bin values after scaling and integer conversion. Preserve that stream. Inferring photon counts from its scale would require independent characterization.
 
 4. Use **Guided capture**, or use the CLI below. Leave the wall visible, remove the target for the independent empty reference, then start the synchronized reference log and acquire the scene. With 50 frames per reference, the second snapshot below starts at slot 50. Follow the exact filenames printed on your machine.
 
@@ -51,7 +57,7 @@ hiddenlight inspect captures/room01-00100-track.hlz
 hiddenlight export captures/room01-00100-track.hlz room01-local.zip
 ```
 
-The firmware protocol sends 13 little-endian 16-bit settings at 2,250,000 baud. Each D marker precedes 16 rows of zone index, ambient, distance in mm and signed CNH × 1000. These are normalized bins, not individual photons. The firmware does not echo every setting or include an exposure timestamp, sequence number or saturation flag. Validate the response, shift of the wall peak between windows and consistency of physical distances. Real optical saturation needs independent diagnostics. The numerical ceiling check is insufficient on its own. A USB identifier only identifies a possible host board.
+The firmware protocol sends 13 little-endian 16-bit settings at 2,250,000 baud. Each D marker precedes 16 rows of zone index, ambient, distance in mm and signed CNH × 1000. Each bin is a scaled, normalized return rate. The firmware does not echo every setting or include an exposure timestamp, sequence number or saturation flag. Validate the response, shift of the wall peak between windows and consistency of physical distances. Real optical saturation needs independent diagnostics. The numerical ceiling check is insufficient on its own. A USB identifier only identifies a possible host board.
 
 The acquisition request uses 25 Hz, 48 bins, a wall window starting at 1, a scene and reference window starting at 12 and continuous mode. The 10 ms integration field is a request, not a measured exposure. The demo deliberately uses a different start bin from the upstream live demo to keep the direct peak visible as a motion check. Reacquire both references after a changed profile or rig. Monotonic times are local to one host boot. On interruption inspect the last snapshot before retrying. Output files are exclusive. Start a new session for an incomplete or uncertain calibration. If a cable error or keyboard interruption occurs after receiving samples, the guided interface verifies a separate `.incomplete.hlz` prefix. It never treats a partial stage as a new calibration. A power failure or hard process kill can still lose an in-progress stage.
 

@@ -1,6 +1,6 @@
 # Can a point-return model transfer to a finite panel?
 
-This is a separate simulation study. The first experiment uses perturbed point-like returns. A tracker using a related template could perform well there and still fail elsewhere. The consumer LiDAR paper reports that diffuse targets admitted nonconfocal paths and gave weaker signals in its experiments. We isolate the effect of the paths from a simple change in the total strength of the stopped return. We also test sensitivity to a hypothetical nonlinear detector.
+This is a separate simulation study. The first experiment uses perturbed point-like returns. A tracker using a related template could perform well there and still fail elsewhere. The consumer LiDAR paper reports that diffuse targets admitted nonconfocal paths and gave weaker signals in its experiments. We match integrated incident signal at the stop over the full synthetic clock. The fractions inside the retained window and detected counts can still differ. We also test sensitivity to a hypothetical nonlinear detector.
 
 The design is based on [the consumer LiDAR paper](https://arxiv.org/abs/2605.17865), [three-bounce surface rendering](https://imagesci.ece.cmu.edu/files/paper/2019/NLOSInvRender_CVPR19.pdf) and [first-photon statistics](https://openaccess.thecvf.com/content_CVPR_2019/papers/Gupta_Photon-Flooded_Single-Photon_3D_Cameras_CVPR_2019_paper.pdf). It does not use data or code from those sources. [ST's compact normalized histogram](https://www.st.com/resource/en/datasheet/vl53l8ch.pdf) has its own signal processing. Neither synthetic detector is a claim about its internal implementation.
 
@@ -40,6 +40,12 @@ Every causal method uses the same frames, one CPU thread, one update per slot, t
 Only the last comparison against the diagonal intervention isolates the additional nonconfocal paths. Neither intervention receives panel properties, path family, brightness, trajectory or labels. The detector label is part of the requested sensor profile. Neither readout branches on it.
 
 Count localization, empty errors separately for pure controls, before entry and after exit, first hit, stationary hits before and after the change, unbroken stops, observed radius inclusion, mistaken absence, withheld positions, processing deadlines and rejected references. Bootstrap whole paired blocks 10,000 times with seed 83413. Compare diffuse minus retrace within method, first arrival minus linear within method, mixed minus diagonal and mixed minus default within target family. These are descriptive intervals over simulated blocks. The comparisons have no multiple-testing correction. The main benchmark stays separate.
+
+## Counting outputs and backlog
+
+The [operating report](../results/operating.json) counts every state, also on positive frames outside the stationary interval. Of 10,752 positives the default reported 5,929 positions. It classified 183 as absent, lost tracking in 451 and found insufficient evidence in 4,189. The sequential test withheld 810 additional positives. The 128 mistaken absences in the default hold breakdown refer only to stationary frames.
+
+In the tables, timely means within 40 ms from the start of the individual update. As a separate sensitivity check, feed the measured service intervals into a single-worker queue with one new frame every 40 ms. Reset the queue at each take and assume the calibration is ready. This reduces timely hits from 3,096 to 615 for the default and from 7,857 to 3,555 for the trained split readout. The clock calculation does not simulate USB, display or OS scheduling changes under sustained load. Run `python -m scripts.operating` to verify all 14 readouts.
 
 ## Repeat
 

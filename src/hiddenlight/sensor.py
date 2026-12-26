@@ -17,6 +17,7 @@ from .calibration import MIN_REFERENCE, quality
 from .recording import MAX_FRAMES, Frame, Geometry, Recording, Settings, load
 
 ACK = b"Sensor configuration applied and ranging started."
+APPLY = b"Applying sensor configuration..."
 BAUD = 2_250_000
 ST_VID = 0x0483
 
@@ -43,15 +44,63 @@ def packet(settings: Settings, phase: str):
     )
 
 
-def _line(conn, deadline):
+class BufferedLines:
+    """Read available UART bytes together and keep incomplete rows bounded.
+
+    pySerial's default line reader can dispatch a read for every digit. Never
+    treat a suffix following a timeout or oversized row as a fresh marker.
+    """
+
+    def __init__(self, conn):
+        self.conn = conn
+        self.buffer = bytearray()
+        self.discard = False
+
+    def reset_input_buffer(self):
+        self.buffer.clear()
+        self.discard = False
+        self.conn.reset_input_buffer()
+
+    def write(self, payload):
+        return self.conn.write(payload)
+
+    def readline(self, limit):
+        while True:
+            pos = self.buffer.find(b"\n", 0, limit)
+            if pos >= 0:
+                line = bytes(self.buffer[: pos + 1])
+                del self.buffer[: pos + 1]
+                if self.discard:
+                    self.discard = False
+                    return b"\x00"
+                return line
+            if len(self.buffer) >= limit:
+                del self.buffer[:limit]
+                self.discard = True
+                return b"\x00"
+            data = self.conn.read(min(4096, max(1, self.conn.in_waiting)))
+            if not data:
+                if self.buffer:
+                    self.buffer.clear()
+                    self.discard = True
+                    return b"\x00"
+                return b""
+            self.buffer.extend(data)
+
+
+def _line(conn, deadline, *, configuring=False):
     while time.monotonic() < deadline:
         line = conn.readline(2048)
         if line:
             if len(line) == 2048 or not line.endswith(b"\n"):
                 return b""
             line = line.strip()
-            if line.lower().startswith((b"error", b"vl53lmz not detected")):
+            if line.lower().startswith(
+                (b"error", b"vl53lmz not detected", b"vl53lmz uld loading failed")
+            ):
                 raise RuntimeError("Sensor or firmware rejected the configuration")
+            if not configuring and (line in (APPLY, ACK) or line.startswith(b"Resolution:")):
+                raise RuntimeError("Sensor restarted or changed configuration during capture")
             return line
     raise TimeoutError("No complete histogram response before timeout")
 
@@ -59,16 +108,26 @@ def _line(conn, deadline):
 def configure(conn, settings: Settings, phase: str):
     payload = packet(settings, phase)
     conn.reset_input_buffer()
+    conn._pending_marker = False
     if conn.write(payload) != len(payload):
         raise RuntimeError("Incomplete UART configuration")
     deadline = time.monotonic() + 8
-    applied = False
+    applied = matched = False
     while True:
-        raw = _line(conn, deadline)
-        if raw == b"Applying sensor configuration...":
+        try:
+            raw = _line(conn, deadline, configuring=True)
+        except TimeoutError as exc:
+            raise TimeoutError("No acknowledged 16-zone configuration before timeout") from exc
+        if raw == APPLY:
             applied = True
+            matched = False
+        if applied and raw.startswith(b"Resolution:"):
+            matched = raw == b"Resolution: 16"
         if applied and raw == ACK:
-            return
+            # The board initially applies a 64-zone default before our command.
+            if matched:
+                return
+            applied = False
 
 
 def read_wire(conn, timeout=2.0):
@@ -209,7 +268,8 @@ def capture(
     import serial
 
     with serial.Serial(port, BAUD, timeout=0.25, write_timeout=1) as conn:
-        frames = acquire(conn, phase, count, settings, last, on_frame)
+        stream = BufferedLines(conn) if hasattr(conn, "in_waiting") else conn
+        frames = acquire(stream, phase, count, settings, last, on_frame)
     return Recording(
         session,
         "device",

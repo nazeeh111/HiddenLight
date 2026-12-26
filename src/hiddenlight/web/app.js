@@ -304,7 +304,7 @@ function render(){
   all("[data-signal]").forEach(button=>{
     button.disabled=button.dataset.signal==="delta"&&!hasRef;
     button.setAttribute("aria-pressed",String(button.dataset.signal===(hasRef?signal:"raw")));
-    if(button.dataset.signal==="raw")button.textContent=indexed?"Processed":"Raw";
+    if(button.dataset.signal==="raw")button.textContent=indexed?"Processed":data.settings.unit==="CNH_x1000"?"Signed CNH":"Raw";
   });
   const model=opticalLine();
   mapPlot(data,index,zone,$("ray").checked,model);

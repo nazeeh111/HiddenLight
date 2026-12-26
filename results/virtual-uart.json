@@ -1,0 +1,40 @@
+{
+  "boot_ack_skipped": true,
+  "physical_baud_verified": false,
+  "recorded_hardware": false,
+  "source": "simulated histograms over a POSIX pseudoterminal",
+  "trials": [
+    {
+      "command_hex": "1000010019000a00010030000100000000000100010004000400",
+      "first_bin": -37,
+      "frames": 8,
+      "payload_bytes": 23044,
+      "payload_sha256": "f4ae6c1c246b811317a9a74cab2a3850b3883dbc3d37b28cab60ec30441e39b3",
+      "phase": "wall"
+    },
+    {
+      "command_hex": "1000010019000a000c0030000100000000000100010004000400",
+      "first_bin": -37,
+      "frames": 8,
+      "payload_bytes": 23182,
+      "payload_sha256": "53ed5bf98bf164ef50f595d8a05fd56e181f02da59d5a7ec9ac6c91eb85626dd",
+      "phase": "empty"
+    },
+    {
+      "command_hex": "1000010019000a000c0030000100000000000100010004000400",
+      "first_bin": -37,
+      "frames": 8,
+      "payload_bytes": 26160,
+      "payload_sha256": "18e2320233d6f9932b2487b1e4f7699d52fdb15410712533e48a2b8ad4bd1e6d",
+      "phase": "track"
+    },
+    {
+      "command_hex": "1000010019000a000c0030000100000000000100010004000400",
+      "first_bin": -37,
+      "frames": 8,
+      "payload_bytes": 26164,
+      "payload_sha256": "1cbe98b26159d24d2ec081720290ad703f12159b49f0fa8750600b0bf2b2eec3",
+      "phase": "track"
+    }
+  ]
+}

@@ -32,7 +32,7 @@ Marginalize the two families over position. Center a 12 cm local average on the 
 - radius at most 18 cm,
 - distance between joint-mode position and spatial estimate at most 12 cm.
 
-Report only if the current proposal has at least three compatible proposals within 12 cm among the preceding four slots. Other slots abstain. Every method uses the same gate. This check requires recent support and does not require actual motion. It cannot resolve the matched replacement counterexample. The experimental reader refuses a non-simulated profile, a broken clock, a missing sample or a missing reference. Keep using the instrument for general-purpose replay and interruption handling.
+Report only if the current proposal has at least three compatible proposals within 12 cm among the preceding four slots. Other slots abstain. Every method uses the same gate. This check requires recent support and does not require actual motion. It cannot resolve the matched replacement counterexample. The experimental reader requires a simulated profile, two ordered reference bursts of 24 valid frames each and a regular scene clock beginning at the last reference. It checks order within references, with no fixed cadence test there. Missing samples invalidate this comparison. The detector law appears in the profile metadata. None of the four readouts branches on it. Keep using the instrument for general-purpose replay and interruption handling.
 
 ### Evaluation
 

@@ -1,0 +1,298 @@
+{
+  "frame_ms": 40,
+  "model": "single worker, empty queue at scene start",
+  "source": "simulation",
+  "studies": {
+    "families": {
+      "common-average": {
+        "fifo_late_slots": 9120,
+        "fifo_p95_ms": 838.5079847999995,
+        "fifo_timely": 3615,
+        "fifo_timely_stationary": 2042,
+        "negative_states": {
+          "insufficient": 10388,
+          "tracking": 748
+        },
+        "no_backlog_timely_stationary": 3648,
+        "positive_far": 2430,
+        "positive_no_position": 1822,
+        "positive_states": {
+          "insufficient": 1822,
+          "tracking": 8930
+        },
+        "spatial_hits": 6500,
+        "timely_hits": 5888
+      },
+      "common-split": {
+        "fifo_late_slots": 11893,
+        "fifo_p95_ms": 1281.77411365,
+        "fifo_timely": 3166,
+        "fifo_timely_stationary": 1847,
+        "negative_states": {
+          "insufficient": 10062,
+          "tracking": 1074
+        },
+        "no_backlog_timely_stationary": 4490,
+        "positive_far": 1084,
+        "positive_no_position": 1826,
+        "positive_states": {
+          "insufficient": 1826,
+          "tracking": 8926
+        },
+        "spatial_hits": 7842,
+        "timely_hits": 6808
+      },
+      "trained-average": {
+        "fifo_late_slots": 9439,
+        "fifo_p95_ms": 900.1590144999989,
+        "fifo_timely": 3751,
+        "fifo_timely_stationary": 2086,
+        "negative_states": {
+          "insufficient": 11074,
+          "tracking": 62
+        },
+        "no_backlog_timely_stationary": 3760,
+        "positive_far": 2646,
+        "positive_no_position": 1223,
+        "positive_states": {
+          "insufficient": 1223,
+          "tracking": 9529
+        },
+        "spatial_hits": 6883,
+        "timely_hits": 6205
+      },
+      "trained-split": {
+        "fifo_late_slots": 12301,
+        "fifo_p95_ms": 1451.7040095499995,
+        "fifo_timely": 3555,
+        "fifo_timely_stationary": 2274,
+        "negative_states": {
+          "insufficient": 11015,
+          "tracking": 121
+        },
+        "no_backlog_timely_stationary": 5351,
+        "positive_far": 505,
+        "positive_no_position": 1164,
+        "positive_states": {
+          "insufficient": 1164,
+          "tracking": 9588
+        },
+        "spatial_hits": 9083,
+        "timely_hits": 7857
+      }
+    },
+    "generalization-displaced": {
+      "expanded": {
+        "fifo_late_slots": 7755,
+        "fifo_p95_ms": 1840.7751249999988,
+        "fifo_timely": 2077,
+        "fifo_timely_stationary": 1239,
+        "negative_states": {
+          "insufficient": 6567,
+          "tracking": 857
+        },
+        "no_backlog_timely_stationary": 2687,
+        "positive_far": 512,
+        "positive_no_position": 1916,
+        "positive_states": {
+          "insufficient": 1916,
+          "tracking": 5252
+        },
+        "spatial_hits": 4740,
+        "timely_hits": 4084
+      },
+      "fixed": {
+        "fifo_late_slots": 7951,
+        "fifo_p95_ms": 2097.1721261499983,
+        "fifo_timely": 2120,
+        "fifo_timely_stationary": 1285,
+        "negative_states": {
+          "insufficient": 4950,
+          "tracking": 2474
+        },
+        "no_backlog_timely_stationary": 2603,
+        "positive_far": 1165,
+        "positive_no_position": 1057,
+        "positive_states": {
+          "insufficient": 1057,
+          "tracking": 6111
+        },
+        "spatial_hits": 4946,
+        "timely_hits": 4207
+      }
+    },
+    "generalization-original": {
+      "expanded": {
+        "fifo_late_slots": 7968,
+        "fifo_p95_ms": 1757.7647051,
+        "fifo_timely": 2108,
+        "fifo_timely_stationary": 1076,
+        "negative_states": {
+          "insufficient": 7420,
+          "tracking": 4
+        },
+        "no_backlog_timely_stationary": 2641,
+        "positive_far": 270,
+        "positive_no_position": 2138,
+        "positive_states": {
+          "insufficient": 2138,
+          "tracking": 5030
+        },
+        "spatial_hits": 4760,
+        "timely_hits": 4088
+      },
+      "fixed": {
+        "fifo_late_slots": 7586,
+        "fifo_p95_ms": 1478.069906799999,
+        "fifo_timely": 2728,
+        "fifo_timely_stationary": 1707,
+        "negative_states": {
+          "insufficient": 7418,
+          "tracking": 6
+        },
+        "no_backlog_timely_stationary": 3633,
+        "positive_far": 201,
+        "positive_no_position": 810,
+        "positive_states": {
+          "insufficient": 810,
+          "tracking": 6358
+        },
+        "spatial_hits": 6157,
+        "timely_hits": 5302
+      }
+    },
+    "refresh": {
+      "renewed": {
+        "fifo_late_slots": 7769,
+        "fifo_p95_ms": 2135.77336125,
+        "fifo_timely": 2470,
+        "fifo_timely_stationary": 1609,
+        "negative_states": {
+          "insufficient": 7421,
+          "tracking": 3
+        },
+        "no_backlog_timely_stationary": 3490,
+        "positive_far": 236,
+        "positive_no_position": 1071,
+        "positive_states": {
+          "insufficient": 1071,
+          "tracking": 6097
+        },
+        "spatial_hits": 5861,
+        "timely_hits": 4981
+      },
+      "stale": {
+        "fifo_late_slots": 7841,
+        "fifo_p95_ms": 1867.1910082499994,
+        "fifo_timely": 1007,
+        "fifo_timely_stationary": 464,
+        "negative_states": {
+          "insufficient": 2667,
+          "tracking": 4757
+        },
+        "no_backlog_timely_stationary": 1118,
+        "positive_far": 3782,
+        "positive_no_position": 999,
+        "positive_states": {
+          "insufficient": 999,
+          "tracking": 6169
+        },
+        "spatial_hits": 2387,
+        "timely_hits": 2022
+      }
+    },
+    "transport": {
+      "consensus": {
+        "fifo_late_slots": 16539,
+        "fifo_p95_ms": 3551.7889627499944,
+        "fifo_timely": 615,
+        "fifo_timely_stationary": 396,
+        "negative_states": {
+          "absent": 7553,
+          "insufficient": 3083,
+          "lost": 382,
+          "tracking": 118
+        },
+        "no_backlog_timely_stationary": 2341,
+        "positive_far": 1948,
+        "positive_no_position": 4823,
+        "positive_states": {
+          "absent": 183,
+          "insufficient": 4189,
+          "lost": 451,
+          "tracking": 5929
+        },
+        "spatial_hits": 3981,
+        "timely_hits": 3096
+      },
+      "diagonal": {
+        "fifo_late_slots": 16001,
+        "fifo_p95_ms": 3090.4039815499978,
+        "fifo_timely": 566,
+        "fifo_timely_stationary": 314,
+        "negative_states": {
+          "absent": 7707,
+          "insufficient": 2960,
+          "lost": 400,
+          "tracking": 69
+        },
+        "no_backlog_timely_stationary": 2370,
+        "positive_far": 2032,
+        "positive_no_position": 4726,
+        "positive_states": {
+          "absent": 153,
+          "insufficient": 4233,
+          "lost": 340,
+          "tracking": 6026
+        },
+        "spatial_hits": 3994,
+        "timely_hits": 3111
+      },
+      "mixed": {
+        "fifo_late_slots": 16050,
+        "fifo_p95_ms": 3579.7061290000015,
+        "fifo_timely": 709,
+        "fifo_timely_stationary": 400,
+        "negative_states": {
+          "absent": 7880,
+          "insufficient": 2845,
+          "lost": 386,
+          "tracking": 25
+        },
+        "no_backlog_timely_stationary": 2505,
+        "positive_far": 1725,
+        "positive_no_position": 4635,
+        "positive_states": {
+          "absent": 104,
+          "insufficient": 4111,
+          "lost": 420,
+          "tracking": 6117
+        },
+        "spatial_hits": 4392,
+        "timely_hits": 3365
+      },
+      "predictive": {
+        "fifo_late_slots": 17818,
+        "fifo_p95_ms": 4794.699334749995,
+        "fifo_timely": 361,
+        "fifo_timely_stationary": 228,
+        "negative_states": {
+          "absent": 7553,
+          "insufficient": 3176,
+          "lost": 407
+        },
+        "no_backlog_timely_stationary": 2198,
+        "positive_far": 1367,
+        "positive_no_position": 5633,
+        "positive_states": {
+          "absent": 183,
+          "insufficient": 4512,
+          "lost": 938,
+          "tracking": 5119
+        },
+        "spatial_hits": 3752,
+        "timely_hits": 2871
+      }
+    }
+  }
+}
