@@ -173,6 +173,39 @@ function showMinute(study){
   minutePlot(pair,level,sec);
 }
 
+function showPairs(item,queued){
+  const select=$("jointFilter");
+  $("jointControl").hidden=!item.joint;
+  if(select.dataset.study!==item.title){
+    select.replaceChildren(new Option("Frames","frames"));
+    item.joint?.forEach((v,j)=>select.add(new Option(v.title,String(j))));
+    select.value="frames";
+    select.dataset.study=item.title;
+  }
+  const choice=item.joint?.[select.value];
+  $("jointView").hidden=!choice;
+  if(!choice)return false;
+  $("studyTable").hidden=true;
+  const body=$("jointRows");
+  body.replaceChildren();
+  $("jointNote").textContent=choice.blocks?
+    "A block passes a check when all four comparisons pass. Each of two detectors has one control shared by two panel types. The levels 600 and 1200 describe incident brightness before gating.":
+    item.joint.some(v=>v.blocks)?
+      "A hold lasts 76 frames. Each detector uses one empty control for two panels. Choose All blocks to require all four comparisons in each geometry.":
+      "Each setting pairs a 104-frame first hold with a matching empty take. The 23-frame return hold is a separate result. The five backgrounds share room draws.";
+  choice.rows.forEach((row,i)=>{
+    const tr=make("tr",""),name=make("th",item.rows[i].name);
+    name.setAttribute("scope","row");tr.append(name);
+    for(const key of ["held","clear_control","joint","unbroken",queued?"queued":"timely"]){
+      const n=row[key],label=digits(n)+" / "+digits(row.n);
+      const td=make("td",showCounts?label:(100*n/row.n).toFixed(1)+"%");
+      td.title=label;tr.append(td);
+    }
+    body.append(tr);
+  });
+  return true;
+}
+
 function showStudy(){
   if(!evidence)return;
   const item=evidence.studies[Number($("study").value)];
@@ -186,6 +219,7 @@ function showStudy(){
   $("queueLabel").hidden=!available;
   $("queueNote").hidden=!queued;
   $("queueNote").textContent=queued?"Queue model · Each worker finishes its previous frame before starting the next. Delays restart at zero for each take.":"";
+  if(showPairs(item,queued))return;
   if(item.pairs){showMinute(item);return;}
   $("studyFinding").textContent=item.description;
   $("studyJump").hidden=Number($("study").value)!==0;
@@ -562,7 +596,7 @@ async function init(){
   all("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
   all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
   $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
-  $("study").onchange=$("backlog").onchange=showStudy;
+  $("study").onchange=$("backlog").onchange=$("jointFilter").onchange=showStudy;
   $("strength").onchange=$("room").onchange=showStudy;
   $("second").oninput=$("goal").oninput=showStudy;
   $("restoreGoal").onclick=()=>{$("goal").value="90";showStudy();};

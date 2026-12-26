@@ -263,8 +263,12 @@ def test_study_tables_are_read_only_and_never_score_an_upload():
     ws = Workspace()
     status, before = client(ws, "/api/studies")
     assert status == 200 and before == studies() and before["source"] == "simulation"
-    assert len(before["studies"]) == 8
-    short, long, fast, panels, models, moved, refreshed, whole = before["studies"]
+    assert len(before["studies"]) == 9
+    short, long, fast, panels, models, moved, refreshed, whole, unknown = before["studies"]
+    assert unknown["title"] == "Unannounced source" and len(unknown["rows"]) == 5
+    for r in unknown["rows"]:
+        assert (r["present"], r["stationary"], r["empty"]) == (17920, 12160, 18560)
+        assert r["queue"]["timely"] <= r["timely"] and r["queue"]["p95_ms"] >= r["p95_ms"]
     assert [c["affected"] for c in whole["controls"]] == [283, 0]
     assert len(whole["pairs"]) == 30
     for k, count in (("hold-100", 18), ("hold-65", 3)):
@@ -277,6 +281,22 @@ def test_study_tables_are_read_only_and_never_score_an_upload():
     for group in (moved, refreshed):
         assert {r["empty"] for r in group["rows"]} == {7424}
         assert {r["stationary"] for r in group["rows"]} == {4864}
+    assert [v["joint"] for v in fast["joint"][0]["rows"]] == [32, 3]
+    assert [v["queued"] for v in fast["joint"][0]["rows"]] == [11, 0]
+    assert short["joint"][-1]["rows"][0]["joint"] == 1
+    assert [v["rows"][0]["n"] for v in unknown["joint"]] == [160] + [40] * 5 + [5] * 8
+    for group in (short, fast, unknown):
+        for choice in group["joint"]:
+            assert len(choice["rows"]) == len(group["rows"])
+            for r in choice["rows"]:
+                assert (
+                    r["queued"]
+                    <= r["timely"]
+                    <= r["joint"]
+                    <= r["clear_control"]
+                    <= r["held"]
+                    <= r["n"]
+                )
     assert short["rows"][0]["empty"] == 11320
     assert long["rows"][1]["false"] == 0 and long["rows"][1]["empty"] == 38664
     assert all(not r["failed"] for r in fast["rows"])

@@ -54,6 +54,30 @@ The principal window is the **first 36 slots starting at source onset during a h
 
 Each method is charged 460.8 seconds of nominal reference sampling, including 5,760 empty frames. Calibration computation and precomputation of the 51 possible projections are separate setup costs. Time the one-thread native update with its Python dispatch, input layout checks and decision conversion. The additional 51 nuisance scores and low-rank corrections use the same deadline. Rotate the order of the five methods through all ranks once in each cell for each detector and case. After timing each take, independently advance the Python readout with the same fitted coefficients and record disagreements. Both implementations use the same template builder. Native results are the stated endpoint. No USB read, display, physical calibration or independent clock synchronization is timed.
 
+## What survived the change?
+
+Checking the competing panel explanation mattered more here than differencing the history. Of the 2,880 frames immediately following interference onset during a stop, checked contrast localized 2,413 (83.8%). Contrast alone localized 1,930 (67.0%). The paired improvement was 16.8 percentage points, with a descriptive 95% interval of 8.4 to 26.1. The gain over the fixed filter was 22.1 points (12.2 to 31.4).
+
+| Readout | Within 15 cm at onset / 2,880 | All held hits / 12,160 | False / 18,560 | Empty takes affected / 80 | Error p90 | Wall p95 |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed | 1,777 | 8,387 | 4,902 | 52 | 25.0 cm | 49.2 ms |
+| Expanded | 1,845 | 8,166 | 2,090 | 34 | 17.3 cm | 55.5 ms |
+| Contrast | 1,930 | 9,522 | 763 | 2 | 13.3 cm | 50.9 ms |
+| Level with panel check | 2,359 | 10,475 | 56 | 1 | 11.3 cm | 57.6 ms |
+| Contrast with panel check | 2,413 | 10,529 | 166 | 3 | 11.6 cm | 57.1 ms |
+
+**The simpler checked level remains competitive.** The contrast advantage over this readout was 1.9 points in the onset windows (−1.6 to 5.5). The level check had fewer false positions, slightly lower conditional error and more timely localizations under the queue model. Both checked variants cleared the pooled false and error limits. None of the five cleared the wall-time limit on this shared host. The numbers give no general preference for differencing. The [paired check](joint.md) asks what fraction of settings retain the target while avoiding every false position.
+
+### What failed
+
+Checked contrast identified the source column pair and delay within 1.5 bins on 172 of 180 source takes. Its first selected direction appeared a median three frames after onset among those successes. It activated prematurely four times, missed four sources and switched on three of 60 lamp-only takes. Contrast alone switched prematurely 65 times. The source is a single persistent change drawn from a known family. These counts cannot predict success on a moving interferer or a simultaneous target entry.
+
+Of 166 false positions under checked contrast, 64 occurred in three wholly empty takes and 102 followed a departure. None preceded entry in occupied takes. The pulse plus lamp condition contributed 122 of 166 errors. The loss in stationary coverage comprised 1,115 withheld positions and 516 localization errors. Of 160 holds, 92 were uninterrupted. The nominal 90% radius covered just 79.3% of positions on emitted positives.
+
+For checked contrast the median time to first correct position from entry was 0.16 s among successful takes. Of 17,920 positives, 15,292 were localized, 14,207 also met the update deadline, and 11,420 survived the modeled queue. Average setup took 2.83 s per take beyond reference sampling. Per-update CPU p95 was 0.529 ms, while modeled latency including the wait rose to 353.7 ms at p95. The test observed those service times on a heavily shared computer. It cannot establish the acquisition rate of a device.
+
+The [published summary](../results/pulse.json) and [compressed traces](../results/pulse.jsonl.gz) retain all five arms. The native and Python readers agreed on state, reason and selection across all 182,400 updates. Shared outputs differed by less than 0.0000001 m in each coordinate and radius. This checks implementations that share a fitted template builder. It does not validate the optics.
+
 ## Reproduction
 
 Use the [one-thread environment](reproduction.md#host-and-dependencies) and a C++17 compiler on macOS or Linux to repeat the trials. The audit of published traces needs only the base package and checkout.

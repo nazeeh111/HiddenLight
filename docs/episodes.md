@@ -39,7 +39,6 @@ The first command cross-checks the local compiler and writes a local equivalence
 
 The trace stores paired state runs followed by a sparse table of emitted coordinates. Each run contains the ordinary state index, the stricter state index and the number of consecutive slots. Coordinates use zero-based scene indices. If the stricter rule emits, its coordinates are identical to the corresponding proposal. The true position is stored once for the hold and explicitly for entry. Unknown or invalid input aborts this special-purpose experiment. The instrument's general error handling is separate.
 
-
 ## Whole-take result
 
 The [native trace summary](../results/episodes.json) covers 300 wholly empty recordings. The ordinary motion and column rule emitted at least once in 283, with 6,586 positions in 463,800 slots. Sequential confirmation emitted in none. Across this fixed simulation distribution, the one-sided upper endpoint for the sequential rule is 0.994% per 61.84-second empty take. The experiment cannot estimate the risk after an exit because no target departs in this design.
@@ -53,4 +52,23 @@ The [native trace summary](../results/episodes.json) covers 300 wholly empty rec
 
 The joint criterion allows interruptions while requiring at least 90% of the hold within 15 cm and an entirely clear matched empty take. Two strong-signal holds satisfied the stricter uninterrupted requirement under sequential confirmation. A clear empty control says little about weak reflectors. See [the exact decision runs](../results/episodes.jsonl.gz).
 
-During development an aggregation check found that a room-only key would overwrite one strength with the other. Before computing the study summary we stopped the partial run, kept both strengths under separate keys and checked the per-condition totals. The [corrected procedure](https://github.com/nazeeh111/HiddenLight/commit/4c289ab) retained the fixed methods, blocks and endpoints. We ran the complete schedule under that version.
+## What did the repeat verify?
+
+We repeated all 360 simulations with the same seeds, schedule, numerical kernels and decision thresholds. This adds **no new independent takes**. The [original archive](https://github.com/nazeeh111/HiddenLight/commit/2818998206bfc640fe47d60d8d3142a3de0eeb01) already recorded states and positions. A check of only the largest accumulated score in each take could miss a spurious confirmation at a different frame. The new archive pairs each of 80,357 emitted proposals with its accumulated score and the grid index selected on the preceding update, using −1 for no proposal. The decoder checks the score threshold and displacement for that exact decision and derives the target program from the block seed.
+
+All earlier fields apart from the procedure identifier matched, including input hashes, reference labels, paired decisions, positions and aggregate outcomes. The [comparison receipt](../results/episodes-recheck.json) covers all 556,560 scene frames. The [archive verifier](../scripts/verify_results.py) checks the new evidence and reconstructs the digest of the original decompressed file. The [earlier grouping correction](https://github.com/nazeeh111/HiddenLight/commit/4c289ab) preceded both full runs.
+
+## Replay a matched pair with full histograms
+
+The [one-minute recording bundle](https://github.com/nazeeh111/HiddenLight/releases/download/v0.1.0/HiddenLight-minute.zip) uses block 301 at nominal strength. This is the first scheduled pair. The following commands regenerate the source histograms and recorded settings from the released simulation program, check their hashes, replay the sequential filter in Python and compare all states and 15 cm classifications with the archived native decisions.
+
+```sh
+python -m scripts.replay_pair work/first-minute.zip
+unzip work/first-minute.zip -d work/first-minute
+hiddenlight replay work/first-minute/hold/recording.hlz --method predictive
+hiddenlight replay work/first-minute/empty/recording.hlz --method predictive
+```
+
+Choose a block from 301 to 330 with `--block`, a signal strength with `--strength 65` or `--strength 100`, and the original filter with `--method consensus`. Use a new output filename. In each directory the `program.jsonl` file supplies simulated labels separately from the source recording. Match them to `tracks.jsonl` on frame number and timestamp. In the local app open the enclosed recording and choose **Compare rules** to see both methods.
+
+In block 301 the sequential filter scored 1,124/1,500 stationary hits and 0/1,546 false positions in the matched empty control. This pair falls short of the 90% joint target because of missed or inaccurate estimates. Compare the same block in **Results → One-minute pairs**.

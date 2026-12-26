@@ -21,3 +21,30 @@ Report the cumulative number clearing each step. Also count intervals passing al
 - The one-minute study has no exits and no per-update timing measurement. Its [published joint endpoint](episodes.md#whole-take-result) uses its own original definition and remains separate.
 
 The unit of replication is never an individual frame. A failed check does not identify a cause by itself. Review the underlying hold errors, empty controls and post-exit reports separately.
+
+## Results on the same recordings
+
+The [scoring rule](https://github.com/nazeeh111/HiddenLight/commit/cc6786176561e051cdf460f89882b2ab59206618) was saved before these totals were computed. The first three columns are cumulative. On time and queued each add their own deadline to the third column. No estimate is retroactively filtered out. Numbers are counts of settings except where blocks are specified.
+
+| Readout | Hold ≥90% | Also clear control | Also clear exit and pre-entry | On time | Queued |
+|---|---:|---:|---:|---:|---:|
+| Short, compiled motion and columns / 40 | 39 | 39 | 32 | 28 | 11 |
+| Short, compiled grid and columns / 40 | 39 | 5 | 3 | 3 | 0 |
+| Panels, fixed / 160 | 85 | 41 | 36 | 27 | 8 |
+| Panels, expanded / 160 | 81 | 51 | 46 | 30 | 6 |
+| Panels, contrast / 160 | 99 | 98 | 74 | 50 | 17 |
+| Panels, checked level / 160 | 116 | 115 | 106 | 63 | 21 |
+| Panels, checked contrast / 160 | 118 | 114 | 110 | 69 | 11 |
+
+On short recordings, the compiled grid with column checks had the highest pooled timely coverage under the three limits. It also produced 83 false positions spread over 35 wholly empty recordings. The motion rule emitted in none of those controls. All 19 of its false positions followed a departure in eight occupied takes. Under that rule, all eight settings in each of quiet, ramp and step passed the joint test before timing. Seven of eight passed under sweep, and one of eight under localized interference. The four rooms and eight sessions recur across conditions.
+
+On panels, the checked contrast passed all four comparisons in 13 of 40 blocks, including just 1 of 20 at the lower incident brightness and 12 of 20 at the higher level. The checked level passed all four in 10 blocks. **No panel method passed all four comparisons within the modeled queue in any block.** The corresponding short and optical experiments have different samples, motion, holding times and computing loads.
+
+Open **Results**, select **Compiled timing** and set **Score** to **All pairs**. Choose **Local interference** to see the failure concentrated in one condition. In **Unannounced source**, choose **All blocks** or a single brightness and source schedule. Switch on the backlog model to see its effect on the deadline column. The [complete results](../results/joint.json) include all 14 short Python readouts, their grouped counts and individual pairs.
+
+Run following the [reproduction guide](reproduction.md) with the released traces.
+
+```sh
+python -m scripts.joint --out work/recomputed
+diff -u results/joint.json work/recomputed/joint.json
+```

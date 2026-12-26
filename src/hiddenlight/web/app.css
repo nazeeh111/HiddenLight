@@ -256,3 +256,9 @@ dialog #close{font-size:22px}
 #queueNote{color:var(--blue);margin:7px 0 0;font-size:13px}
 #queueLabel{margin-left:auto;color:var(--ink)}
 @media(max-width:840px){.study-controls{flex-wrap:wrap}#queueLabel{margin-left:0}}
+
+#jointControl{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;max-width:100%}
+#jointFilter{color:var(--ink);max-width:calc(100% - 44px);min-width:0}
+#jointView .comparison td:last-child{text-align:right;color:var(--ink);font-size:inherit;min-width:90px}
+#jointView .comparison td:nth-child(4){font-weight:600}
+#jointNote{color:var(--ink)}

@@ -21,7 +21,8 @@ import numpy as np
 
 from hiddenlight import content_id
 from hiddenlight import predictive as rule
-from hiddenlight.recording import digest
+from hiddenlight.recording import Geometry, digest
+from hiddenlight.simulate import _path
 
 from .. import endurance, predictive
 from ..bench import read_result, write_result
@@ -229,13 +230,31 @@ def episode(lib, i, k, tag, compiler):
         hz=25,
         spans=runlengths,
         emissions=emissions,
+        # A witness for each ordinary emission, including every withheld one.
+        evidence=[[float(r[5]), int(r[7])] for r in out if r[0] == 1],
         target=target,
         entry=[[y.x, y.z] for y in truth[60:94]] if target else [],
         max_accumulated=float(out[:, 5].max()),
     )
 
 
+def check_program(row):
+    if row["case"] == "empty":
+        if row["target"] is not None or row["entry"]:
+            raise ValueError("a programmed empty take cannot contain a target label")
+        return
+    if row["case"] not in ("hold-65", "hold-100"):
+        raise ValueError("unexpected strength")
+    # The registered path generator draws this session offset first, before noise.
+    offset = np.random.default_rng(44000 + row["block"]).uniform(-0.035, 0.035)
+    expected = np.stack([_path(t, "carry", offset)[0] for t in range(12, 47)])
+    seen = np.asarray([*row["entry"], row["target"]], float)
+    if seen.shape != expected.shape or not np.allclose(seen, expected, rtol=0, atol=1e-12):
+        raise ValueError("label differs from the programmed entry or stop")
+
+
 def decode(row):
+    check_program(row)
     spans = row["spans"]
     if not spans or any(
         a not in range(4)
@@ -258,7 +277,28 @@ def decode(row):
     if not is_empty:
         yes[12:] = True
     hit = np.zeros(1546, dtype=bool)
-    for t, x, z, r in row["emissions"]:
+    maximum = row["max_accumulated"]
+    if not 0 <= maximum <= rule.BOUNDARY + rule.HEADROOM:
+        raise ValueError("invalid maximum confirmation evidence")
+    if np.any(states[:, 1] == 1) and maximum < rule.BOUNDARY:
+        raise ValueError("strict emission below the evidence boundary")
+    # Only the wall distance changes across rooms. All takes use this fixed grid.
+    grid = Geometry().grid()
+    for (t, x, z, r), (score, probe) in zip(row["emissions"], row["evidence"], strict=True):
+        if (
+            type(probe) is not int
+            or not -1 <= probe < len(grid)
+            or not 0 <= score <= maximum
+            or (probe == -1 and score != 0)
+        ):
+            raise ValueError("invalid confirmation evidence")
+        eligible = (
+            score >= rule.BOUNDARY
+            and probe >= 0
+            and math.hypot(grid[probe, 0] - x, grid[probe, 1] - z) <= rule.MAX_JUMP_M
+        )
+        if eligible != (states[t, 1] == 1):
+            raise ValueError("strict decision differs from its score or prior location")
         if not all(math.isfinite(v) for v in (x, z, r)) or r <= 0:
             raise ValueError("invalid emission")
         if yes[t]:

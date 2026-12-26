@@ -192,7 +192,7 @@ async function run(){
   for(const c of all("[data-pair]")){c.onclick();claims.add(ids.claim.textContent);}
   assert.equal(claims.size,4);assert.equal(ids.challengeFacts.children.length,6);
   one("[data-view=studies]").onclick();clean();
-  assert.equal(ids.study.children.length,8);
+  assert.equal(ids.study.children.length,9);
   assert.equal(ids.studyRows.children.length,14);
   assert(ids.queueLabel.hidden&&ids.queueNote.hidden);
   ids.counts.onclick();assert.equal(ids.studyRows.children[0].children[3].textContent,"4,144 / 4,160");
@@ -214,6 +214,37 @@ async function run(){
   ids.study.value="6";ids.study.onchange();ids.counts.onclick();
   assert.equal(ids.studyRows.children[0].children[4].textContent,"4,757 / 7,424");
   assert.equal(ids.studyRows.children[1].children[4].textContent,"3 / 7,424");
+  ids.study.value="8";ids.study.onchange();
+  assert.equal(ids.studyRows.children.length,5);assert(!ids.queueLabel.hidden);
+  assert.match(ids.studyRows.children[4].children[2].textContent,/17,920/);
+  assert.match(ids.studyFinding.textContent,/2,880/);
+  ids.backlog.checked=true;ids.backlog.onchange();
+  assert.match(ids.studyRows.children[4].children[2].textContent,/17,920/);
+  ids.backlog.checked=false;ids.backlog.onchange();
+  const jCount=(r,c)=>ids.jointRows.children[r].children[c].textContent;
+  assert(!ids.jointControl.hidden&&ids.jointView.hidden);
+  ids.jointFilter.value="5";ids.jointFilter.onchange();
+  assert(!ids.jointView.hidden&&ids.studyTable.hidden);
+  assert.match(ids.jointNote.textContent,/four/);
+  assert.match(jCount(0,3),/ \/ 40$/);
+  ids.jointFilter.value="13";ids.jointFilter.onchange();
+  assert.match(jCount(0,3),/ \/ 5$/);
+  ids.study.value="2";ids.study.onchange();
+  assert(ids.jointView.hidden&&!ids.studyTable.hidden);
+  ids.jointFilter.value="0";ids.jointFilter.onchange();
+  assert.equal(jCount(0,1),"39 / 40");
+  assert.equal(jCount(0,3),"32 / 40");
+  assert.equal(jCount(1,3),"3 / 40");
+  assert.equal(jCount(0,5),"28 / 40");
+  ids.backlog.checked=true;ids.backlog.onchange();
+  assert.equal(jCount(0,5),"11 / 40");
+  ids.jointFilter.value="5";ids.jointFilter.onchange();
+  assert.equal(jCount(0,3),"1 / 8");
+  ids.rates.onclick();assert.equal(jCount(0,3),"12.5%");
+  ids.counts.onclick();
+  ids.study.value="4";ids.study.onchange();
+  assert(ids.jointControl.hidden&&ids.jointView.hidden&&!ids.studyTable.hidden);
+  ids.backlog.checked=false;ids.backlog.onchange();
   for(let i=0;i<ids.study.children.length;i++){
     ids.study.value=String(i);ids.study.onchange();
     if(!ids.minute.hidden){

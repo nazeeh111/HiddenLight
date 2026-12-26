@@ -17,6 +17,19 @@ All output paths must be new. The CLI accepts a recording path or one of the ten
 
 **False track after exit** opens at frame 218. The simulated object left at frame 212. The decision passes all four column checks and is wrong. Swap to the matched **Local interference, empty** take and check the same bin without the earlier trajectory. This pair was selected from test session 2011 after scoring. The recordings demonstrate a failure already counted in the results.
 
+| Recording | What to inspect |
+|---|---|
+| `stop` | Entry at frame 60, stop at 94, background step at 122, exit at 212 and return at 241 |
+| `empty` | Same programmed changes, no target. Check every position field. |
+| `post-exit` | The object has left. Inspect the two false positions at 218 and 229. |
+| `column-empty` | Same localized change without an earlier entry |
+| `faults` | Gaps, clipped returns, a moved mount and a new calibration |
+| `ambiguous` | A static excess without a witnessed entry. Compare causal abstention with the offline peak. |
+| `panel-211` and `control-211` | Compare the two-path filter with the default tracker on a simulated diffuse surface and an empty room. |
+| `panel-212` and `control-212` | The second filter returns 74 positions during the stop. Five are within 15 cm. See the false position in the empty control at 196. |
+
+**Compare rules** adds the stricter sequential decision in the lower strip. Choose **Next withheld position** to see a disagreement. On the post-exit take, confirmation suppresses both false positions and delays recovery after the return. The two localized-change recordings were selected from the test set to show this failure. The four optical recordings are also test examples selected after scoring. The other four demonstrations are outside evaluation.
+
 A ZIP includes the recording, CSV and JSON Lines decisions, per-fit background, noise, delay origins and survey diagnostics, plus a manifest with SHA-256 checks. For an exact bundled simulation it also includes `simulated-reference.json`, matched by the full input digest after inference. The frame display compares the current position with this programmed truth. Raw HLZ recordings do not contain these labels. Altering a sample or the recording identity removes the match. A completed Python `Run` checks the binding of the settings, frames, fitted arrays, decisions and policy before export or assessment. It detects accidental recombination, without authenticating an operator. To replay an export, reopen the enclosed `recording.hlz`. CSV and JSON Lines alone contain no samples. All tracks and raw slots join on zero-based `seq` and `t_ns`. The interval for offline backprojection is inclusive. Its default column-minimum 25 × 25 map estimates one stationary position across the full interval and can have a strong peak even when the causal tracker abstains. It is excluded from causal metrics.
 
 ## Four optical recordings
@@ -82,6 +95,8 @@ Use `hiddenlight replay stop --method predictive --frames` or `analyze(rec, meth
 Choose **Results**, then a study. Switch between percentages and counts to see the denominators. For example, the short-stop view reports frames before entry, after exit and throughout empty controls in the false-position denominator. The long-hold comparison uses a different schedule. The finite-panel and two-path tables share a test set and report separate timing runs. Two further pairs of conditions test displaced interference and empty-reference renewal in fresh blocks. The latency column gives host wall time at the 95th percentile. A pass for a pooled run cannot establish a live rate.
 
 For the timed compiled and optical studies, turn on **Include 25 Hz backlog**. The service clock starts when an individual update begins. The queue model also adds any time spent waiting for earlier frames, resetting at each new take. Its 95th percentile delay, on-time coverage and pass indicators update together. Settings, spatial decisions, errors and false reports stay fixed. This replay of service intervals omits USB and display time. In **Compiled timing**, compare 6,522 and 7,364 on-time hits before accounting for the queue with 5,824 and 6,495 after it.
+
+For **Short stops**, **Compiled timing** and **Unannounced source**, switch **Score** from **Frames** to **All pairs**. The first three columns show how many settings still qualify as you require a good hold, an empty control with no positions, then a clean exit and pre-entry period. Try **Local interference** on the short course. The panel experiment also offers **All blocks**, requiring all four combinations of detector and panel to pass in each geometry. These are [secondary comparisons](joint.md). The defaults of the tracker never change when you change the score view.
 
 Choose **Inspect a false position** from the short-stop study to reopen the selected test example at slot 218. An uploaded file cannot affect the study results. To export the actual measurements and decisions, switch back to Replay.
 

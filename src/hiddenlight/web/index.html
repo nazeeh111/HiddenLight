@@ -157,6 +157,7 @@
   </div>
   <div class="study-controls">
     <select id="study" aria-label="Choose simulation study"></select>
+    <label id="jointControl" hidden>Score <select id="jointFilter" aria-label="Score frames or matched recording pairs"></select></label>
     <label class="toggle" id="queueLabel" hidden><input id="backlog" type="checkbox"> Include 25 Hz backlog</label>
     <div class="tabs"><button id="rates" aria-pressed="true">Percentages</button><button id="counts" aria-pressed="false">Counts</button></div>
   </div>
@@ -189,6 +190,26 @@
      </div>
      <p id="pairExplanation"></p>
      <p>Each bar covers 25 frames. Blue shows hits, amber shows positions beyond 15 cm and pink shows false positions in the matched empty scene. Unfilled space indicates no position. The plot covers the hold. The empty score above also includes the 46 earlier frames.</p>
+    </div>
+  </section>
+  <section id="jointView" hidden>
+    <div class="study-scroll" role="region" tabindex="0" aria-label="Paired hold and false position checks">
+     <table class="comparison">
+      <thead><tr><th scope="col">Readout</th><th scope="col">Good hold</th>
+       <th scope="col">+ Empty clear</th><th scope="col">+ Exit clear</th>
+       <th scope="col">Unbroken</th><th scope="col">On time</th></tr></thead>
+      <tbody id="jointRows"></tbody>
+     </table>
+    </div>
+    <div class="study-note">
+     <div><h3>Where do pairs fail?</h3>
+       <p>Read the first three columns from left to right. A good hold needs 90% of stopped frames within 15 cm. Then require zero positions in the matched empty take. Finally, require zero positions before entry and after exit on the occupied take.</p>
+       <p id="jointNote"></p>
+     </div>
+     <div><h3>Two stricter checks</h3>
+       <p>Unbroken requires every held frame to be correct. On time requires 90% correct within 40 ms, including any wait when backlog is on. Both checks keep the two zero-error requirements. Late false positions count.</p>
+       <p>These are secondary checks on the same simulations. Choose Frames to see the original error and latency limits.</p>
+     </div>
     </div>
   </section>
   <div id="studyTable">

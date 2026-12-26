@@ -39,6 +39,11 @@ LABELS = {
     "original-expanded": "Original, expanded",
     "displaced-fixed": "Displaced, fixed",
     "displaced-expanded": "Displaced, expanded",
+    "pulse-fixed": "Five directions",
+    "pulse-expanded": "Expanded",
+    "pulse-contrast": "Contrast",
+    "pulse-level-check": "Level + panel check",
+    "pulse-contrast-check": "Contrast + panel check",
     "stale": "Stale reference",
     "renewed": "New empty reference",
 }
@@ -101,6 +106,69 @@ def add_queue(section, clocks):
         if q["fifo_p95_ms"] > 40:
             missed.append("latency")
         m["queue"] = dict(timely=q["fifo_timely"], p95_ms=q["fifo_p95_ms"], failed=missed)
+
+
+def pair_options(group, source, prefix="", optical=False):
+    """Match methods by key. Never infer the table order from a serialized mapping."""
+    methods = {
+        LABELS["pulse-" + k] if optical else LABELS[k.removeprefix(prefix)]: v
+        for k, v in source.items()
+        if k.startswith(prefix) and (prefix or not k.startswith("native-"))
+    }
+    chosen = [methods[row["name"]] for row in group["rows"]]
+    options = []
+
+    def add(title, path, blocks=False):
+        rows = []
+        for record in chosen:
+            d = record
+            for k in path:
+                d = d[k]
+            if not (
+                0
+                <= d["queued"]
+                <= d["timely"]
+                <= d["joint"]
+                <= d["clear_control"]
+                <= d["held"]
+                <= d["n"]
+                and 0 <= d["unbroken"] <= d["joint"]
+                and d["n"]
+            ):
+                raise ValueError("inconsistent paired counts")
+            rows.append(d)
+        if len({v["n"] for v in rows}) != 1:
+            raise ValueError("unmatched paired scope")
+        options.append(dict(title=title, rows=rows, blocks=blocks))
+
+    add("All pairs", ["all"])
+    if optical:
+        for k, label in [
+            ("lamp", "Lamp only"),
+            ("early", "Early source"),
+            ("unlit", "During stop"),
+            ("both", "Source and lamp"),
+        ]:
+            add(label, ["by_condition", k])
+        add("All blocks", ["blocks"], True)
+        for k, label in [
+            ("lamp", "Lamp"),
+            ("early", "Early"),
+            ("unlit", "During stop"),
+            ("both", "Both"),
+        ]:
+            for v in [600, 1200]:
+                add(f"{label} · {v} · blocks", ["by_cell", f"{k}-{v}"], True)
+    else:
+        for key, label in [
+            ("quiet", "Quiet"),
+            ("ramp", "Ramp"),
+            ("step", "Step"),
+            ("sweep", "Sweep"),
+            ("local", "Local interference"),
+        ]:
+            add(label, ["by_drift", key])
+    group["joint"] = options
 
 
 def evidence():
@@ -210,6 +278,31 @@ def evidence():
         groups[5], [extra["generalization-" + key.split("-")[0]][key.split("-")[1]] for key in four]
     )
     attach(6, "refresh", ["stale", "renewed"])
+    experiment = read("pulse")
+    profiles = experiment["profiles"]
+    arms = experiment["arms"]
+    result = profiles["contrast-check"]
+    period = result["change"]
+    description = (
+        "The panel check tests whether an entering reflector explains a change better than a new interference source. "
+        "The main window starts the instant the source appears during a stop. "
+        f"Checked contrast localized {period['hits']:,} of {period['slots']:,} frames in those windows, including any selection delay. "
+        f"It produced a position in {result['false_empty_takes']} of 80 entirely empty takes. "
+        "The table also counts all other frames in the study."
+    )
+    fresh = group(
+        "Unannounced source",
+        "240 takes · 40 new blocks · common 624 states · one thread",
+        description,
+        {"pulse-" + k: profiles[k] for k in arms},
+        ["pulse-" + k for k in arms],
+    )
+    add_queue(fresh, [profiles[k]["queue"] for k in arms])
+    groups.append(fresh)
+    paired = read("joint")
+    pair_options(first, paired["short"])
+    pair_options(clock, paired["short"], prefix="native-")
+    pair_options(fresh, paired["pulse"], optical=True)
     return dict(source="simulation", studies=groups, reports=files)
 
 
