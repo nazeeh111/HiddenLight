@@ -1,0 +1,38 @@
+# Does an entire empty take stay clear?
+
+A pooled count can hide short false tracks in every recording. In the [first 24 long controls](../results/predictive.json), the default tracker emitted at least once in all 24. The stricter tracker emitted in none. Even under independent trials, zero events in 24 empties admits an upper 95% endpoint of 11.7% per take. This motivates a fresh, fixed-size simulation. No parameter of either tracker changes.
+
+## Design set before the run
+
+Take blocks 301–600 of [the cycling generator](../experiments/endurance.py), without overlap with the 24-block study. In every block, acquire one empty take with the same programmed step, sinusoid, moving component and changing affected column. This gives 75 draws per possible starting column. In blocks 301–330, include matching occupied takes at both 65% and 100% of nominal amplitude. This fixed subset measures the cost in missed targets. Pair the lighting and the two reference acquisitions within a block. Keep those samples out of the inference score until their prescribed arrival. The two methods share a proposal and each receives the same measurement budget. No threshold, stopping rule or hold interval depends on an outcome.
+
+Each take contains 24 wall and 24 empty reference samples at 25 Hz, then 1,546 scene slots. An occupied take begins with 12 empty slots, enters over 34 slots and holds for 1,500 slots, or one minute. No departure is included here. Count every false position, including one isolated estimate. The primary failure event is **any position during a wholly empty take**. Report early empty errors on occupied takes separately. Report unbroken holds, position hits within 15 cm, longest gaps, and the number of matched blocks satisfying both at least 90% localized stationary slots and no output during the empty control. The last threshold defines a summary measure only.
+
+## Statistical scope
+
+For each method separately, let X be the number of empty takes with an emission and n = 300. Let p denote the mean event probability over the design. Assume independent simulation draws across blocks. For a measured proportion q = X/n below p, the probability of seeing at most X failures is bounded by
+
+```text
+exp(−n D(q || p)),   D(q || p) = q log(q/p) + (1−q) log((1−q)/(1−p)).
+```
+
+This follows from the exponential moment of a sum of independent indicators. For a fixed negative tilt, the log of a Bernoulli moment is concave in its success probability. The moment is therefore bounded by that of n common-risk trials with mean p. Optimizing the exponential bound gives the displayed expression. Invert it at 0.05 for a one-sided, pointwise upper endpoint. The endpoint is 1 when every take fails. At zero events the expression reduces to 1 − 0.05^(1/n), approximately 0.994% for 300. This sample size allows the stated model to clear a 1% upper limit if all 300 empties stay clear. No independence of consecutive frames is assumed. This does not control unknown clutter, hardware, multiple choices of method or repeated runs selected after inspecting outcomes.
+
+## Independent implementation check
+
+The [C++17 extension](../experiments/fast/confirm.cpp) processes only intact simulated takes. It shares the verified grid update and adds the predictable probe, accumulation, resets and separate history of supported estimates. The wrapper groups calls to save interpreter overhead. It exposes no following frame to the current computation. It makes no timing claim.
+
+Before opening these blocks, compare it to the original Python decisions in blocks 81, 92 and 104, all four cases each. Require the same input identity, every decision state and every 15 cm hit classification. Check the maximum discrepancy in location, radius, probe position, accumulated evidence and probe support is below 0.0001 in the corresponding units. Stop if a profile, sample or equivalence check fails. A comparison on 12 prior takes cannot certify equivalence on every possible input. Report this as an experiment with the native implementation.
+
+## Reproduce
+
+Run from a checkout with the [one-thread environment](reproduction.md#host-and-dependencies). The check and test require a C++17 compiler on macOS or Linux. The last command needs only NumPy and the released traces.
+
+```sh
+python -m scripts.repeat_episodes work/repeated-episodes
+python -m experiments.fast.episodes audit
+```
+
+The first command cross-checks the local compiler and writes a local equivalence receipt before running any new episodes. Use a fresh directory for each toolchain. It never replaces the published receipt. The second command checks the published arithmetic.
+
+The trace stores paired state runs followed by a sparse table of emitted coordinates. Each run contains the ordinary state index, the stricter state index and the number of consecutive slots. Coordinates use zero-based scene indices. If the stricter rule emits, its coordinates are identical to the corresponding proposal. The true position is stored once for the hold and explicitly for entry. Unknown or invalid input aborts this special-purpose experiment. The instrument's general error handling is separate.

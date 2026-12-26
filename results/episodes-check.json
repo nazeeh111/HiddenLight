@@ -1,0 +1,199 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "maximum_fields": [
+    "position_m",
+    "radius_m",
+    "accumulated",
+    "probe_support",
+    "probe_position_m"
+  ],
+  "protocol": "ba8a4e47cc502045315299f0a52d5191cd8ce8b73977dd70291b9a331a92903a",
+  "rows": [
+    {
+      "block": 81,
+      "case": "empty",
+      "hit_changes": 0,
+      "maxima": [
+        9.6610414416052e-08,
+        9.43528203206645e-08,
+        7.105427357601002e-15,
+        4.440892098500626e-15,
+        0.0
+      ],
+      "reference": "24efc8f527a1c14d5e0217147847bbfb13778e82228f101070893055285579d3",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 81,
+      "case": "hold-65",
+      "hit_changes": 0,
+      "maxima": [
+        3.552128677730379e-07,
+        3.531440135873254e-07,
+        1.199040866595169e-14,
+        1.3322676295501878e-14,
+        0.0
+      ],
+      "reference": "0ace351573a2c1973d6e511dc43afd3985bc02da2c2ef3758b832f4fa07443de",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 81,
+      "case": "hold-100",
+      "hit_changes": 0,
+      "maxima": [
+        3.4521856847436085e-07,
+        3.437831601477148e-07,
+        1.7763568394002505e-14,
+        1.4210854715202004e-14,
+        0.0
+      ],
+      "reference": "518fddadeb46b0c385c554f51c009db02cfee815f82d79af94a1f41f65c4b4bc",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 81,
+      "case": "stop",
+      "hit_changes": 0,
+      "maxima": [
+        2.717106774487163e-07,
+        2.7117335277271337e-07,
+        5.329070518200751e-15,
+        1.4210854715202004e-14,
+        0.0
+      ],
+      "reference": "ad72a1314a3ba119870d554fb4111f8b12c478a770e5a4b0cec32cf6deb68ebd",
+      "slots": 242,
+      "states": 0
+    },
+    {
+      "block": 92,
+      "case": "empty",
+      "hit_changes": 0,
+      "maxima": [
+        7.565617952242005e-08,
+        5.571873448045883e-08,
+        3.552713678800501e-15,
+        3.9968028886505635e-15,
+        0.0
+      ],
+      "reference": "eb9fceb5535480ae3f9908f615103a41200f8333c861d4eaa6381184d98452be",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 92,
+      "case": "hold-65",
+      "hit_changes": 0,
+      "maxima": [
+        5.442868415042524e-07,
+        5.425488116689303e-07,
+        1.5987211554602254e-14,
+        7.993605777301127e-15,
+        0.0
+      ],
+      "reference": "58a2f4fd3e94c15b09f838313a763847dcb290ac790fe7d57f4e710b69a26d20",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 92,
+      "case": "hold-100",
+      "hit_changes": 0,
+      "maxima": [
+        3.7468651443234995e-07,
+        3.745254389814212e-07,
+        1.4210854715202004e-14,
+        1.2434497875801753e-14,
+        0.0
+      ],
+      "reference": "6b0cfee02b8229d4f6e075bbe5b38c33f55196dd8ff55e49da11fbc34ab0ac9b",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 92,
+      "case": "stop",
+      "hit_changes": 0,
+      "maxima": [
+        1.6482665232777282e-07,
+        1.6413298720152625e-07,
+        2.4868995751603507e-14,
+        7.993605777301127e-15,
+        0.0
+      ],
+      "reference": "5fa5806a5b28b3ba0c854136c9c269d45339505ccffa2f87813299a1b3cc0c0d",
+      "slots": 242,
+      "states": 0
+    },
+    {
+      "block": 104,
+      "case": "empty",
+      "hit_changes": 0,
+      "maxima": [
+        1.0718223036670207e-07,
+        1.0715442593650648e-07,
+        8.881784197001252e-15,
+        4.884981308350689e-15,
+        0.0
+      ],
+      "reference": "d98410e0e8b87816f680af08bd31f3316b67f781a779a4b666e2d3527b9c88ce",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 104,
+      "case": "hold-65",
+      "hit_changes": 0,
+      "maxima": [
+        4.998080604376877e-07,
+        4.998019630941819e-07,
+        2.4868995751603507e-14,
+        6.661338147750939e-15,
+        0.0
+      ],
+      "reference": "2c2fa22b1fc4e3471d57b69c0bc85c68a8d3b151091fbd0ec4d4341091e18ed9",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 104,
+      "case": "hold-100",
+      "hit_changes": 0,
+      "maxima": [
+        4.565899542882621e-07,
+        4.5638936072012193e-07,
+        1.1546319456101628e-14,
+        9.769962616701378e-15,
+        0.0
+      ],
+      "reference": "ef291c37c13cb76b6c95765fb77f8c7d43a28fad553e7cec5338af961731c8e4",
+      "slots": 1546,
+      "states": 0
+    },
+    {
+      "block": 104,
+      "case": "stop",
+      "hit_changes": 0,
+      "maxima": [
+        1.837727438084238e-07,
+        1.8231824887304793e-07,
+        1.2434497875801753e-14,
+        7.993605777301127e-15,
+        0.0
+      ],
+      "reference": "672e60a4a5ffba0648231463507953cf6611656e86b3ecee50717897eaf4c892",
+      "slots": 242,
+      "states": 0
+    }
+  ],
+  "scope": "native implementation check on prior simulated blocks",
+  "selection": [
+    81,
+    92,
+    104
+  ]
+}
