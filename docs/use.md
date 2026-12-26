@@ -13,7 +13,7 @@ hiddenlight reconstruct stop 124 172 --out image.json
 hiddenlight serve --file captures-new.hlz
 ```
 
-All output paths must be new. The CLI accepts a recording path or one of the four built-in examples. Use arrow keys to step, space to play, or choose a frame by number. The timeline counts every slot including references, losses and gaps. The replay starts paused at an informative frame. Its full-history strip is a navigation aid, unavailable to the online filter.
+All output paths must be new. The CLI accepts a recording path or one of the four built-in examples. Use arrow keys to step, space to play, or choose a frame by number. For the two built-in step recordings, **Compare empty scene** or **Compare stop and return** overlays the other trace in amber and adds a second decision strip below the first. **Swap recordings** exchanges the roles. The app checks both clocks, profile, fit IDs and policy before comparing. Only the selected recording is exported. The timeline counts every slot including references, losses and gaps. The replay starts paused at an informative frame. Its full-history strip is a navigation aid, unavailable to the online filter.
 
 A ZIP includes the recording, CSV and JSON Lines decisions, per-fit background, noise, delay origins and survey diagnostics, plus a manifest with SHA-256 checks. To replay an export, reopen the enclosed `recording.hlz`. CSV and JSON Lines alone contain no samples. All tracks and raw slots join on zero-based `seq` and `t_ns`. The interval for offline backprojection is inclusive. Its default column-minimum 25 × 25 map estimates one stationary position across the full interval and can have a strong peak even when the causal tracker abstains. It is excluded from causal metrics.
 

@@ -6,6 +6,8 @@ HiddenLight is a local time-of-flight instrument for inspecting that question on
 
 The four replay examples and the two-view experiment are **simulated**. The separate [consumer-nlos](https://github.com/sidsoma/consumer-nlos/tree/15314de422a765a2d1b72ea7037dfafb2f908d7c) replay uses published, preprocessed measurements. No new physical measurements were made. Live acquisition, optical timing and tracking performance on a real kit remain unverified.
 
+![Frame 150 from the two simulated recordings. The top timeline retains the stopped object through a level change. The lower timeline withholds positions in the empty control.](docs/replay.png)
+
 ## Try it without a sensor
 
 Use Python 3.11 or later. From a checkout, run
@@ -28,7 +30,7 @@ Open [the local instrument](http://127.0.0.1:8765/). The default server does not
 | `faults` | Gaps, clipped returns, a moved mount and a new calibration |
 | `ambiguous` | A static excess without a witnessed entry. Compare causal abstention with the offline peak. |
 
-Switch between raw values and residuals. Select a zone in the heatmap to follow the corresponding wall spot. The 90% radius describes conditional model spread. It needs independent coverage checks before it can be interpreted as an error bound.
+Select **Compare empty scene** to align the two traces at the same bin. The upper strip follows the selected recording. The dashed amber line and lower strip show its matched comparison. **Swap recordings** preserves the frame and zone. Switch between raw values and residuals. Select a zone in the heatmap to follow the corresponding wall spot. The 90% radius describes conditional model spread. It needs independent coverage checks before it can be interpreted as an error bound.
 
 ```python
 from hiddenlight import analyze, demo, reconstruct

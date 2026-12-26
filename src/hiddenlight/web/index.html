@@ -29,7 +29,8 @@
  <div class="scope">
   <div class="select-row"><select id="recording" aria-label="Recording"><option>Opening recording…</option></select>
   <span id="origin">Local workspace</span></div>
-  <div class="metadata" id="meta">Reading frames…</div>
+  <div class="summary-line"><div class="metadata" id="meta">Reading frames…</div>
+    <button id="compare" class="outline" aria-pressed="false" aria-controls="match" hidden>Compare empty scene</button></div>
  </div>
  <div role="alert" id="error" hidden></div>
  <section id="replay" data-page>
@@ -38,6 +39,11 @@
    <div id="action">Checking calibration and frame order…</div></div>
    <dl><div><dt>Position X</dt><dd id="x">—</dd></div><div><dt>Depth Z</dt><dd id="z">—</dd></div>
    <div><dt>90% spread</dt><dd id="radius">—</dd></div><div><dt>Peak score</dt><dd id="score">—</dd></div></dl>
+  </div>
+  <div id="match" hidden>
+   <div><span id="primaryName"></span><span id="matchedName"></span></div>
+   <span id="comparisonReadout"></span>
+   <button id="swap" title="Make the comparison the main recording and keep this frame">Swap recordings ⇄</button>
   </div>
   <div class="pair">
    <section class="panel geometry">
@@ -96,7 +102,7 @@
   </div>
   <div class="guide">
    <div><h2 id="claim">Loading comparison…</h2><p id="interpret"></p>
-   <p>Both heatmaps use the same scale. Blue indicates a positive residual and amber a deficit. Values beyond eight noise units are clipped for display.</p></div>
+   <p>The rule found a position in 7 of 400 simulated empty scenes with sensor-fixed echoes. Its 1% nominal level applies only to the two specified null models.</p><p>Both heatmaps use the same scale. Blue indicates a positive residual and amber a deficit. Values beyond eight noise units are clipped for display.</p></div>
    <dl class="panel fact-list" id="challengeFacts"></dl>
   </div>
  </section>
@@ -104,7 +110,7 @@
   <div class="guide"><div><h2>Stationary reconstruction</h2><p>Combine a fixed interval, including future frames. Use only a period when the object could have stayed still.</p>
     <p>A delayed peak can also come from clutter. This offline image never changes the online track.</p>
     <form id="interval"><label>Estimator <select id="estimator"><option value="column-min">Column minimum</option><option value="projected">Projected mean</option></select></label><label>First frame <input type="number" id="first" min="0" required></label><label>Last frame <input type="number" id="last" min="1" required></label>
-    <button class="primary" id="rebuild">Reconstruct</button></form><p id="offlineHint"></p></div>
+    <button class="primary" id="rebuild">Reconstruct</button></form><p id="offlineHint"></p><label id="preset" hidden>Estimator <select id="presetMethod"><option value="column-min">Column minimum</option><option value="projected">Projected mean</option></select></label></div>
     <div class="panel off-panel"><h3>Evidence by position</h3><canvas id="image" aria-label="Offline reconstruction on a 25 by 25 position grid"></canvas><p id="offResult" role="status">Select a scene interval outside calibration.</p></div>
   </div>
  </section>

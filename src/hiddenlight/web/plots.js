@@ -97,7 +97,7 @@ function intensity(n) {
   return 'rgb('+a.map((c,i)=>Math.round([26,27,31][i]+(c-[26,27,31][i])*t)).join(',')+')';
 }
 function clean(n){return Number.isInteger(n)?n:String(Math.round(n*10)/10)}
-function histogramPlots(data,f,zone,signal,hover) {
+function histogramPlots(data,f,zone,signal,hover,other=null) {
   const {w,h,line,label,rect}=panel("heat"), p=panel("trace"), bins=data.settings.bins;
   const left=39,gap=(w-left-5)/bins,row=(h-6)/16;
   const bg=data.backgrounds[f.calibration], delta=signal==="delta" && bg;
@@ -115,7 +115,9 @@ function histogramPlots(data,f,zone,signal,hover) {
   for(const y of [zone*row+2.5,(zone+1)*row+2.5])line(left,y,w-5,y,"#e3ecf6",1);
   rect(left-5,zone*row+3,3,row-1,blue);
   const trace=a[zone];
-  const high=Math.max(1,...trace),low=Math.min(0,...trace);
+  const pair=other?.frames[f.seq];
+  const overlay=pair?pair.hist[zone].map((x,b)=>x-(delta?other.backgrounds[pair.calibration][zone][b]:0)):[];
+  const high=Math.max(1,...trace,...overlay),low=Math.min(0,...trace,...overlay);
   const d=(high-low)/3, power=10**Math.floor(Math.log10(d));
   const step=[1,2,2.5,5,10].find(x=>x*power>=d)*power;
   const top=Math.ceil(high/step)*step, base=Math.floor(low/step)*step;
@@ -130,19 +132,26 @@ function histogramPlots(data,f,zone,signal,hover) {
     p.label(j,X(j),p.h-7,muted,"center");
   }
   p.label("Bin",w-4,p.h-7,muted,"right");
+  if(overlay.length){
+    p.g.save();p.g.setLineDash([4,3]);
+    for(let i=1;i<bins;i++)p.line(X(i-1),Y(overlay[i-1]),X(i),Y(overlay[i]),"#e5b75e",1.5);
+    p.g.restore();
+  }
   for(let i=1;i<bins;i++)p.line(X(i-1),Y(trace[i-1]),X(i),Y(trace[i]),blue,1.7);
   const b=hover??trace.indexOf(Math.max(...trace));
   p.line(X(b),5,X(b),p.h-22,"#797e8a");
+  if(overlay.length)p.dot(X(b),Y(overlay[b]),3,"#e5b75e");
   p.dot(X(b),Y(trace[b]),3,ink);
   line(X(b),0,X(b),h,"#e1ecf88c");
-  return {delta, value:(hover===null?"Peak":"Bin")+" "+b+" · "+clean(trace[b]),
+  return {delta,compare:overlay.length?"Bin "+b+" · "+clean(overlay[b]):null, value:(hover===null?"Peak":"Bin")+" "+b+" · "+clean(trace[b]),
     caption:(delta?"Empty subtracted":"As recorded")+" · "+(data.settings.unit==="simulated_counts"?"simulated counts":data.settings.unit),
     limit:clean(limit)};
 }
-function stripPlot(data,index) {
+function stripPlot(data,index,other=null) {
   const {w,h,line,label,rect}=panel("strip"),n=data.frames.length;
   const gap=(w-2)/n;
-  data.frames.forEach((f,i)=>rect(1+i*gap,12,gap+.45,20,Palette[f.state]));
+  data.frames.forEach((f,i)=>rect(1+i*gap,other?8:12,gap+.45,other?12:20,Palette[f.state]));
+  if(other)other.frames.forEach((f,i)=>rect(1+i*gap,24,gap+.45,12,Palette[f.state]));
   const x=1+(index+.5)*gap;
   line(x,4,x,40,ink,2);rect(x-3,3,6,4,ink);
   const count=w>750?8:w>450?6:4;

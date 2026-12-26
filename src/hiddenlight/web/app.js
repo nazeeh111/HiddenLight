@@ -9,11 +9,45 @@ const sourceNames={simulation:"Simulation",device:"Device recording","serial-fix
 const markers={
  stop:[[0,"Wall"],[24,"Empty reference"],[60,"Entry"],[94,"Stop"],[122,"Background step"],[212,"Exit"],[241,"Return"]],
  empty:[[0,"Wall"],[24,"Empty reference"],[48,"Empty scene"],[122,"Background step"],[185,"Second change"]],
- faults:[[60,"Entry"],[108,"Dropped frames"],[138,"Saturation"],[180,"Mount shift"],[225,"New calibration"],[289,"Return"]],
+ faults:[[60,"Entry"],[108,"Dropped frames"],[137,"Saturation"],[180,"Mount shift"],[225,"New calibration"],[289,"Return"]],
  ambiguous:[[24,"Empty reference"],[60,"Static onset"],[122,"Background step"]]
 };
 let statusData,data,key="",index=0,zone=6,hover=null,signal="delta",view="replay",playing=false,serial=0,off=null;
-let start,startingFrame,urls=[];
+let start,startingFrame,urls=[],other=null,intervalRevision=0;
+const partners={stop:"empty",empty:"stop"};
+// Only bundled matched simulations can be overlaid. Decisions are already final.
+function checkPair(a,b){
+  if(a.source!=="simulation"||b.source!=="simulation"||a.profile!==b.profile||
+    a.method!==b.method||a.policy.id!==b.policy.id||a.slots!==b.slots||
+    a.frames.some((f,i)=>{
+      const g=b.frames[i];
+      return !g||f.t_ns!==g.t_ns||f.seq!==g.seq||f.phase!==g.phase||
+        f.calibration!==g.calibration||!f.hist||!g.hist;
+    }))throw new Error("Frame clocks, geometry, policy and reference fits must match.");
+}
+function pairControls(){
+  const toggle=$("compare");
+  toggle.hidden=view!=="replay"||!partners[key];
+  toggle.disabled=$("recording").disabled;
+  toggle.setAttribute("aria-pressed",String(!!other));
+  toggle.textContent=other?"Close comparison":key==="stop"?"Compare empty scene":"Compare stop and return";
+  $("match").hidden=!other;
+  if(other){
+    $("primaryName").textContent=statusData.names[key];
+    $("matchedName").textContent=statusData.names[partners[key]];
+  }
+}
+async function compare(){
+  if(other){other=null;pairControls();render();return;}
+  const partner=partners[key],rev=serial;
+  if(!partner)return;
+  $("compare").disabled=true;$("compare").textContent="Matching frames…";
+  try{
+    const b=offlineData?offlineData.runs[partner].run:await request("/api/run?key="+partner);
+    if(rev!==serial)return;
+    checkPair(data,b);other=b;
+  }finally{if(rev===serial){pairControls();render();}}
+}
 function alertMessage(message=""){$("error").textContent=message;$("error").hidden=!message;}
 async function request(url,body=null){
   const options=body===null?{}:{method:"POST",headers:{"X-HiddenLight":token},body:body instanceof File?body:JSON.stringify(body)};
@@ -61,6 +95,7 @@ function setView(next){
   document.querySelector(".scope").hidden=independent;
   document.querySelector(".tools").hidden=independent;
   $("footMode").hidden=independent;
+  pairControls();
   if(view==="challenge")guard(loadVisits)();
   document.title="HiddenLight · "+$("title").textContent;
   render();
@@ -96,11 +131,16 @@ function render(){
     if(button.dataset.signal==="raw")button.textContent=indexed?"Processed":"Raw";
   });
   mapPlot(data,index,zone,$("ray").checked);
-  const values=histogramPlots(data,f,zone,signal,hover);
+  const values=histogramPlots(data,f,zone,signal,hover,other);
+  if(other){
+    const g=other.frames[index];
+    const position=g.x_m===null?"":" · "+g.x_m.toFixed(2)+", "+g.z_m.toFixed(2)+" m";
+    $("comparisonReadout").textContent="Lower strip · "+names[g.state]+position+" · "+values.compare;
+  }
   $("bin").textContent=values.value;
   $("unit").textContent=values.caption;
   $("gate").textContent=f.hist?"Color max "+values.limit:"Gap";
-  stripPlot(data,index);
+  stripPlot(data,index,other);
 }
 function seek(n){index=Math.max(0,Math.min(data.frames.length-1,Math.round(n)||0));render();}
 function pause(){
@@ -162,18 +202,21 @@ function showOffline(result){
     "Candidate at X "+result.estimate_m[0].toFixed(2)+" m, Z "+result.estimate_m[1].toFixed(2)+" m":"No peak above the offline threshold")+
     " · score "+result.peak_score.toFixed(1)+" · "+result.used+" usable frames · "+result.skipped+" skipped":"Select a scene interval outside calibration.";
 }
-async function openRecording(next){
+async function openRecording(next,swap=false){
   const revision=++serial;pause();alertMessage();
+  const prior=data;const paired=swap&&other&&partners[key]===next;
+  ++intervalRevision;
+  $("compare").disabled=true;
   $("recording").disabled=true;$("play").disabled=true;$("export").disabled=true;
   $("meta").textContent="Reading frames…";
   try{
-    const item=offlineData?offlineData.runs[next].run:await request("/api/run?key="+encodeURIComponent(next));
+    const item=paired?other:offlineData?offlineData.runs[next].run:await request("/api/run?key="+encodeURIComponent(next));
     if(revision!==serial)return;
-    data=item;key=next;
+    data=item;key=next;other=paired?prior:null;
   }finally{
     if(revision===serial){
       $("recording").disabled=false;$("play").disabled=!data;$("export").disabled=!data;
-      $("recording").value=key;
+      $("recording").value=key;pairControls();
       $("meta").textContent=data?data.settings.zones+" zones · "+data.settings.bins+" bins · "+(data.clock==="index-only"?"Frame order only":data.settings.hz+" Hz requested"):"Recording unavailable";
     }
   }
@@ -192,7 +235,7 @@ async function openRecording(next){
     const b=make("button",label);b.onclick=()=>{pause();seek(slot);};$("events").append(b);
   }
   $("footMode").textContent=data.clock==="index-only"?"Recorded estimates · no independent truth · 14 fps display only":
-    (offlineData?"Standalone replay":"Local workspace")+" · "+data.method+" · spread describes the model, not a guarantee";
+    (offlineData?"Standalone replay":"Local workspace")+" · "+data.method+" · spread shows conditional model uncertainty";
   details();
   const offlineBlocked=data.clock==="index-only"||!data.history.length;
   const begin=data.frames.findIndex(f=>f.phase==="track");
@@ -200,11 +243,15 @@ async function openRecording(next){
   $("last").value=markers[key]?172:Math.min(last,Math.max(0,begin)+49);
   $("interval").hidden=offlineBlocked||!!offlineData;
   $("offlineHint").textContent=offlineBlocked?"A full raw recording with valid calibration is required.":offlineData?
-    "Column minimum · frames 124–172. Use the local server to change the interval.":"X runs across the wall. Z increases down the image. Both axes are in metres.";
+    "Frames 124–172. Use the local server to change the interval.":"X runs across the wall. Z increases down the image. Both axes are in metres.";
+  $("preset").hidden=!offlineData||offlineBlocked;
+  $("presetMethod").value="column-min";
   showOffline(offlineData?.runs[key].offline||null);
   if(offlineBlocked)$("offResult").textContent="No calibrated interval available.";
-  zone=6;$("zone").value=zone;hover=null;signal="delta";
-  index=markers[key]? (key==="faults"?138:150):Math.max(0,Math.round(last/2));
+  if(!paired){
+    zone=6;$("zone").value=zone;hover=null;signal="delta";
+    index=markers[key]? (key==="faults"?138:150):Math.max(0,Math.round(last/2));
+  }
   render();
 }
 function mode(){
@@ -276,6 +323,12 @@ async function init(){
   all("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
   all("[data-stage]").forEach(b=>b.onclick=guard(()=>captureStage(b.dataset.stage)));
   $("review").onclick=guard(async()=>{await openRecording(statusData.job.source);setView("replay");});
+  $("compare").onclick=guard(compare);
+  $("swap").onclick=guard(()=>openRecording(partners[key],true));
+  $("presetMethod").onchange=()=>{
+    const sample=offlineData.runs[key];
+    showOffline($("presetMethod").value==="projected"?sample.projected:sample.offline);
+  };
   $("recording").onchange=guard(()=>openRecording($("recording").value));
   $("open").onclick=()=>$("input").click();
   $("input").onchange=guard(async()=>{
@@ -301,14 +354,14 @@ async function init(){
     };
     $(id).onpointerleave=()=>{hover=null;render();};
   }
-  $("interval").oninput=()=>showOffline(null);
+  $("interval").oninput=()=>{++intervalRevision;showOffline(null);};
   $("interval").onsubmit=guard(async e=>{
-    e.preventDefault();const revision=serial;
+    e.preventDefault();const revision=++intervalRevision;
     $("rebuild").disabled=true;showOffline(null);$("offResult").textContent="Combining samples…";
     try{
       const result=await request("/api/offline?key="+encodeURIComponent(key),{first:Number($("first").value),last:Number($("last").value),estimator:$("estimator").value});
-      if(revision===serial)showOffline(result);
-    }catch(error){showOffline(null);throw error;}
+      if(revision===intervalRevision)showOffline(result);
+    }catch(error){if(revision===intervalRevision){showOffline(null);throw error;}}
     finally{$("rebuild").disabled=false;}
   });
   document.addEventListener("keydown",e=>{

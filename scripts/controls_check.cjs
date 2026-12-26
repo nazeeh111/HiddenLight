@@ -1,0 +1,143 @@
+/* Exercise the actual standalone controllers against small DOM test doubles and a
+   native canvas. This checks data and events. It cannot check a browser's layout.
+   After hiddenlight standalone work/HiddenLight.html, install @napi-rs/canvas
+   locally and run node scripts/controls_check.cjs work/HiddenLight.html */
+"use strict";
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const vm = require("node:vm");
+const { createCanvas } = require("@napi-rs/canvas");
+const source = readFileSync(process.argv[2],"utf8");
+const scripts = [...source.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
+const data = scripts.find(m=>m[1].includes('id="embedded"'))[2];
+const code = scripts.filter(m=>!m[1]).map(m=>m[2]);
+assert.equal(code.length,2);
+assert(!source.includes('src="app.js"')&&!source.includes("LOCAL_TOKEN"));
+
+class Control {
+  constructor(){
+    this.attrs = {};
+    this.dataset = {};
+    this.children = [];
+    this.hidden = this.disabled = false;
+  }
+  setAttribute(k,v){ this.attrs[k]=v; }
+  removeAttribute(k){ delete this.attrs[k]; }
+  append(...nodes){ this.children.push(...nodes); }
+  replaceChildren(...nodes){ this.children=nodes; }
+  add(node){ this.append(node); }
+  showModal(){ this.open=true; }
+  close(){ this.open=false; }
+  matches(){ return false; }
+  querySelector(q){ assert.equal(q,"path");return new Control(); }
+}
+const ids={}, indexed=[], classes={};
+const sizes = {map:[608,306],heat:[608,159],trace:[608,105],strip:[1216,65],
+  image:[511,340],initial:[608,216],follow:[608,216]};
+for(const [,tag,attrs] of source.matchAll(/<(button|input|div|canvas|nav|a|select|p|article|section|dialog|dl|span|label|h1|h2|h3|b|dd|form)\b([^>]*)>/g)){
+  const attr=k=>attrs.match(new RegExp('\\b'+k+'="([^"]+)"'))?.[1];
+  const id=attr("id"), el=new Control();
+  el.id=id;
+  el.title=attr("title");
+  el.disabled=/\bdisabled\b/.test(attrs);
+  el.hidden=/\bhidden\b/.test(attrs);
+  el.value=attr("value")||"";
+  for(const [,k,v] of attrs.matchAll(/data-(\w+)(?:="([^"]+)")?/g))el.dataset[k]=v||"";
+  if(Object.keys(el.dataset).length)indexed.push(el);
+  if(attr("class"))classes[attr("class")]=el;
+  if(!id)continue;
+  assert(!ids[id],"duplicate "+id);
+  if(tag==="canvas"){
+    const [w,h]=sizes[id];
+    ids[id]=Object.assign(createCanvas(w,h),{clientWidth:w,clientHeight:h});
+  }else ids[id]=el;
+}
+ids.embedded={textContent:data};
+ids.play.lastElementChild=new Control();
+ids.ray.checked=true;
+ids.rate.value="1";
+const $=id=>{ assert(id in ids,"unknown element "+id); return ids[id]; };
+function all(q){
+  const [,k,v]=q.match(/^\[data-(\w+)(?:=(\w+))?\]$/);
+  return indexed.filter(el=>k in el.dataset && (!v||el.dataset[k]===v));
+}
+const one=q=>q.startsWith(".")?classes[q.slice(1)]:q.startsWith("meta")?{content:"standalone"}:all(q)[0];
+const events={},blobs=new Map();
+let raf;
+const document={getElementById:$,querySelector:one,querySelectorAll:all,
+  createElement:()=>new Control(),createTextNode:s=>s,fonts:{ready:Promise.resolve()},
+  addEventListener:(k,f)=>events[k]=f};
+const context=vm.createContext({
+  document, window:{devicePixelRatio:1,addEventListener:(k,f)=>events[k]=f},
+  performance:{now:()=>0}, requestAnimationFrame:f=>{raf=f;},
+  Option:class {constructor(text,value){this.text=text;this.value=value;}},
+  atob, Blob, URL:{createObjectURL:b=>{const u="blob:"+blobs.size;blobs.set(u,b);return u;},revokeObjectURL:u=>blobs.delete(u)},
+  fetch:()=>{throw Error("unexpected network access");}
+});
+for(const text of code)vm.runInContext(text,context);
+const clean=()=>assert.equal(ids.error.textContent,"",ids.error.textContent);
+async function run(){
+  await new Promise(resolve=>setImmediate(resolve));
+  clean();
+  assert.equal(ids.recording.value,"stop");
+  assert.equal(ids.state.textContent,"Tracking");
+  assert.equal(ids.frame.value,150);
+  ids.zone.value=11;ids.zone.onchange();
+  ids.frame.value=123;ids.frame.onchange();
+  await ids.compare.onclick();
+  clean();
+  assert(!ids.match.hidden);
+  assert.match(ids.comparisonReadout.textContent,/Lower strip.*Bin/);
+  await ids.swap.onclick();
+  clean();
+  assert.equal(ids.recording.value,"empty");
+  assert.equal(ids.frame.value,123);assert.equal(ids.zone.value,11);
+  assert.equal(ids.x.textContent,"—");
+  assert.equal(ids.z.textContent,"—");
+  assert.match(ids.comparisonReadout.textContent,/Tracking/);
+  ids.heat.onpointermove({offsetX:40});assert.match(ids.bin.textContent,/Bin 0 /);
+  assert.match(ids.comparisonReadout.textContent,/Bin 0 /);
+  ids.heat.onpointerleave();
+  await ids.compare.onclick();
+  assert.equal(ids.match.hidden,true);
+  ids.play.onclick();raf(400);
+  assert.equal(ids.frame.value,133);
+  ids.next.onclick();assert.equal(ids.frame.value,134);
+  ids.prev.onclick();assert.equal(ids.frame.value,133);
+  for(const key of ["stop","empty","ambiguous","faults"]){
+    ids.recording.value=key;await ids.recording.onchange();clean();
+    assert.equal(ids.recording.value,key);
+    assert.equal(ids.compare.hidden,!["stop","empty"].includes(key));
+    for(const b of ids.events.children)b.onclick();
+    if(key==="faults"){
+      ids.frame.value=108;ids.frame.onchange();assert.equal(ids.bin.textContent,"Missing frame");
+      ids.frame.value=137;ids.frame.onchange();assert.equal(ids.reason.textContent,"Clipped return");
+      assert.equal(ids.history.children.length,2);
+    }
+    ids.export.onclick();assert(ids.downloads.open);assert.equal(blobs.size,3);
+    for(const suffix of ["csv","hlz","zip"]){
+      assert.equal(ids[suffix].download,key+"."+suffix);
+      assert(blobs.get(ids[suffix].href).size>2000);
+    }
+    ids.close.onclick();
+    one("[data-view=offline]").onclick();
+    for (const method of ["projected","column-min"]){
+      ids.presetMethod.value=method;ids.presetMethod.onchange();
+      assert.match(ids.offResult.textContent,/usable frames/);
+    }
+    one("[data-view=details]").onclick();
+    assert(ids.facts.children.length>10);
+    one("[data-view=replay]").onclick();clean();
+  }
+  one("[data-view=challenge]").onclick();
+  const claims=new Set();
+  for(const c of all("[data-pair]")){c.onclick();claims.add(ids.claim.textContent);}
+  assert.equal(claims.size,4);assert.equal(ids.challengeFacts.children.length,6);
+  one("[data-view=capture]").onclick();
+  for(const c of all("[data-stage]")){assert(!c.disabled);await c.onclick();clean();}
+  assert(!ids.review.hidden);await ids.review.onclick();clean();
+  assert.equal(ids.recording.value,"stop");
+  assert.equal(ids.title.textContent,"Replay");
+  console.log("Standalone controllers, matched swaps, cursor, playback, exports, faults, interval methods, four second views and capture rehearsal passed.");
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});

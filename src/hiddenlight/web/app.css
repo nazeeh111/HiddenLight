@@ -165,3 +165,14 @@ dialog #close{font-size:22px}
 #challenge .guide{border:none}
 @media(max-width:640px){.challenge-head{display:block}.challenge-head span{display:block;margin-top:12px}.challenge-head h2{font-size:20px}
 #choices{gap:15px}#choices button{font-size:13px}nav span{font-size:11px}}
+.summary-line,#match,#match>div{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.summary-line{justify-content:flex-end}
+#compare{font-size:13px}
+#compare[aria-pressed=true]{color:var(--blue);border-color:#45648a}
+#match{font-size:13px;gap:8px 24px;margin:-3px 0 13px;color:#c4c7d0}
+#primaryName:before,#matchedName:before{content:"";display:inline-block;width:17px;margin:0 7px 4px 0;border-top:2px solid var(--blue)}
+#matchedName:before{border-top:2px dashed var(--amber)}
+#swap{color:var(--blue);font-weight:500;margin-left:auto}
+#presetMethod{margin-left:6px}
+@media(max-width:900px){.summary-line{justify-content:flex-start;gap:5px 15px}#match{gap:4px 14px}#swap{margin-left:0;padding-left:0}}
+@media(max-width:640px){.summary-line{width:100%;justify-content:space-between}#compare{min-height:40px;padding:5px 7px}#match>div{gap:5px 15px}}

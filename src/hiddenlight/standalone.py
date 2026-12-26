@@ -22,7 +22,13 @@ def examples():
         rec = demo(key)
         run = analyze(rec)
         offline = reconstruct(rec, 124, 172)
+        projected = reconstruct(rec, 124, 172, estimator="projected")
         runs[key] = dict(
+            projected=dict(
+                **projected.summary(),
+                grid_m=projected.grid.tolist(),
+                image=projected.image.tolist(),
+            ),
             run=payload(run),
             offline=dict(
                 **offline.summary(), grid_m=offline.grid.tolist(), image=offline.image.tolist()
