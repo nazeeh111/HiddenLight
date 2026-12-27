@@ -51,3 +51,6 @@ pytest-cache-files-*/
 !src/hiddenlight/examples/control-211.hlz
 !src/hiddenlight/examples/panel-212.hlz
 !src/hiddenlight/examples/control-212.hlz
+!downloads/HiddenLight-viewer.zip
+!downloads/HiddenLight-minute.zip
+!downloads/HiddenLight-source.zip

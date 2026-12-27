@@ -2,6 +2,14 @@
 
 Run these commands from the checkout root. Use new output directories for independent runs. Python 3.11 or later and NumPy are sufficient for the instrument, simulation and arithmetic checks. The optional sensor extra adds pySerial. No experiment writes to hardware.
 
+## Inspect the packaged files
+
+The tagged checkout includes the [five prebuilt downloads](../downloads/) and [SHA-256 list](../downloads/SHA256SUMS). Check their bytes before using the wheel or extracting the viewer. These files are excluded from wheel builds. The HTML in the viewer ZIP is the output of the standalone command below. The minute and paper source ZIPs can be regenerated with the paired replay and article commands.
+
+```sh
+(cd downloads && shasum -a 256 -c SHA256SUMS)
+```
+
 ## Check the release without downloading data
 
 ```sh

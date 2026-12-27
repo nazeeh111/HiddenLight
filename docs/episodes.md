@@ -60,7 +60,7 @@ All earlier fields apart from the procedure identifier matched, including input 
 
 ## Replay a matched pair with full histograms
 
-The [one-minute recording bundle](https://github.com/nazeeh111/HiddenLight/releases/download/v0.1.0/HiddenLight-minute.zip) uses block 301 at nominal strength. This is the first scheduled pair. The following commands regenerate the source histograms and recorded settings from the released simulation program, check their hashes, replay the sequential filter in Python and compare all states and 15 cm classifications with the archived native decisions.
+The [one-minute recording bundle](https://raw.githubusercontent.com/nazeeh111/HiddenLight/v0.1.0/downloads/HiddenLight-minute.zip) uses block 301 at nominal strength. This is the first scheduled pair. The following commands regenerate the source histograms and recorded settings from the released simulation program, check their hashes, replay the sequential filter in Python and compare all states and 15 cm classifications with the archived native decisions.
 
 ```sh
 python -m scripts.replay_pair work/first-minute.zip

@@ -2,9 +2,9 @@
 
 An open-source, local instrument for studying when a consumer LiDAR can keep track of a stopped object around a corner. Step through a recording to see the return times, wall geometry, calibration and tracking decision for the same frame.
 
-**[Download the offline viewer](https://github.com/nazeeh111/HiddenLight/releases/download/v0.1.0/HiddenLight.html)** · [One-minute recording pair](https://github.com/nazeeh111/HiddenLight/releases/download/v0.1.0/HiddenLight-minute.zip) · [Paper](paper/main.pdf) · [LaTeX source](paper/) · [Kit guide](docs/kit.md)
+**[Download the offline viewer](https://raw.githubusercontent.com/nazeeh111/HiddenLight/v0.1.0/downloads/HiddenLight-viewer.zip)** · [One-minute recording pair](https://raw.githubusercontent.com/nazeeh111/HiddenLight/v0.1.0/downloads/HiddenLight-minute.zip) · [Paper](paper/main.pdf) · [LaTeX source](paper/) · [Kit guide](docs/kit.md)
 
-Open the downloaded HTML in a browser. Its ten examples, comparison plots, calibration rehearsal and exports run locally without installation. The examples are **simulated**. For a separate replay of published measurements, see [consumer-nlos](docs/use.md#published-replay). We have no new physical recordings.
+Extract the ZIP and open `HiddenLight.html` in a browser. Its ten examples, comparison plots, calibration rehearsal and exports run locally without installation. The examples are **simulated**. For a separate replay of published measurements, see [consumer-nlos](docs/use.md#published-replay). We have no new physical recordings.
 
 ![Two simulated recordings at frame 150. The instrument retains a stopped target after a light change, while the matched empty control has no position.](docs/replay.png)
 
@@ -30,7 +30,7 @@ The zero in 300 applies to one simulated family. Under independent takes, the on
 
 Choose **Stop and return**. At frame 150, select **Compare empty scene** and then **Swap recordings**. Try **False track after exit** at 218 and **Compare rules** to see the stricter rule withhold the position. In **Results → One-minute pairs**, adjust the required hold coverage. At 90%, 18 of 30 full-strength pairs met the requirement with zero positions in the matched empty control. At 65% signal strength only 3 pairs did.
 
-Use Python 3.11 or later for the instrument, custom recordings and guided capture. From a checkout, run
+Use Python 3.11 or later for the instrument, custom recordings and guided capture. Install the [Python wheel](https://raw.githubusercontent.com/nazeeh111/HiddenLight/v0.1.0/downloads/hiddenlight-0.1.0-py3-none-any.whl) or run the following from a checkout.
 
 ```sh
 python3 -m venv .venv
@@ -71,7 +71,7 @@ A different observation can help. Try `hiddenlight challenge target`, `hiddenlig
 | Algorithms, held-out rooms and objects, calibration and background comparisons | [Study protocol](docs/protocol.md) · [Reference renewal](docs/renewal.md) · [Interference onset](docs/pulses.md) |
 | Rerun simulations, validate raw inputs, inspect failures or build the article | [Reproduction guide](docs/reproduction.md) · [Results](results/) · [Archive verification](scripts/verify_results.py) |
 | Published research replay | [Cornar](https://cornar.media.mit.edu/) · [Pinned upstream code](https://github.com/sidsoma/consumer-nlos/tree/15314de422a765a2d1b72ea7037dfafb2f908d7c) · [Numerical receipt](results/upstream.json) |
-| Files and reuse | [Release](https://github.com/nazeeh111/HiddenLight/releases/tag/v0.1.0) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md) |
+| Files and reuse | [Release](https://github.com/nazeeh111/HiddenLight/releases/tag/v0.1.0) · [Downloads](downloads/) · [Checksums](downloads/SHA256SUMS) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md) |
 
 The published replay uses the authors’ processed histograms. The supplied estimates have no independent position and presence annotations for scoring retention. Those recordings and vendor firmware stay upstream.
 
